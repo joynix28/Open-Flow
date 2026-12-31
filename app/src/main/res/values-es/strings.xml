@@ -134,7 +134,6 @@
     <string name="set_background">Segundo plano</string>
     <string name="set_background_text">Inicio, batería, cierres</string>
     <string name="set_link">Enlace con el sistema</string>
-    <string name="set_link_text">Shizuku o enlace integrado</string>
     <string name="set_widgets">Widgets</string>
     <string name="set_widgets_text">21 widgets y 2 mosaicos</string>
     <string name="set_updates">Actualizaciones</string>
@@ -247,7 +246,6 @@
     <string name="perm_notifications">Notificaciones</string>
     <string name="perm_battery">Batería sin restricciones</string>
     <string name="link_why">Opcional. Permisos que Android guarda para depurar, prestados a Open Flow por tu app Teléfono, por Shizuku o por sí mismo.</string>
-    <string name="link_own">Sin Shizuku</string>
     <string name="link_done">Hecho. Todo está permitido.</string>
     <string name="link_failed">El enlace ha fallado. Revisa el Wi-Fi y la depuración inalámbrica.</string>
     <string name="shizuku_missing">Shizuku no está instalado.</string>
@@ -445,4 +443,16 @@
     <string name="language_spoken">Idioma hablado</string>
     <string name="bubble_direct">Escribir sin abrir un panel</string>
     <string name="bubble_direct_why">La burbuja se queda pequeña: escucha y escribe en el cursor. Pulsación larga para cancelar. Solo se abre un panel si no se pudo escribir.</string>
+    <string name="style_clean">Dictado fiel</string>
+    <string name="style_clean_text">Palabra por palabra, con puntuación.</string>
+    <string name="style_email">Correo profesional</string>
+    <string name="style_email_text">Un correo claro, listo para enviar.</string>
+    <string name="style_notes">Notas ordenadas</string>
+    <string name="style_notes_text">Una idea por línea, con viñetas.</string>
+    <string name="style_message">Mensaje corto</string>
+    <string name="style_message_text">Natural y breve, para chatear.</string>
+    <string name="style_code">Técnico y código</string>
+    <string name="style_code_text">Conserva términos, nombres y símbolos.</string>
+    <string name="link_own">Open Flow mismo</string>
+    <string name="set_link_text">Por Teléfono, Shizuku u Open Flow</string>
 </resources>

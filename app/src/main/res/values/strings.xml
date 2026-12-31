@@ -134,7 +134,6 @@
     <string name="set_background">Background</string>
     <string name="set_background_text">Startup, battery, app closures</string>
     <string name="set_link">System link</string>
-    <string name="set_link_text">Shizuku or built-in link</string>
     <string name="set_widgets">Widgets</string>
     <string name="set_widgets_text">21 widgets and 2 tiles</string>
     <string name="set_updates">Updates</string>
@@ -247,7 +246,6 @@
     <string name="perm_notifications">Notifications</string>
     <string name="perm_battery">Unrestricted battery</string>
     <string name="link_why">Optional. Rights Android keeps for debugging, lent to Open Flow by your Phone app, by Shizuku or by itself.</string>
-    <string name="link_own">Without Shizuku</string>
     <string name="link_done">Done. Everything is allowed.</string>
     <string name="link_failed">The link failed. Check Wi-Fi and wireless debugging.</string>
     <string name="shizuku_missing">Shizuku is not installed.</string>
@@ -445,4 +443,16 @@
     <string name="language_spoken">Spoken language</string>
     <string name="bubble_direct">Write without opening a panel</string>
     <string name="bubble_direct_why">The bubble stays small: it listens, then writes at the cursor. Long press to cancel. A panel only opens if the text could not be written.</string>
+    <string name="style_clean">Faithful dictation</string>
+    <string name="style_clean_text">Word for word, with punctuation.</string>
+    <string name="style_email">Work email</string>
+    <string name="style_email_text">A clear email, ready to send.</string>
+    <string name="style_notes">Structured notes</string>
+    <string name="style_notes_text">One idea per line, in bullets.</string>
+    <string name="style_message">Short message</string>
+    <string name="style_message_text">Natural and brief, for chat.</string>
+    <string name="style_code">Technical and code</string>
+    <string name="style_code_text">Keeps exact terms, names and symbols.</string>
+    <string name="link_own">Open Flow itself</string>
+    <string name="set_link_text">Through Phone, Shizuku or Open Flow</string>
 </resources>

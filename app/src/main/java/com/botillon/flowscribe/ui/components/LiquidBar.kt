@@ -75,6 +75,7 @@ import com.botillon.flowscribe.ui.theme.glassDrop
 import com.botillon.flowscribe.ui.theme.glassSource
 import com.botillon.flowscribe.ui.theme.lift
 import com.botillon.flowscribe.ui.theme.rememberGlassState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -108,6 +109,9 @@ fun LiquidBar(pager: PagerState, tabs: List<Pair<Int, ImageVector>>, glass: Glas
     LaunchedEffect(pager, calm) {
         snapshotFlow { finger != null }.collectLatest { held ->
             if (!held || calm) return@collectLatest
+            // Un toucher bref va droit à sa page : il ne doit pas croiser un défilement qui commence.
+            delay(70)
+            if (finger == null) return@collectLatest
             pager.scroll(MutatePriority.Default) {
                 var before = withFrameNanos { it }
                 while (true) {

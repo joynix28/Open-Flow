@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.service
 
+import com.botillon.flowscribe.data.title
 import com.botillon.flowscribe.link.SystemLink
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -51,13 +52,12 @@ enum class Quick(@StringRes val label: Int, @DrawableRes val icon: Int) {
 class WidgetData(val s: AppSettings, val prompts: List<PromptPreset>, val history: List<HistoryEntry>, val live: OverlayState, val running: Boolean) {
     val recording get() = live.phase == BubblePhase.RECORDING
     val shown get() = running && s.bubbleVisible
-    val style get() = prompts.firstOrNull { it.id == s.activePromptId }?.name.orEmpty()
 
     fun on(q: Quick) = when (q) { Quick.DICTATE -> recording; Quick.BUBBLE -> shown; Quick.SERVICE -> running; Quick.LIVE -> s.streamingMode; Quick.LINK -> SystemLink.connected; else -> false }
     fun value(ctx: Context, q: Quick): String = when (q) {
         Quick.DICTATE -> ctx.getString(if (recording) R.string.state_listening else if (live.phase == BubblePhase.PROCESSING) R.string.state_writing else R.string.state_ready)
         Quick.BUBBLE, Quick.SERVICE, Quick.LIVE -> ctx.getString(if (on(q)) R.string.on else R.string.off)
-        Quick.STYLE -> style
+        Quick.STYLE -> prompts.firstOrNull { it.id == s.activePromptId }?.title(ctx).orEmpty()
         Quick.LANGUAGE -> Languages.name(ctx, s.language)
         Quick.PROVIDER -> s.primary.shortLabel
         Quick.GESTURE -> ctx.getString(s.bubbleGesture.label)

@@ -131,7 +131,6 @@ set_keyboard_text	Dicter partout, même sans pastille
 set_background	Arrière-plan
 set_background_text	Démarrage, batterie, fermetures
 set_link	Liaison système
-set_link_text	Shizuku ou liaison intégrée
 set_widgets	Widgets
 set_widgets_text	21 widgets et 2 tuiles
 set_updates	Mises à jour
@@ -244,7 +243,6 @@ perm_accessibility_why	Pour écrire au curseur sans changer de clavier.
 perm_notifications	Notifications
 perm_battery	Batterie sans restriction
 link_why	Facultatif. Des droits qu’Android garde pour le débogage, prêtés à Open Flow par votre application Téléphone, par Shizuku ou par lui-même.
-link_own	Sans Shizuku
 link_done	C’est fait. Tout est autorisé.
 link_failed	La liaison n’a pas abouti. Vérifiez le Wi-Fi et le débogage sans fil.
 shizuku_missing	Shizuku n’est pas installé.
@@ -442,3 +440,15 @@ translate_why	Parlez dans la vôtre, le texte arrive traduit. Demande un moteur 
 language_spoken	Langue parlée
 bubble_direct	Écrire sans ouvrir de panneau
 bubble_direct_why	La pastille reste petite : elle écoute, puis écrit au curseur. Appui long pour annuler. Un panneau ne s’ouvre que si le texte n’a pas pu être écrit.
+style_clean	Dictée fidèle
+style_clean_text	Mot pour mot, avec la ponctuation.
+style_email	E-mail pro
+style_email_text	Un e-mail clair, prêt à envoyer.
+style_notes	Notes structurées
+style_notes_text	Une idée par ligne, à puces.
+style_message	Message court
+style_message_text	Naturel et bref, pour une messagerie.
+style_code	Technique et code
+style_code_text	Garde les termes, noms et symboles exacts.
+link_own	Open Flow lui-même
+set_link_text	Par le Téléphone, Shizuku ou Open Flow

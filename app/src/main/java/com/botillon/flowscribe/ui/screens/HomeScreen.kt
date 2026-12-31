@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.ui.screens
 
+import com.botillon.flowscribe.data.title
 import com.botillon.flowscribe.ui.components.Badge
 import com.botillon.flowscribe.ui.theme.card
 import androidx.compose.animation.animateColorAsState
@@ -99,7 +100,7 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.styles), Modifier.clickable(onClick = onStyles).padding(start = 12.dp, top = 10.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(prompts, key = { it.id }) { p -> Chip(p.name, p.id == settings.activePromptId) { vm.selectPrompt(p.id) } } }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(prompts, key = { it.id }) { p -> Chip(p.title(ctx), p.id == settings.activePromptId) { vm.selectPrompt(p.id) } } }
             }
         }
         item {

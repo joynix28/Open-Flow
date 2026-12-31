@@ -61,8 +61,8 @@ internal fun scheme(p: Palette, dark: Boolean, hue: Float = 200f): ColorScheme {
     val h = if (p == Palette.CUSTOM) hue else p.hue
     val c = p.chroma
     fun main(t: Int) = tone(h, c, t)
-    fun second(t: Int) = tone((h + 24) % 360, c * 0.42f, t)
-    fun third(t: Int) = tone((h + 165) % 360, c * 0.6f, t)
+    fun second(t: Int) = tone((h + 8) % 360, c * 0.42f, t)
+    fun third(t: Int) = tone((h + 322) % 360, c * 0.9f, t)
     fun plain(t: Int) = tone(h, 0.10f.coerceAtMost(c), t)
     return if (dark) darkColorScheme(
         primary = main(78), onPrimary = main(16), primaryContainer = main(30), onPrimaryContainer = main(92), inversePrimary = main(42),

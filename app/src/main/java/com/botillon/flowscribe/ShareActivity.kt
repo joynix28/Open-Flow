@@ -1,5 +1,6 @@
 package com.botillon.flowscribe
 
+import com.botillon.flowscribe.data.title
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -104,7 +105,7 @@ class ShareActivity : ComponentActivity() {
             val out = withContext(Dispatchers.IO) { app.engine.rewrite(original, p, app.settingsStore.settings.first().copy(correct = true), app.settingsStore.dictionary.first()) }
             if (out == null) error = getString(R.string.share_no_writer) else text = out
         }
-        LazyRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(styles, key = { it.id }) { p -> Chip(p.name, p == style) { style = p } } }
+        LazyRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(styles, key = { it.id }) { p -> Chip(p.title(this@ShareActivity), p == style) { style = p } } }
         Answer(stringResource(R.string.share_rewrite), text, error, if (writable && style != null) ({ t -> setResult(RESULT_OK, Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, t)); finish() }) else null)
     }
 

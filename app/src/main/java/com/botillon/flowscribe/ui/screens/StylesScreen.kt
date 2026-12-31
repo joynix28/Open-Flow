@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.ui.screens
 
+import com.botillon.flowscribe.data.title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.PromptPreset
+import com.botillon.flowscribe.data.about
 import com.botillon.flowscribe.ui.AppViewModel
 import com.botillon.flowscribe.ui.components.BigButton
 import com.botillon.flowscribe.ui.components.Group
@@ -45,6 +47,7 @@ fun StylesScreen(vm: AppViewModel) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val prompts by vm.prompts.collectAsStateWithLifecycle()
     val words by vm.dictionary.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var editing by remember { mutableStateOf<PromptPreset?>(null) }
     var term by remember { mutableStateOf("") }
     var replacement by remember { mutableStateOf("") }
@@ -53,7 +56,7 @@ fun StylesScreen(vm: AppViewModel) {
         items(prompts, key = { it.id }) { p ->
             val on = p.id == s.activePromptId
             Group(modifier = Modifier.animateItem()) {
-                Line(p.name, p.description, if (on) Icons.Rounded.Check else Icons.Rounded.RadioButtonUnchecked, onClick = { vm.selectPrompt(p.id) }) {
+                Line(p.title(ctx), p.about(ctx), if (on) Icons.Rounded.Check else Icons.Rounded.RadioButtonUnchecked, onClick = { vm.selectPrompt(p.id) }) {
                     Row {
                         IconButton({ editing = p }) { Icon(Icons.Rounded.Edit, stringResource(R.string.edit)) }
                         if (!p.builtIn) IconButton({ vm.deletePrompt(p.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }

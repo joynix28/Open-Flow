@@ -74,8 +74,8 @@ tap("Engines"); shot("04-moteurs"); tap("Styles"); shot("05-styles"); tap("Setti
 for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
 # Le doigt posé sur la barre et tiré : la goutte doit suivre.
 W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
-drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 1600"])
-time.sleep(1.0); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
+drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 3200"])
+time.sleep(1.9); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
 
 # D'abord le panneau : « Écrire sans ouvrir de panneau » est coupé pour cet essai.
 page("bubble")

@@ -393,7 +393,17 @@ data class AppSettings(
     }
 }
 
+/** Le nom dans la langue de l'application, tant que l'utilisateur n'en a pas choisi un autre. */
+fun PromptPreset.title(ctx: android.content.Context): String = PromptDefaults.names(this)?.let { ctx.getString(it.first) } ?: name
+fun PromptPreset.about(ctx: android.content.Context): String = PromptDefaults.names(this)?.let { ctx.getString(it.second) } ?: description
+
 object PromptDefaults {
+    private val NAMES = mapOf(
+        "clean" to (R.string.style_clean to R.string.style_clean_text), "email" to (R.string.style_email to R.string.style_email_text), "notes" to (R.string.style_notes to R.string.style_notes_text),
+        "message" to (R.string.style_message to R.string.style_message_text), "code" to (R.string.style_code to R.string.style_code_text),
+    )
+    internal fun names(p: PromptPreset) = NAMES[p.id].takeIf { builtIn.any { b -> b.id == p.id && b.name == p.name } }
+
     const val CLEAN_ID = "clean"
 
     private val clean = PromptPreset(

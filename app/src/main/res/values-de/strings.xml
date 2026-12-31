@@ -134,7 +134,6 @@
     <string name="set_background">Hintergrund</string>
     <string name="set_background_text">Start, Akku, Beenden durch das System</string>
     <string name="set_link">Systemverbindung</string>
-    <string name="set_link_text">Shizuku oder eingebaute Verbindung</string>
     <string name="set_widgets">Widgets</string>
     <string name="set_widgets_text">21 Widgets und 2 Kacheln</string>
     <string name="set_updates">Updates</string>
@@ -247,7 +246,6 @@
     <string name="perm_notifications">Benachrichtigungen</string>
     <string name="perm_battery">Akku uneingeschränkt</string>
     <string name="link_why">Optional. Rechte, die Android fürs Debugging behält, geliehen von deiner Telefon-App, von Shizuku oder von Open Flow selbst.</string>
-    <string name="link_own">Ohne Shizuku</string>
     <string name="link_done">Fertig. Alles ist erlaubt.</string>
     <string name="link_failed">Verbindung fehlgeschlagen. Prüfe WLAN und Debugging über WLAN.</string>
     <string name="shizuku_missing">Shizuku ist nicht installiert.</string>
@@ -445,4 +443,16 @@
     <string name="language_spoken">Gesprochene Sprache</string>
     <string name="bubble_direct">Schreiben ohne Fenster</string>
     <string name="bubble_direct_why">Die Blase bleibt klein: Sie hört zu und schreibt am Cursor. Lange drücken bricht ab. Ein Fenster öffnet nur, wenn der Text nicht geschrieben werden konnte.</string>
+    <string name="style_clean">Wortgetreues Diktat</string>
+    <string name="style_clean_text">Wort für Wort, mit Satzzeichen.</string>
+    <string name="style_email">Geschäftliche E-Mail</string>
+    <string name="style_email_text">Eine klare E-Mail, fertig zum Senden.</string>
+    <string name="style_notes">Geordnete Notizen</string>
+    <string name="style_notes_text">Ein Gedanke pro Zeile, mit Punkten.</string>
+    <string name="style_message">Kurznachricht</string>
+    <string name="style_message_text">Natürlich und knapp, für Chats.</string>
+    <string name="style_code">Technik und Code</string>
+    <string name="style_code_text">Behält Begriffe, Namen und Zeichen genau.</string>
+    <string name="link_own">Open Flow selbst</string>
+    <string name="set_link_text">Über Telefon, Shizuku oder Open Flow</string>
 </resources>

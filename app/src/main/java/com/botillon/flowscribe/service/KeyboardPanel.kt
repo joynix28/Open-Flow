@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.service
 
+import com.botillon.flowscribe.data.title
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -135,7 +136,7 @@ private fun Keys(s: AppSettings, secure: Boolean, capitals: Boolean, act: KeyAct
     Box(Modifier.fillMaxWidth().ambient { 0.35f }.onGloballyPositioned { origin = it.positionInRoot() }) {
         Column(Modifier.fillMaxWidth().then(if (sample) Modifier else Modifier.navigationBarsPadding()).padding(horizontal = 5.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (s.keyStyles && !secure) LazyRow(Modifier.padding(horizontal = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(prompts, key = { it.id }) { p -> Chip(p.name, p.id == s.activePromptId) { if (!sample) scope.launch { store.update { copy(activePromptId = p.id) } } } }
+                items(prompts, key = { it.id }) { p -> Chip(p.title(androidx.compose.ui.platform.LocalContext.current), p.id == s.activePromptId) { if (!sample) scope.launch { store.update { copy(activePromptId = p.id) } } } }
             }
             VoiceKey(s, secure, if (layout == KeyLayout.VOICE) 104 else 56, act.dictate)
 

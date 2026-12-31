@@ -131,7 +131,6 @@ set_keyboard_text	Dictar en todas partes, incluso sin burbuja
 set_background	Segundo plano
 set_background_text	Inicio, batería, cierres
 set_link	Enlace con el sistema
-set_link_text	Shizuku o enlace integrado
 set_widgets	Widgets
 set_widgets_text	21 widgets y 2 mosaicos
 set_updates	Actualizaciones
@@ -244,7 +243,6 @@ perm_accessibility_why	Para escribir en el cursor sin cambiar de teclado.
 perm_notifications	Notificaciones
 perm_battery	Batería sin restricciones
 link_why	Opcional. Permisos que Android guarda para depurar, prestados a Open Flow por tu app Teléfono, por Shizuku o por sí mismo.
-link_own	Sin Shizuku
 link_done	Hecho. Todo está permitido.
 link_failed	El enlace ha fallado. Revisa el Wi-Fi y la depuración inalámbrica.
 shizuku_missing	Shizuku no está instalado.
@@ -442,3 +440,15 @@ translate_why	Habla en el tuyo, el texto llega traducido. Necesita un motor de t
 language_spoken	Idioma hablado
 bubble_direct	Escribir sin abrir un panel
 bubble_direct_why	La burbuja se queda pequeña: escucha y escribe en el cursor. Pulsación larga para cancelar. Solo se abre un panel si no se pudo escribir.
+style_clean	Dictado fiel
+style_clean_text	Palabra por palabra, con puntuación.
+style_email	Correo profesional
+style_email_text	Un correo claro, listo para enviar.
+style_notes	Notas ordenadas
+style_notes_text	Una idea por línea, con viñetas.
+style_message	Mensaje corto
+style_message_text	Natural y breve, para chatear.
+style_code	Técnico y código
+style_code_text	Conserva términos, nombres y símbolos.
+link_own	Open Flow mismo
+set_link_text	Por Teléfono, Shizuku u Open Flow

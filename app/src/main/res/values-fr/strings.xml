@@ -134,7 +134,6 @@
     <string name="set_background">Arrière-plan</string>
     <string name="set_background_text">Démarrage, batterie, fermetures</string>
     <string name="set_link">Liaison système</string>
-    <string name="set_link_text">Shizuku ou liaison intégrée</string>
     <string name="set_widgets">Widgets</string>
     <string name="set_widgets_text">21 widgets et 2 tuiles</string>
     <string name="set_updates">Mises à jour</string>
@@ -247,7 +246,6 @@
     <string name="perm_notifications">Notifications</string>
     <string name="perm_battery">Batterie sans restriction</string>
     <string name="link_why">Facultatif. Des droits qu’Android garde pour le débogage, prêtés à Open Flow par votre application Téléphone, par Shizuku ou par lui-même.</string>
-    <string name="link_own">Sans Shizuku</string>
     <string name="link_done">C’est fait. Tout est autorisé.</string>
     <string name="link_failed">La liaison n’a pas abouti. Vérifiez le Wi-Fi et le débogage sans fil.</string>
     <string name="shizuku_missing">Shizuku n’est pas installé.</string>
@@ -445,4 +443,16 @@
     <string name="language_spoken">Langue parlée</string>
     <string name="bubble_direct">Écrire sans ouvrir de panneau</string>
     <string name="bubble_direct_why">La pastille reste petite : elle écoute, puis écrit au curseur. Appui long pour annuler. Un panneau ne s’ouvre que si le texte n’a pas pu être écrit.</string>
+    <string name="style_clean">Dictée fidèle</string>
+    <string name="style_clean_text">Mot pour mot, avec la ponctuation.</string>
+    <string name="style_email">E-mail pro</string>
+    <string name="style_email_text">Un e-mail clair, prêt à envoyer.</string>
+    <string name="style_notes">Notes structurées</string>
+    <string name="style_notes_text">Une idée par ligne, à puces.</string>
+    <string name="style_message">Message court</string>
+    <string name="style_message_text">Naturel et bref, pour une messagerie.</string>
+    <string name="style_code">Technique et code</string>
+    <string name="style_code_text">Garde les termes, noms et symboles exacts.</string>
+    <string name="link_own">Open Flow lui-même</string>
+    <string name="set_link_text">Par le Téléphone, Shizuku ou Open Flow</string>
 </resources>

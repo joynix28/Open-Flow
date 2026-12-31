@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.service
 
+import com.botillon.flowscribe.data.title
 import android.content.Context
 import android.graphics.Color as AndroidColor
 import androidx.compose.animation.core.Animatable
@@ -306,7 +307,7 @@ private fun Panel(state: OverlayState, actions: OverlayActions) {
             BubblePhase.MENU -> {
                 Head(stringResource(R.string.styles), "", actions.onDismiss)
                 Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    state.prompts.forEach { p -> Chip(p.name, p.id == state.activePromptId) { actions.onSelectPrompt(p.id) } }
+                    state.prompts.forEach { p -> Chip(p.title(androidx.compose.ui.platform.LocalContext.current), p.id == state.activePromptId) { actions.onSelectPrompt(p.id) } }
                 }
                 Pair(R.string.quick_open, Icons.AutoMirrored.Rounded.OpenInNew, { actions.onDismiss(); actions.onOpenApp() }, R.string.stop, Icons.Rounded.Close, actions.onCloseBubble)
             }

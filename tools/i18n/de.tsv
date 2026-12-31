@@ -131,7 +131,6 @@ set_keyboard_text	Überall diktieren, auch ohne Blase
 set_background	Hintergrund
 set_background_text	Start, Akku, Beenden durch das System
 set_link	Systemverbindung
-set_link_text	Shizuku oder eingebaute Verbindung
 set_widgets	Widgets
 set_widgets_text	21 Widgets und 2 Kacheln
 set_updates	Updates
@@ -244,7 +243,6 @@ perm_accessibility_why	Um am Cursor zu schreiben, ohne die Tastatur zu wechseln.
 perm_notifications	Benachrichtigungen
 perm_battery	Akku uneingeschränkt
 link_why	Optional. Rechte, die Android fürs Debugging behält, geliehen von deiner Telefon-App, von Shizuku oder von Open Flow selbst.
-link_own	Ohne Shizuku
 link_done	Fertig. Alles ist erlaubt.
 link_failed	Verbindung fehlgeschlagen. Prüfe WLAN und Debugging über WLAN.
 shizuku_missing	Shizuku ist nicht installiert.
@@ -442,3 +440,15 @@ translate_why	Sprich in deiner, der Text kommt übersetzt an. Braucht einen Text
 language_spoken	Gesprochene Sprache
 bubble_direct	Schreiben ohne Fenster
 bubble_direct_why	Die Blase bleibt klein: Sie hört zu und schreibt am Cursor. Lange drücken bricht ab. Ein Fenster öffnet nur, wenn der Text nicht geschrieben werden konnte.
+style_clean	Wortgetreues Diktat
+style_clean_text	Wort für Wort, mit Satzzeichen.
+style_email	Geschäftliche E-Mail
+style_email_text	Eine klare E-Mail, fertig zum Senden.
+style_notes	Geordnete Notizen
+style_notes_text	Ein Gedanke pro Zeile, mit Punkten.
+style_message	Kurznachricht
+style_message_text	Natürlich und knapp, für Chats.
+style_code	Technik und Code
+style_code_text	Behält Begriffe, Namen und Zeichen genau.
+link_own	Open Flow selbst
+set_link_text	Über Telefon, Shizuku oder Open Flow
