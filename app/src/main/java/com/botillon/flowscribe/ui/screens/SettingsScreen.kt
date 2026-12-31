@@ -231,6 +231,7 @@ private fun LazyListScope.bubble(vm: AppViewModel, s: AppSettings, perms: Permis
         Group {
             Toggle(stringResource(R.string.bubble_visible), stringResource(R.string.bubble_visible_why), s.bubbleVisible) { vm.set { copy(bubbleVisible = it) } }
             Choice(stringResource(R.string.quick_gesture), BubbleGesture.entries, s.bubbleGesture, { stringResource(it.label) }) { vm.set { copy(bubbleGesture = it) } }
+            Toggle(stringResource(R.string.bubble_direct), stringResource(R.string.bubble_direct_why), s.bubbleDirect) { vm.set { copy(bubbleDirect = it) } }
             Toggle(stringResource(R.string.bubble_snap), checked = s.bubbleSnap) { vm.set { copy(bubbleSnap = it) } }
             Toggle(stringResource(R.string.bubble_capture), stringResource(if (CaptureShield.possible) R.string.bubble_capture_why else R.string.bubble_capture_old), s.hideOnCapture) { vm.set { copy(hideOnCapture = it) } }
             Toggle(stringResource(R.string.bubble_reinforced), stringResource(if (perms.accessibility) R.string.bubble_reinforced_why else R.string.need_accessibility), s.bubbleReinforced, perms.accessibility) { vm.set { copy(bubbleReinforced = it) } }

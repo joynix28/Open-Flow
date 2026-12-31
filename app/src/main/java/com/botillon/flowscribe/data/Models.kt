@@ -356,6 +356,8 @@ data class AppSettings(
     val bubbleShape: BubbleShape = BubbleShape.CIRCLE,
     val bubbleGesture: BubbleGesture = BubbleGesture.TAP,
     val bubbleSnap: Boolean = true,
+    /** La pastille reste petite et écrit au curseur ; un panneau ne s'ouvre que si le texte n'a pas pu être écrit. */
+    val bubbleDirect: Boolean = true,
     /** S'efface pendant que l'on fait une capture d'écran. */
     val hideOnCapture: Boolean = true,
     /** Pastille portée par le service d'accessibilité : reste là où les fenêtres flottantes sont masquées. */

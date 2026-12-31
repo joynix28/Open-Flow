@@ -6,6 +6,7 @@
 - **Barre en goutte de verre**, reprise de Yet Another Dialer : elle vient sous le doigt, le suit, s'étire et courbe ce qu'elle recouvre. Des lueurs colorées derrière les pages, des cartes translucides, une teinte au choix, l'arrondi et la taille du texte.
 - **Clavier refait** : AZERTY, QWERTY, QWERTZ ou voix seule, accents en appui long, curseur sous la barre d'espace, touches en verre, pleines ou sans bord, hauteur et arrondi réglables, avec aperçu.
 - **Pastille absente des captures** : Android la laisse hors de l'image, sans rien guetter ni faire clignoter (Android 12 et plus).
+- **Écrire sans panneau** : la pastille reste petite, écoute, écrit au curseur, et ne demande plus rien à fermer.
 - **Seize moteurs.** Nouveaux : Hugging Face (sans clé), Azure Speech, Speechmatics, Gladia, AssemblyAI. On les range en tirant la poignée, ou par vitesse mesurée. Le modèle se lit dans la liste, et les modèles récents sont demandés au service.
 - **Coller ma clé** : un bouton, et la clé va d'elle-même au bon moteur.
 - **Vos langues** : une ou plusieurs, mots étrangers mêlés, correction des fautes, traduction.

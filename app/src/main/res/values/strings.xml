@@ -443,4 +443,6 @@
     <string name="translate_none">The one I speak</string>
     <string name="translate_why">Speak in yours, the text arrives translated. Needs a text engine.</string>
     <string name="language_spoken">Spoken language</string>
+    <string name="bubble_direct">Write without opening a panel</string>
+    <string name="bubble_direct_why">The bubble stays small: it listens, then writes at the cursor. Long press to cancel. A panel only opens if the text could not be written.</string>
 </resources>

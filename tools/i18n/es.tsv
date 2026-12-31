@@ -440,3 +440,5 @@ translate	Escribir en otro idioma
 translate_none	El que hablo
 translate_why	Habla en el tuyo, el texto llega traducido. Necesita un motor de texto.
 language_spoken	Idioma hablado
+bubble_direct	Escribir sin abrir un panel
+bubble_direct_why	La burbuja se queda pequeña: escucha y escribe en el cursor. Pulsación larga para cancelar. Solo se abre un panel si no se pudo escribir.

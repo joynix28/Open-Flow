@@ -275,7 +275,8 @@ class FloatingBubbleService : Service() {
             when (_state.value.phase) {
                 BubblePhase.IDLE -> startRecording()
                 BubblePhase.RECORDING -> requestStop()
-                BubblePhase.RESULT, BubblePhase.ERROR, BubblePhase.MENU -> dismiss()
+                BubblePhase.RESULT -> { val small = !_state.value.expanded; dismiss(); if (small) startRecording() }
+                BubblePhase.ERROR, BubblePhase.MENU -> dismiss()
                 BubblePhase.PROCESSING -> Unit
             }
         },
@@ -283,6 +284,7 @@ class FloatingBubbleService : Service() {
             when (_state.value.phase) {
                 BubblePhase.IDLE -> openMenu()
                 BubblePhase.MENU, BubblePhase.RESULT, BubblePhase.ERROR -> dismiss()
+                BubblePhase.RECORDING, BubblePhase.PROCESSING -> cancelDictation()
                 else -> Unit
             }
         },
@@ -1013,7 +1015,7 @@ class FloatingBubbleService : Service() {
 
         dismissJob?.cancel()
         dismissJob = scope.launch {
-            delay(if (copied) 5_000L else 2_800L)
+            delay(if (copied) 5_000L else if (settings.bubbleDirect) 900L else 2_800L)
             dismiss()
         }
     }
@@ -1372,7 +1374,7 @@ class FloatingBubbleService : Service() {
     }
 
     private fun drag(dx: Float, dy: Float) {
-        if (_state.value.phase != BubblePhase.IDLE) return
+        if (_state.value.expanded) return
         val current = params ?: return
         val bounds = screenBounds()
         val size = collapsedSize()

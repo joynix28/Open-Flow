@@ -175,8 +175,8 @@ private fun Details(vm: AppViewModel, p: Provider, s: AppSettings) {
             var url by remember { mutableStateOf(s.customUrl) }
             OutlinedTextField(url, { url = it; vm.set { copy(customUrl = it.trim()) } }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text("URL") }, placeholder = { Text("https://…/v1") }, singleLine = true)
         }
-        val models = (p.models + found[p].orEmpty()).distinct()
-        if (models.size > 1) Choice(stringResource(R.string.model), models, s.model(p), { it.substringAfterLast('/') }, if (p in found) stringResource(R.string.models_live) else "") { vm.set { copy(models = models + (p to it)) } }
+        val offered = (p.models + found[p].orEmpty()).distinct()
+        if (offered.size > 1) Choice(stringResource(R.string.model), offered, s.model(p), { it.substringAfterLast('/') }, if (p in found) stringResource(R.string.models_live) else "") { vm.set { copy(models = models + (p to it)) } }
         if (p.takesKey) {
             keys[p].orEmpty().forEach { k ->
                 val probe = probes[k.id]

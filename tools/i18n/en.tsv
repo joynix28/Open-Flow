@@ -440,3 +440,5 @@ translate	Write in another language
 translate_none	The one I speak
 translate_why	Speak in yours, the text arrives translated. Needs a text engine.
 language_spoken	Spoken language
+bubble_direct	Write without opening a panel
+bubble_direct_why	The bubble stays small: it listens, then writes at the cursor. Long press to cancel. A panel only opens if the text could not be written.

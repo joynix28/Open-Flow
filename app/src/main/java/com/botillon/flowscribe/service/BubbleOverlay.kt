@@ -121,9 +121,12 @@ data class OverlayState(
     /** Dictée menée au clavier : tout s'y affiche, la pastille ne s'ouvre pas par-dessus. */
     val byKeyboard: Boolean = false,
 ) {
+    /** Rien à montrer ni à fermer : tout se passe dans la pastille. */
+    private val direct: Boolean get() = settings.bubbleDirect && (phase == BubblePhase.RECORDING || phase == BubblePhase.PROCESSING || phase == BubblePhase.RESULT && !copied)
+
     /** Panneau ouvert, ou simple pastille. En mode « maintenir », agrandir la fenêtre ferait perdre le doigt. */
     val expanded: Boolean
-        get() = phase != BubblePhase.IDLE && (!byKeyboard || phase == BubblePhase.MENU) && !(phase == BubblePhase.RECORDING && settings.bubbleGesture == BubbleGesture.HOLD)
+        get() = phase != BubblePhase.IDLE && !direct && (!byKeyboard || phase == BubblePhase.MENU) && !(phase == BubblePhase.RECORDING && settings.bubbleGesture == BubbleGesture.HOLD)
 }
 
 data class OverlayActions(
@@ -225,7 +228,7 @@ fun BubbleShape.shape(size: Dp): Shape = when (this) {
 
 /** L'apparence seule : aussi montrée en direct dans les réglages. */
 @Composable
-fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier) {
+fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier, phase: BubblePhase = BubblePhase.IDLE) {
     val size = s.bubbleSizeDp.dp
     val shape = s.bubbleShape.shape(size)
     val motion = LocalMotion.current
@@ -242,14 +245,17 @@ fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modif
             .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.34f), 0.45f to Color.Transparent))
             .border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f))), shape),
         contentAlignment = Alignment.Center,
-    ) { Icon(if (recording) Icons.Rounded.Stop else s.bubbleIcon.vector(), null, Modifier.size(size * 0.46f), tint = Color.White) }
+    ) {
+        if (phase == BubblePhase.PROCESSING) androidx.compose.material3.CircularProgressIndicator(Modifier.size(size * 0.5f), color = Color.White, strokeWidth = 3.dp)
+        else Icon(if (recording) Icons.Rounded.Stop else if (phase == BubblePhase.RESULT) Icons.Rounded.Check else s.bubbleIcon.vector(), null, Modifier.size(size * 0.46f), tint = Color.White)
+    }
 }
 
 @Composable
 private fun Bubble(state: OverlayState, actions: OverlayActions) {
     val hold = state.settings.bubbleGesture == BubbleGesture.HOLD
     val act by rememberUpdatedState(actions)
-    val label = stringResource(R.string.quick_dictate)
+    val label = stringResource(if (state.phase == BubblePhase.RECORDING) R.string.finish else R.string.quick_dictate)
     Box(
         Modifier.size((state.settings.bubbleSizeDp + 8).dp)
             .semantics { role = Role.Button; contentDescription = label; onClick { act.onTap(); true } }
@@ -263,7 +269,7 @@ private fun Bubble(state: OverlayState, actions: OverlayActions) {
                 )
             },
         contentAlignment = Alignment.Center,
-    ) { BubbleFace(state.settings, state.phase == BubblePhase.RECORDING, state.level) }
+    ) { BubbleFace(state.settings, state.phase == BubblePhase.RECORDING, state.level, phase = state.phase) }
 }
 
 @Composable

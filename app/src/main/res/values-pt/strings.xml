@@ -443,4 +443,6 @@
     <string name="translate_none">O que eu falo</string>
     <string name="translate_why">Fale no seu, o texto chega traduzido. Precisa de um motor de texto.</string>
     <string name="language_spoken">Idioma falado</string>
+    <string name="bubble_direct">Escrever sem abrir um painel</string>
+    <string name="bubble_direct_why">A bolha fica pequena: ouve e escreve no cursor. Toque longo para cancelar. Um painel só abre se o texto não pôde ser escrito.</string>
 </resources>

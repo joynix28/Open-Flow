@@ -443,4 +443,6 @@
     <string name="translate_none">Die ich spreche</string>
     <string name="translate_why">Sprich in deiner, der Text kommt übersetzt an. Braucht einen Textdienst.</string>
     <string name="language_spoken">Gesprochene Sprache</string>
+    <string name="bubble_direct">Schreiben ohne Fenster</string>
+    <string name="bubble_direct_why">Die Blase bleibt klein: Sie hört zu und schreibt am Cursor. Lange drücken bricht ab. Ein Fenster öffnet nur, wenn der Text nicht geschrieben werden konnte.</string>
 </resources>

@@ -440,3 +440,5 @@ translate	Écrire dans une autre langue
 translate_none	Celle que je parle
 translate_why	Parlez dans la vôtre, le texte arrive traduit. Demande un moteur de texte.
 language_spoken	Langue parlée
+bubble_direct	Écrire sans ouvrir de panneau
+bubble_direct_why	La pastille reste petite : elle écoute, puis écrit au curseur. Appui long pour annuler. Un panneau ne s’ouvre que si le texte n’a pas pu être écrit.

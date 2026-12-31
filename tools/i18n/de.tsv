@@ -440,3 +440,5 @@ translate	In einer anderen Sprache schreiben
 translate_none	Die ich spreche
 translate_why	Sprich in deiner, der Text kommt übersetzt an. Braucht einen Textdienst.
 language_spoken	Gesprochene Sprache
+bubble_direct	Schreiben ohne Fenster
+bubble_direct_why	Die Blase bleibt klein: Sie hört zu und schreibt am Cursor. Lange drücken bricht ab. Ein Fenster öffnet nur, wenn der Text nicht geschrieben werden konnte.

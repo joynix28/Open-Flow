@@ -77,6 +77,11 @@ W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
 drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 1600"])
 time.sleep(1.0); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
 
+# D'abord le panneau : « Écrire sans ouvrir de panneau » est coupé pour cet essai.
+page("bubble")
+for _ in range(6):
+    if tap("Write without opening a panel", tries=1, must=False): break
+    sh(f"input swipe {W // 2} {H * 3 // 4} {W // 2} {H // 3} 400"); time.sleep(1)
 # La pastille : écouter, annuler, et retrouver exactement la taille de départ.
 sh(f"am start-foreground-service -n {PKG}/.service.FloatingBubbleService"); time.sleep(3)
 if bubble() is None:

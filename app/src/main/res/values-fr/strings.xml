@@ -443,4 +443,6 @@
     <string name="translate_none">Celle que je parle</string>
     <string name="translate_why">Parlez dans la vôtre, le texte arrive traduit. Demande un moteur de texte.</string>
     <string name="language_spoken">Langue parlée</string>
+    <string name="bubble_direct">Écrire sans ouvrir de panneau</string>
+    <string name="bubble_direct_why">La pastille reste petite : elle écoute, puis écrit au curseur. Appui long pour annuler. Un panneau ne s’ouvre que si le texte n’a pas pu être écrit.</string>
 </resources>

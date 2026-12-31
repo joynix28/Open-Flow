@@ -443,4 +443,6 @@
     <string name="translate_none">El que hablo</string>
     <string name="translate_why">Habla en el tuyo, el texto llega traducido. Necesita un motor de texto.</string>
     <string name="language_spoken">Idioma hablado</string>
+    <string name="bubble_direct">Escribir sin abrir un panel</string>
+    <string name="bubble_direct_why">La burbuja se queda pequeña: escucha y escribe en el cursor. Pulsación larga para cancelar. Solo se abre un panel si no se pudo escribir.</string>
 </resources>
