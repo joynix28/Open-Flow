@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 4.0.0-beta.3
+
+- **Pavé de dictée** : plus de lettres. Un grand bouton vivant, l'onde de votre voix derrière lui, votre ponctuation, espace, effacer, annuler la dictée, entrée, et le retour à votre clavier.
+- **Vos clés** se voient d'abord, dans le guide comme dans les moteurs, chacune vérifiée.
+- L'application Téléphone est reconnue à sa signature dès l'ouverture de la page, et l'on sait si sa version peut prêter sa liaison.
+
 ## 4.0.0-beta.2
 
 **Android**

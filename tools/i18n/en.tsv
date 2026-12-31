@@ -332,17 +332,12 @@ hue	Hue
 key_empty	Nothing to paste: copy the key first.
 key_haptics	Key vibration
 key_height	Key height
-key_layout	Layout
 key_moved	This key is from %s: it was added there.
-key_numbers	Number row
 key_paste_now	Paste my key
 key_region	Azure region
-key_shift	Shift
 key_step1	Open the %s page and create a free account.
 key_step2	Create a key (%s), copy it, then come back here.
 key_style	Key material
-key_styles	Styles above the keys
-key_tips	Long press for accents. Slide on the space bar to move the cursor. Two spaces make a full stop.
 key_type	Type the key
 keys_glass	Glass
 keys_plain	Borderless
@@ -350,10 +345,6 @@ keys_solid	Solid
 languages_all	All
 languages_mine	I speak
 languages_why	Tick what you speak. One language: the engine stops guessing, goes faster and errs less. Several: it recognises by itself, and engines that follow instructions stick to them.
-layout_azerty	AZERTY
-layout_qwerty	QWERTY
-layout_qwertz	QWERTZ
-layout_voice	Voice only
 link_alive	Link active, through %s
 link_auto	Automatic
 link_close	Disconnect
@@ -378,8 +369,6 @@ notif_off	Hide the notification
 notif_off_text	Turn off the “Dictation” category: the bubble and the keyboard keep working. Android only keeps a line under “active apps”.
 notif_tap	Tapping the notification
 notif_why	Android requires it while the app can listen. Its three buttons work without opening it: dictate, hide the bubble, stop.
-on_keyboard	A real keyboard
-on_keyboard_text	Dictate, correct, type: anywhere, even in a banking app.
 on_look	Your taste
 on_look_text	Everything changes before your eyes.
 on_more	And also
@@ -393,7 +382,6 @@ own_text	No other app: Open Flow connects to this phone’s wireless debugging.
 palette_custom	My hue
 palette_rose	Rose
 phone_absent	Not installed.
-phone_old	Installed, but this version does not know Open Flow yet. Update it.
 phone_ready	Recognised by its signature. Lends its link when its own is active.
 phone_stranger	An app has its name but not its signature: ignored.
 preview	Preview
@@ -452,3 +440,15 @@ style_code	Technical and code
 style_code_text	Keeps exact terms, names and symbols.
 link_own	Open Flow itself
 set_link_text	Through Phone, Shizuku or Open Flow
+key_orb	Big button
+key_marks	My punctuation
+key_undo	Undo dictation
+key_mine	Your keys (%d)
+key_more	Add another key
+key_first	Pick your first engine
+key_has	%s already has a key. You can move on.
+key_tips	Slide on the space bar to move the cursor. The arrow removes the last dictation. The first button brings back your keyboard.
+key_styles	Language and styles on top
+on_keyboard	The dictation pad
+on_keyboard_text	One big button to speak, and just enough to finish the sentence. Works anywhere, even in a banking app.
+phone_old	Recognised by its signature, but this version cannot lend its link to Open Flow yet. It needs an update.

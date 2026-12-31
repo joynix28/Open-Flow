@@ -78,6 +78,7 @@ class JoynixKeyboardService : InputMethodService() {
         secureField = attribute?.let { isSecure(it) } ?: false
         composingActive = false
         composingPrefix = ""
+        if (!restarting) written.clear()
         refreshPanel()
     }
 
@@ -121,25 +122,20 @@ class JoynixKeyboardService : InputMethodService() {
             setContent {
                 KeyboardPanel(
                     secure = secure.collectAsState().value,
-                    capitals = capitals.collectAsState().value,
-                    actions = KeyActions(::toggleDictation, ::type, ::onBackspaceKey, ::onEnterKey, ::leave, ::moveCursor),
+                    actions = KeyActions(::toggleDictation, ::type, ::onBackspaceKey, ::undo, ::onEnterKey, ::leave, ::moveCursor),
                 )
             }
         }
     }
 
-    private val capitals = MutableStateFlow(false)
-    private fun refreshPanel() { secure.value = secureField; lookAtCapitals() }
+    private fun refreshPanel() { secure.value = secureField }
 
-    /** Majuscule en début de phrase, si le champ la demande. */
-    private fun lookAtCapitals() {
-        val info = currentInputEditorInfo
-        capitals.value = !secureField && info != null && runCatching { currentInputConnection?.getCursorCapsMode(info.inputType) ?: 0 }.getOrDefault(0) != 0
-    }
-
-    override fun onUpdateSelection(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int, from: Int, to: Int) {
-        super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, from, to)
-        lookAtCapitals()
+    /** Ce que la dictée vient d'écrire dans ce champ : « Annuler » l'enlève, et rien d'autre. */
+    private val written = ArrayDeque<String>()
+    private fun undo() {
+        val connection = currentInputConnection ?: return
+        val last = written.removeLastOrNull() ?: return
+        if (connection.getTextBeforeCursor(last.length, 0)?.toString() == last) connection.deleteSurroundingText(last.length, 0) else written.clear()
     }
 
     private fun moveCursor(by: Int) = sendDownUpKeyEvents(if (by > 0) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT)
@@ -218,6 +214,7 @@ class JoynixKeyboardService : InputMethodService() {
             TextInserter.decorate(text, charBeforeCursor(connection), autoSpace)
         }
         val ok = runCatching { connection.commitText(toCommit, 1) }.getOrDefault(false)
+        if (ok) written.add(toCommit)
         composingActive = false
         composingPrefix = ""
         return if (ok) ImeResult.SUCCESS else ImeResult.FAILED

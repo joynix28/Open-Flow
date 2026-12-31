@@ -335,17 +335,12 @@
     <string name="key_empty">Nothing to paste: copy the key first.</string>
     <string name="key_haptics">Key vibration</string>
     <string name="key_height">Key height</string>
-    <string name="key_layout">Layout</string>
     <string name="key_moved">This key is from %s: it was added there.</string>
-    <string name="key_numbers">Number row</string>
     <string name="key_paste_now">Paste my key</string>
     <string name="key_region">Azure region</string>
-    <string name="key_shift">Shift</string>
     <string name="key_step1">Open the %s page and create a free account.</string>
     <string name="key_step2">Create a key (%s), copy it, then come back here.</string>
     <string name="key_style">Key material</string>
-    <string name="key_styles">Styles above the keys</string>
-    <string name="key_tips">Long press for accents. Slide on the space bar to move the cursor. Two spaces make a full stop.</string>
     <string name="key_type">Type the key</string>
     <string name="keys_glass">Glass</string>
     <string name="keys_plain">Borderless</string>
@@ -353,10 +348,6 @@
     <string name="languages_all">All</string>
     <string name="languages_mine">I speak</string>
     <string name="languages_why">Tick what you speak. One language: the engine stops guessing, goes faster and errs less. Several: it recognises by itself, and engines that follow instructions stick to them.</string>
-    <string name="layout_azerty">AZERTY</string>
-    <string name="layout_qwerty">QWERTY</string>
-    <string name="layout_qwertz">QWERTZ</string>
-    <string name="layout_voice">Voice only</string>
     <string name="link_alive">Link active, through %s</string>
     <string name="link_auto">Automatic</string>
     <string name="link_close">Disconnect</string>
@@ -381,8 +372,6 @@
     <string name="notif_off_text">Turn off the “Dictation” category: the bubble and the keyboard keep working. Android only keeps a line under “active apps”.</string>
     <string name="notif_tap">Tapping the notification</string>
     <string name="notif_why">Android requires it while the app can listen. Its three buttons work without opening it: dictate, hide the bubble, stop.</string>
-    <string name="on_keyboard">A real keyboard</string>
-    <string name="on_keyboard_text">Dictate, correct, type: anywhere, even in a banking app.</string>
     <string name="on_look">Your taste</string>
     <string name="on_look_text">Everything changes before your eyes.</string>
     <string name="on_more">And also</string>
@@ -396,7 +385,6 @@
     <string name="palette_custom">My hue</string>
     <string name="palette_rose">Rose</string>
     <string name="phone_absent">Not installed.</string>
-    <string name="phone_old">Installed, but this version does not know Open Flow yet. Update it.</string>
     <string name="phone_ready">Recognised by its signature. Lends its link when its own is active.</string>
     <string name="phone_stranger">An app has its name but not its signature: ignored.</string>
     <string name="preview">Preview</string>
@@ -455,4 +443,16 @@
     <string name="style_code_text">Keeps exact terms, names and symbols.</string>
     <string name="link_own">Open Flow itself</string>
     <string name="set_link_text">Through Phone, Shizuku or Open Flow</string>
+    <string name="key_orb">Big button</string>
+    <string name="key_marks">My punctuation</string>
+    <string name="key_undo">Undo dictation</string>
+    <string name="key_mine">Your keys (%d)</string>
+    <string name="key_more">Add another key</string>
+    <string name="key_first">Pick your first engine</string>
+    <string name="key_has">%s already has a key. You can move on.</string>
+    <string name="key_tips">Slide on the space bar to move the cursor. The arrow removes the last dictation. The first button brings back your keyboard.</string>
+    <string name="key_styles">Language and styles on top</string>
+    <string name="on_keyboard">The dictation pad</string>
+    <string name="on_keyboard_text">One big button to speak, and just enough to finish the sentence. Works anywhere, even in a banking app.</string>
+    <string name="phone_old">Recognised by its signature, but this version cannot lend its link to Open Flow yet. It needs an update.</string>
 </resources>

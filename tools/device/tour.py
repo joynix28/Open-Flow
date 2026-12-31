@@ -133,25 +133,15 @@ if sdk >= 31:
 sh(f"ime enable {PKG}/.service.JoynixKeyboardService"); sh(f"ime set {PKG}/.service.JoynixKeyboardService")
 sh("settings put secure show_ime_with_hard_keyboard 1")
 tap("Styles"); time.sleep(1); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(3); shot("12-clavier"); alive("clavier")
-# De vraies touches, dans un vrai champ : majuscule d'elle-même, lettres, espace, chiffre, effacement.
-def keys():
-    """Place de chaque touche, d'après la fenêtre du clavier : elle n'est pas dans l'arbre de l'application."""
-    for block in sh("dumpsys window windows").split("Window #")[1:]:
-        if "InputMethod" in block.splitlines()[0]:
-            m = re.search(r"mGivenContentInsets=\[\d+,(\d+)\]", block)
-            return int(m.group(1)) if m else None
-print("clavier, haut du contenu :", keys())
-from PIL import Image
-bar = lambda n: Image.open(OUT / f"{n}.png").convert("RGB")
-def press(row, x):
-    # Les rangées se comptent depuis le bas : hauteur 50 dp, écart 6 dp, marge 7 dp, puis la barre de gestes.
-    inset = 24 if sdk >= 31 else 48
-    touch(W * x, H - (inset + 7 + 25 + row * 56) * DP); time.sleep(0.35)
-press(2, 0.595); press(3, 0.75); press(0, 0.5); press(4, 0.05); press(4, 0.15); press(1, 0.93)   # H, I, espace, 1, 2, effacer
-time.sleep(1); shot("12-frappe"); x = dump(); said = re.findall(r'class="android.widget.EditText"[^>]*|text="([^"]*)"[^>]*class="android.widget.EditText"', x)
-texts = [t for t in re.findall(r'text="([^"]*)"', x) if t]
-print("champ :", [t for t in texts if t.lower().startswith("h")])
-if "Hi 1" not in texts: print("textes :", texts[:30]); fail("le clavier n'a pas écrit « Hi 1 »")
+# De vraies touches, dans un vrai champ : virgule, espace, point, effacement.
+inset = 24 if sdk >= 31 else 48
+base = H - (inset + 12) * DP
+space, marks, orb = base - 23 * DP, base - (46 + 10 + 23) * DP, base - (46 * 2 + 20 + 69) * DP
+def mark(n): touch(12 * DP + (W - 24 * DP) * (n + 0.5) / 11, marks); time.sleep(0.4)
+mark(0); touch(W / 2, space); time.sleep(0.4); mark(2); mark(3); touch(W - 40 * DP, orb - 32 * DP); time.sleep(1); shot("12-frappe")
+texts = [t for t in re.findall(r'text="([^"]*)"', dump()) if t]
+if ", ?" not in texts: print("textes :", texts[:30]); fail("le pavé n'a pas écrit « , ? »")
+print("pavé : écrit et efface")
 sh("input keyevent BACK"); time.sleep(1)
 sh("input keyevent BACK"); sh("input keyevent BACK")
 

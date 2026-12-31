@@ -1,5 +1,8 @@
 package com.botillon.flowscribe.ui.screens
 
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.ErrorOutline
+import com.botillon.flowscribe.ui.components.Line
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -103,6 +106,7 @@ fun ProvidersScreen(vm: AppViewModel) {
                 Reveal(s.relay == RelayMode.HEDGE) { Range(stringResource(R.string.patience), s.hedgeDelayMs / 1000f, 0.4f..5f, show = { "%.1f s".format(it) }) { vm.set { copy(hedgeDelayMs = (it * 1000).toLong()) } } }
             }
         }
+        item(key = "keys") { MyKeys(vm) }
         item(key = "order") {
             Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.order_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -190,7 +194,27 @@ private fun Details(vm: AppViewModel, p: Provider, s: AppSettings) {
                     IconButton({ vm.deleteKey(p, k.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
                 }
             }
-            AddKey(vm, p, Modifier.padding(horizontal = 16.dp))
+            // Une clé suffit : en ajouter une autre se demande.
+            var more by remember(p) { mutableStateOf(false) }
+            if (keys[p].orEmpty().isEmpty() || more) AddKey(vm, p, Modifier.padding(horizontal = 16.dp)) { more = false }
+            else TextButton({ more = true }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.key_more)) }
+        }
+    }
+}
+
+/** Les clés déjà là, avec leur état : la première chose à voir avant d'en ajouter une. Vérifiées à l'ouverture. */
+@Composable
+fun MyKeys(vm: AppViewModel) {
+    val keys by vm.keys.collectAsStateWithLifecycle()
+    val probes by vm.probes.collectAsStateWithLifecycle()
+    val mine = keys.flatMap { (p, l) -> l.map { p to it } }
+    LaunchedEffect(mine.map { it.second.id }) { mine.forEach { (p, k) -> if (probes[k.id] == null) vm.testKey(p, k) } }
+    if (mine.isEmpty()) return
+    Group(stringResource(R.string.key_mine, mine.size)) {
+        mine.forEach { (p, k) ->
+            val probe = probes[k.id]
+            val ok = probe?.ok == true
+            Line(p.shortLabel, k.masked + " · " + when { probe == null || probe.running -> "…"; ok -> stringResource(R.string.key_works); else -> probe.message.orEmpty() }, if (ok) Icons.Rounded.CheckCircle else if (probe == null || probe.running) Icons.Rounded.Key else Icons.Rounded.ErrorOutline)
         }
     }
 }

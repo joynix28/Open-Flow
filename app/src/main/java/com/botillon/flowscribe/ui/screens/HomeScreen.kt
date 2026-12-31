@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.ui.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
 import com.botillon.flowscribe.data.title
 import com.botillon.flowscribe.ui.components.Badge
 import com.botillon.flowscribe.ui.theme.card
@@ -134,7 +135,7 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
 
 /** Le cœur de l'application : une forme vivante qui enfle avec la voix. */
 @Composable
-fun Orb(live: OverlayState, onClick: () -> Unit) {
+fun OrbButton(live: OverlayState, wide: androidx.compose.ui.unit.Dp, enabled: Boolean = true, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val motion = LocalMotion.current
     val source = remember { MutableInteractionSource() }
@@ -146,9 +147,8 @@ fun Orb(live: OverlayState, onClick: () -> Unit) {
     // La rotation ne tourne que pendant la dictée : au repos, l'écran ne coûte rien.
     val turn = if ((recording || busy) && !motion.still) rememberInfiniteTransition(label = "turn").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "angle").value else 0f
     val label = stringResource(if (recording) R.string.finish else R.string.quick_dictate)
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(216.dp).springy(source, 0.93f).clickable(source, null, enabled = !busy, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(216.dp)) {
+        Box(Modifier.size(wide).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.springy(source, 0.93f).clickable(source, null, enabled = enabled && !busy, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(wide)) {
                 fun flower(radius: Float, depth: Float, count: Int, angle: Float) = Path().apply {
                     for (d in 0..360 step 3) {
                         val a = d * PI / 180
@@ -163,11 +163,18 @@ fun Orb(live: OverlayState, onClick: () -> Unit) {
                 drawPath(flower(r * (0.80f + level * 0.14f), 0.05f * petals, 9, turn * 2), scheme.primaryContainer.copy(alpha = 0.55f))
                 drawPath(flower(r * (0.68f + level * 0.10f), 0.06f * petals, 7, -turn * 3), Brush.linearGradient(listOf(from, scheme.tertiary)))
             }
-            Icon(if (recording) Icons.Rounded.Stop else Icons.Rounded.Mic, null, Modifier.size(64.dp), tint = if (recording) scheme.onError else scheme.onPrimary)
+            Icon(if (recording) Icons.Rounded.Stop else Icons.Rounded.Mic, null, Modifier.size(wide * 0.3f), tint = if (recording) scheme.onError else scheme.onPrimary)
         }
+}
+
+/** Le même, en grand, avec ce qu'il a à dire. */
+@Composable
+fun Orb(live: OverlayState, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OrbButton(live, 216.dp, onClick = onClick)
         Text(
-            when { recording -> duration(live.elapsedMs); busy -> stringResource(R.string.state_writing); live.phase == BubblePhase.ERROR -> live.errorText; else -> stringResource(R.string.home_hint) },
-            Modifier.height(48.dp), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2,
+            when { live.phase == BubblePhase.RECORDING -> duration(live.elapsedMs); live.phase == BubblePhase.PROCESSING -> stringResource(R.string.state_writing); live.phase == BubblePhase.ERROR -> live.errorText; else -> stringResource(R.string.home_hint) },
+            Modifier.height(48.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2,
         )
     }
 }

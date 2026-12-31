@@ -70,7 +70,7 @@ object SystemLink {
             has(ctx, SHIZUKU) -> Way.SHIZUKU_OFF
             else -> Way.NONE
         }
-        val phone = when { phoneApp(ctx) != null -> if (_state.value.phone == Phone.OLD) Phone.OLD else Phone.READY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT }
+        val phone = when { phoneApp(ctx) != null -> if (runCatching { ctx.contentResolver.call(Uri.parse("content://${phoneApp(ctx)}.link"), "knows", null, null) }.getOrNull() == null) Phone.OLD else Phone.READY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT }
         val here = shell?.asBinder()?.pingBinder() == true
         _state.value = _state.value.copy(way = way, phone = phone, by = _state.value.by.takeIf { here }, secure = canWriteSecure(ctx))
     }

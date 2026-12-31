@@ -68,7 +68,6 @@ import com.botillon.flowscribe.data.BubbleIcon
 import com.botillon.flowscribe.data.BubbleShape
 import com.botillon.flowscribe.data.GlassLevel
 import com.botillon.flowscribe.data.InsertMode
-import com.botillon.flowscribe.data.KeyLayout
 import com.botillon.flowscribe.data.KeyStyle
 import com.botillon.flowscribe.data.MicMode
 import com.botillon.flowscribe.data.MotionLevel
@@ -280,7 +279,7 @@ private fun LazyListScope.text(vm: AppViewModel, s: AppSettings) {
 }
 
 private fun LazyListScope.keyboard(vm: AppViewModel, s: AppSettings, perms: PermissionState, request: (PermKind) -> Unit) {
-    item { Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)) { KeyboardPanel(false, true, KeyActions(), sample = true) } }
+    item { Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)) { KeyboardPanel(false, KeyActions(), sample = true) } }
     item {
         val ctx = LocalContext.current
         Group {
@@ -290,11 +289,12 @@ private fun LazyListScope.keyboard(vm: AppViewModel, s: AppSettings, perms: Perm
     }
     item {
         Group {
-            Choice(stringResource(R.string.key_layout), KeyLayout.entries, s.keyLayout, { stringResource(it.label) }) { vm.set { copy(keyLayout = it) } }
             Choice(stringResource(R.string.key_style), KeyStyle.entries, s.keyStyle, { stringResource(it.label) }) { vm.set { copy(keyStyle = it) } }
-            Range(stringResource(R.string.key_height), s.keyHeight.toFloat(), 40f..64f, show = { "${it.toInt()} dp" }) { vm.set { copy(keyHeight = it.toInt()) } }
+            Range(stringResource(R.string.key_orb), s.keyOrb.toFloat(), 120f..190f, show = { "${it.toInt()} dp" }) { vm.set { copy(keyOrb = it.toInt()) } }
+            Range(stringResource(R.string.key_height), s.keyHeight.toFloat(), 38f..60f, show = { "${it.toInt()} dp" }) { vm.set { copy(keyHeight = it.toInt()) } }
             Range(stringResource(R.string.round), s.keyRound.toFloat(), 0f..28f, show = { "${it.toInt()} dp" }) { vm.set { copy(keyRound = it.toInt()) } }
-            Toggle(stringResource(R.string.key_numbers), checked = s.keyNumbers) { vm.set { copy(keyNumbers = it) } }
+            var marks by remember { mutableStateOf(s.keyMarks) }
+            OutlinedTextField(marks, { marks = it.filterNot(Char::isWhitespace).take(12); vm.set { copy(keyMarks = marks) } }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), label = { Text(stringResource(R.string.key_marks)) }, singleLine = true)
             Toggle(stringResource(R.string.key_styles), checked = s.keyStyles) { vm.set { copy(keyStyles = it) } }
             Toggle(stringResource(R.string.key_haptics), checked = s.keyHaptics) { vm.set { copy(keyHaptics = it) } }
             Text(stringResource(R.string.key_tips), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

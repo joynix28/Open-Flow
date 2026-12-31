@@ -335,17 +335,12 @@
     <string name="key_empty">Nada para colar: copie a chave primeiro.</string>
     <string name="key_haptics">Vibração das teclas</string>
     <string name="key_height">Altura das teclas</string>
-    <string name="key_layout">Layout</string>
     <string name="key_moved">Esta chave é de %s: foi adicionada lá.</string>
-    <string name="key_numbers">Fileira de números</string>
     <string name="key_paste_now">Colar minha chave</string>
     <string name="key_region">Região do Azure</string>
-    <string name="key_shift">Maiúsculas</string>
     <string name="key_step1">Abra a página de %s e crie uma conta grátis.</string>
     <string name="key_step2">Crie uma chave (%s), copie-a e volte aqui.</string>
     <string name="key_style">Material das teclas</string>
-    <string name="key_styles">Estilos acima das teclas</string>
-    <string name="key_tips">Toque longo para acentos. Deslize na barra de espaço para mover o cursor. Dois espaços fazem um ponto.</string>
     <string name="key_type">Digitar a chave</string>
     <string name="keys_glass">Vidro</string>
     <string name="keys_plain">Sem borda</string>
@@ -353,10 +348,6 @@
     <string name="languages_all">Todos</string>
     <string name="languages_mine">Eu falo</string>
     <string name="languages_why">Marque o que você fala. Um só idioma: o motor para de adivinhar, vai mais rápido e erra menos. Vários: ele reconhece sozinho, e os que seguem instruções se limitam a eles.</string>
-    <string name="layout_azerty">AZERTY</string>
-    <string name="layout_qwerty">QWERTY</string>
-    <string name="layout_qwertz">QWERTZ</string>
-    <string name="layout_voice">Só voz</string>
     <string name="link_alive">Ligação ativa, por %s</string>
     <string name="link_auto">Automático</string>
     <string name="link_close">Desligar</string>
@@ -381,8 +372,6 @@
     <string name="notif_off_text">Desligue a categoria “Ditado”: a bolha e o teclado continuam. O Android só mantém uma linha em “apps ativos”.</string>
     <string name="notif_tap">Tocar na notificação</string>
     <string name="notif_why">O Android a exige enquanto o app pode ouvir. Os três botões funcionam sem abri-lo: ditar, ocultar a bolha, parar.</string>
-    <string name="on_keyboard">Um teclado de verdade</string>
-    <string name="on_keyboard_text">Dite, corrija, digite: em todo lugar, até num app de banco.</string>
     <string name="on_look">Do seu jeito</string>
     <string name="on_look_text">Tudo muda diante dos seus olhos.</string>
     <string name="on_more">E também</string>
@@ -396,7 +385,6 @@
     <string name="palette_custom">Meu matiz</string>
     <string name="palette_rose">Rosa</string>
     <string name="phone_absent">Não instalado.</string>
-    <string name="phone_old">Instalado, mas esta versão ainda não conhece o Open Flow. Atualize-a.</string>
     <string name="phone_ready">Reconhecido pela assinatura. Empresta a ligação se a dele estiver ativa.</string>
     <string name="phone_stranger">Um app tem o nome dele, mas não a assinatura: ignorado.</string>
     <string name="preview">Prévia</string>
@@ -455,4 +443,16 @@
     <string name="style_code_text">Mantém termos, nomes e símbolos exatos.</string>
     <string name="link_own">O próprio Open Flow</string>
     <string name="set_link_text">Pelo Telefone, Shizuku ou Open Flow</string>
+    <string name="key_orb">Botão grande</string>
+    <string name="key_marks">Minha pontuação</string>
+    <string name="key_undo">Desfazer o ditado</string>
+    <string name="key_mine">Suas chaves (%d)</string>
+    <string name="key_more">Adicionar outra chave</string>
+    <string name="key_first">Escolha seu primeiro motor</string>
+    <string name="key_has">%s já tem uma chave. Você pode seguir.</string>
+    <string name="key_tips">Deslize na barra de espaço para mover o cursor. A seta remove o último ditado. O primeiro botão devolve seu teclado.</string>
+    <string name="key_styles">Idioma e estilos acima</string>
+    <string name="on_keyboard">O painel de ditado</string>
+    <string name="on_keyboard_text">Um botão grande para falar e o necessário para terminar a frase. Funciona em todo lugar, até num app de banco.</string>
+    <string name="phone_old">Reconhecido pela assinatura, mas esta versão ainda não sabe emprestar a ligação ao Open Flow. Precisa de atualização.</string>
 </resources>

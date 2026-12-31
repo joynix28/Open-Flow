@@ -128,8 +128,9 @@ fun OnboardingScreen(vm: AppViewModel, request: (PermKind) -> Unit) {
                         }
                         Lesson.ENGINE -> {
                             var p by rememberSaveable { mutableStateOf(Provider.GROQ) }
-                            if (keys.values.any { it.isNotEmpty() }) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary); Text(stringResource(R.string.key_added)) }
-                            Choice("", listOf(Provider.GROQ, Provider.GEMINI, Provider.AZURE, Provider.ELEVENLABS, Provider.CLOUDFLARE, Provider.SPEECHMATICS), p, { it.shortLabel }) { p = it }
+                            MyKeys(vm)
+                            Choice("", listOf(Provider.GROQ, Provider.GEMINI, Provider.AZURE, Provider.ELEVENLABS, Provider.CLOUDFLARE, Provider.SPEECHMATICS), p, { it.shortLabel + if (keys[it].orEmpty().isNotEmpty()) " ✓" else "" }, stringResource(if (keys.values.any { it.isNotEmpty() }) R.string.key_more else R.string.key_first)) { p = it }
+                            if (keys[p].orEmpty().isNotEmpty()) Text(stringResource(R.string.key_has, p.shortLabel), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                             AddKey(vm, p)
                         }
                         Lesson.GESTURE -> {
@@ -137,7 +138,7 @@ fun OnboardingScreen(vm: AppViewModel, request: (PermKind) -> Unit) {
                             Group { Choice("", BubbleGesture.entries, s.bubbleGesture, { stringResource(it.label) }) { vm.set { copy(bubbleGesture = it) } } }
                         }
                         Lesson.KEYBOARD -> {
-                            Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)) { KeyboardPanel(false, true, KeyActions(), sample = true) }
+                            Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)) { KeyboardPanel(false, KeyActions(), sample = true) }
                             BigButton(stringResource(R.string.keyboard_enable), if (perms.keyboard) Icons.Rounded.CheckCircle else Icons.Rounded.Keyboard, Modifier.fillMaxWidth(), filled = !perms.keyboard) { request(PermKind.KEYBOARD) }
                         }
                         Lesson.LOOK -> {

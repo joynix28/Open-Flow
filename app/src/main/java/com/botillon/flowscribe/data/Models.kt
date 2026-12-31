@@ -133,17 +133,6 @@ enum class Palette(@StringRes val label: Int, val hue: Float, val chroma: Float)
     CUSTOM(R.string.palette_custom, 12f, 0.9f),
 }
 
-/** Disposition du clavier. AUTO suit la langue du téléphone ; VOICE ne garde que la dictée. */
-enum class KeyLayout(@StringRes val label: Int, val rows: List<String>) {
-    AUTO(R.string.theme_system, emptyList()),
-    AZERTY(R.string.layout_azerty, listOf("azertyuiop", "qsdfghjklm", "wxcvbn'")),
-    QWERTY(R.string.layout_qwerty, listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")),
-    QWERTZ(R.string.layout_qwertz, listOf("qwertzuiop", "asdfghjkl", "yxcvbnm")),
-    VOICE(R.string.layout_voice, emptyList());
-
-    val real: KeyLayout get() = if (this != AUTO) this else when (java.util.Locale.getDefault().language) { "fr" -> AZERTY; "de" -> QWERTZ; else -> QWERTY }
-}
-
 enum class KeyStyle(@StringRes val label: Int) { GLASS(R.string.keys_glass), SOLID(R.string.keys_solid), PLAIN(R.string.keys_plain) }
 
 /** Qui prête les droits du système. AUTO prend le premier qui répond. */
@@ -309,11 +298,13 @@ data class AppSettings(
     val cardRound: Int = 28,
     /** Lueurs colorées derrière les pages : c'est ce que le verre donne à voir. */
     val ambient: Boolean = true,
-    val keyLayout: KeyLayout = KeyLayout.AUTO,
     val keyStyle: KeyStyle = KeyStyle.GLASS,
-    val keyHeight: Int = 50,
-    val keyRound: Int = 14,
-    val keyNumbers: Boolean = true,
+    val keyHeight: Int = 46,
+    val keyRound: Int = 18,
+    /** Taille du grand bouton. */
+    val keyOrb: Int = 132,
+    /** La ponctuation du pavé, dans l'ordre voulu. */
+    val keyMarks: String = ",.?!':;-()@",
     val keyStyles: Boolean = true,
     val keyHaptics: Boolean = true,
     /** Dernier guide vu : un guide plus récent se montre une fois, même après une mise à jour. */

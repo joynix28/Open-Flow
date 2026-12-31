@@ -332,17 +332,12 @@ hue	Tono
 key_empty	Nada que pegar: copia antes la clave.
 key_haptics	Vibración de las teclas
 key_height	Altura de las teclas
-key_layout	Distribución
 key_moved	Esta clave es de %s: se añadió allí.
-key_numbers	Fila de números
 key_paste_now	Pegar mi clave
 key_region	Región de Azure
-key_shift	Mayúsculas
 key_step1	Abre la página de %s y crea una cuenta gratis.
 key_step2	Crea una clave (%s), cópiala y vuelve aquí.
 key_style	Material de las teclas
-key_styles	Estilos sobre las teclas
-key_tips	Pulsación larga para los acentos. Desliza en la barra espaciadora para mover el cursor. Dos espacios hacen un punto.
 key_type	Escribir la clave
 keys_glass	Cristal
 keys_plain	Sin borde
@@ -350,10 +345,6 @@ keys_solid	Sólidas
 languages_all	Todos
 languages_mine	Hablo
 languages_why	Marca lo que hablas. Un solo idioma: el motor deja de adivinar, va más rápido y falla menos. Varios: lo reconoce solo, y los que siguen instrucciones se ciñen a ellos.
-layout_azerty	AZERTY
-layout_qwerty	QWERTY
-layout_qwertz	QWERTZ
-layout_voice	Solo voz
 link_alive	Enlace activo, por %s
 link_auto	Automático
 link_close	Desconectar
@@ -378,8 +369,6 @@ notif_off	Ocultar la notificación
 notif_off_text	Apaga la categoría «Dictado»: la burbuja y el teclado siguen. Android solo deja una línea en «apps activas».
 notif_tap	Tocar la notificación
 notif_why	Android la exige mientras la app puede escuchar. Sus tres botones funcionan sin abrirla: dictar, ocultar la burbuja, parar.
-on_keyboard	Un teclado de verdad
-on_keyboard_text	Dicta, corrige, escribe: en todas partes, incluso en una app bancaria.
 on_look	A tu gusto
 on_look_text	Todo cambia ante tus ojos.
 on_more	Y además
@@ -393,7 +382,6 @@ own_text	Sin otra app: Open Flow se conecta a la depuración inalámbrica de est
 palette_custom	Mi tono
 palette_rose	Rosa
 phone_absent	No instalado.
-phone_old	Instalado, pero esta versión aún no conoce Open Flow. Actualízala.
 phone_ready	Reconocido por su firma. Presta su enlace si el suyo está activo.
 phone_stranger	Una app lleva su nombre pero no su firma: ignorada.
 preview	Vista previa
@@ -452,3 +440,15 @@ style_code	Técnico y código
 style_code_text	Conserva términos, nombres y símbolos.
 link_own	Open Flow mismo
 set_link_text	Por Teléfono, Shizuku u Open Flow
+key_orb	Botón grande
+key_marks	Mi puntuación
+key_undo	Deshacer el dictado
+key_mine	Tus claves (%d)
+key_more	Añadir otra clave
+key_first	Elige tu primer motor
+key_has	%s ya tiene una clave. Puedes continuar.
+key_tips	Desliza en la barra espaciadora para mover el cursor. La flecha quita el último dictado. El primer botón devuelve tu teclado.
+key_styles	Idioma y estilos arriba
+on_keyboard	El panel de dictado
+on_keyboard_text	Un botón grande para hablar y lo justo para terminar la frase. Funciona en todas partes, incluso en una app bancaria.
+phone_old	Reconocido por su firma, pero esta versión aún no sabe prestar su enlace a Open Flow. Necesita una actualización.

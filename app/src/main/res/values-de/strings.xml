@@ -335,17 +335,12 @@
     <string name="key_empty">Nichts einzufügen: Kopiere zuerst den Schlüssel.</string>
     <string name="key_haptics">Tastenvibration</string>
     <string name="key_height">Tastenhöhe</string>
-    <string name="key_layout">Belegung</string>
     <string name="key_moved">Dieser Schlüssel gehört zu %s und wurde dort abgelegt.</string>
-    <string name="key_numbers">Zahlenreihe</string>
     <string name="key_paste_now">Meinen Schlüssel einfügen</string>
     <string name="key_region">Azure-Region</string>
-    <string name="key_shift">Umschalt</string>
     <string name="key_step1">Öffne die Seite von %s und erstelle ein kostenloses Konto.</string>
     <string name="key_step2">Erstelle einen Schlüssel (%s), kopiere ihn und komm hierher zurück.</string>
     <string name="key_style">Tastenmaterial</string>
-    <string name="key_styles">Stile über den Tasten</string>
-    <string name="key_tips">Lange drücken für Akzente. Auf der Leertaste wischen bewegt den Cursor. Zwei Leerzeichen ergeben einen Punkt.</string>
     <string name="key_type">Schlüssel eintippen</string>
     <string name="keys_glass">Glas</string>
     <string name="keys_plain">Randlos</string>
@@ -353,10 +348,6 @@
     <string name="languages_all">Alle</string>
     <string name="languages_mine">Ich spreche</string>
     <string name="languages_why">Wähle, was du sprichst. Eine Sprache: Der Dienst rät nicht mehr, ist schneller und irrt seltener. Mehrere: Er erkennt sie selbst, und Dienste mit Anweisungen halten sich daran.</string>
-    <string name="layout_azerty">AZERTY</string>
-    <string name="layout_qwerty">QWERTY</string>
-    <string name="layout_qwertz">QWERTZ</string>
-    <string name="layout_voice">Nur Stimme</string>
     <string name="link_alive">Verbindung aktiv, über %s</string>
     <string name="link_auto">Automatisch</string>
     <string name="link_close">Trennen</string>
@@ -381,8 +372,6 @@
     <string name="notif_off_text">Schalte die Kategorie „Diktat“ aus: Blase und Tastatur laufen weiter. Android behält nur eine Zeile unter „Aktive Apps“.</string>
     <string name="notif_tap">Tippen auf die Benachrichtigung</string>
     <string name="notif_why">Android verlangt sie, solange die App zuhören kann. Die drei Knöpfe gehen ohne Öffnen: diktieren, Blase ausblenden, stoppen.</string>
-    <string name="on_keyboard">Eine echte Tastatur</string>
-    <string name="on_keyboard_text">Diktieren, korrigieren, tippen: überall, sogar in einer Banking-App.</string>
     <string name="on_look">Nach deinem Geschmack</string>
     <string name="on_look_text">Alles ändert sich vor deinen Augen.</string>
     <string name="on_more">Und außerdem</string>
@@ -396,7 +385,6 @@
     <string name="palette_custom">Mein Farbton</string>
     <string name="palette_rose">Rosé</string>
     <string name="phone_absent">Nicht installiert.</string>
-    <string name="phone_old">Installiert, aber diese Version kennt Open Flow noch nicht. Aktualisiere sie.</string>
     <string name="phone_ready">An der Signatur erkannt. Leiht seine Verbindung, wenn sie aktiv ist.</string>
     <string name="phone_stranger">Eine App trägt seinen Namen, aber nicht seine Signatur: ignoriert.</string>
     <string name="preview">Vorschau</string>
@@ -455,4 +443,16 @@
     <string name="style_code_text">Behält Begriffe, Namen und Zeichen genau.</string>
     <string name="link_own">Open Flow selbst</string>
     <string name="set_link_text">Über Telefon, Shizuku oder Open Flow</string>
+    <string name="key_orb">Großer Knopf</string>
+    <string name="key_marks">Meine Satzzeichen</string>
+    <string name="key_undo">Diktat rückgängig</string>
+    <string name="key_mine">Deine Schlüssel (%d)</string>
+    <string name="key_more">Weiteren Schlüssel hinzufügen</string>
+    <string name="key_first">Wähle deinen ersten Dienst</string>
+    <string name="key_has">%s hat schon einen Schlüssel. Du kannst weitergehen.</string>
+    <string name="key_tips">Auf der Leertaste wischen bewegt den Cursor. Der Pfeil entfernt das letzte Diktat. Der erste Knopf bringt deine Tastatur zurück.</string>
+    <string name="key_styles">Sprache und Stile oben</string>
+    <string name="on_keyboard">Das Diktierfeld</string>
+    <string name="on_keyboard_text">Ein großer Knopf zum Sprechen und genug, um den Satz zu beenden. Geht überall, sogar in einer Banking-App.</string>
+    <string name="phone_old">An der Signatur erkannt, aber diese Version kann Open Flow ihre Verbindung noch nicht leihen. Sie braucht ein Update.</string>
 </resources>
