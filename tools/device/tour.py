@@ -38,6 +38,23 @@ def tap(*words, tries=6, must=True):
         time.sleep(1)
     if must: shot("echec"); fail(f"introuvable : {words}")
     return False
+def tab(word):
+    """L'onglet du bas : le même mot peut se trouver plus haut dans la page."""
+    for _ in range(8):
+        hits = [tuple(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())) for n in re.findall(r"<node [^>]*>", dump()) if f'text="{word}"' in n]
+        if hits:
+            a, b, c, d = max(hits, key=lambda h: h[1])
+            if b > H * 0.75: sh(f"input tap {(a + c) // 2} {(b + d) // 2}"); time.sleep(1.5); return
+        time.sleep(1)
+    shot("echec"); fail(f"onglet introuvable : {word}")
+def seek(word):
+    """Fait défiler jusqu'à un réglage, puis le touche."""
+    for _ in range(9):
+        p = find(word)
+        if p and p[1] < H * 0.84: sh(f"input tap {p[0]} {p[1]}"); time.sleep(1.2); return
+        if p or find("Colour", "Shape", "Icon", "Size", "Opacity", "Gesture", "Bubble on screen"): sh(f"input swipe {W // 2} {H * 3 // 5} {W // 2} {H * 2 // 5} 500")
+        time.sleep(1)
+    shot("echec"); fail(f"réglage introuvable : {word}")
 def shot(name): (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 def fail(why):
     (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-t", "3000")); sys.exit("ÉCHEC : " + why)
@@ -58,6 +75,7 @@ def bubble():
 adb("wait-for-device")
 CAPTURE = next(l.split("\t")[1].strip() for l in open("tools/i18n/en.tsv", encoding="utf-8") if l.startswith("bubble_capture\t"))
 DP = int(re.findall(r"\d+", sh("wm density"))[-1]) / 160
+W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
 def touch(x, y): sh(f"input tap {int(x)} {int(y)}")
 
 adb("logcat", "-c"); adb("logcat", "-b", "crash", "-c")
@@ -70,19 +88,15 @@ sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(4); alive("ouverture")
 shot("01-bienvenue")
 for i in range(6): tap("Continue"); time.sleep(1); shot(f"02-guide-{i + 2}"); alive("guide")
 tap("Let’s go", "Let's go"); time.sleep(1); alive("premier lancement"); shot("03-dicter")
-tap("Engines"); shot("04-moteurs"); tap("Styles"); shot("05-styles"); tap("Settings"); shot("06-reglages")
+tab("Engines"); shot("04-moteurs"); tab("Styles"); shot("05-styles"); tab("Settings"); shot("06-reglages")
 sh("settings put global sysui_demo_allowed 1"); [sh(f"am broadcast -a com.android.systemui.demo -e command {c}") for c in ("enter", "clock -e hhmm 0930", "notifications -e visible false", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4")]
 for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
 # Le doigt posé sur la barre et tiré : la goutte doit suivre.
-W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
 drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 3200"])
 time.sleep(1.9); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
 
 # D'abord le panneau : « Écrire sans ouvrir de panneau » est coupé pour cet essai.
-page("bubble")
-for _ in range(6):
-    if tap("Write without opening a panel", tries=1, must=False): break
-    sh(f"input swipe {W // 2} {H * 3 // 4} {W // 2} {H // 3} 400"); time.sleep(1)
+page("bubble"); time.sleep(2); seek("Write without opening a panel")
 # La pastille : écouter, annuler, et retrouver exactement la taille de départ.
 sh(f"am start-foreground-service -n {PKG}/.service.FloatingBubbleService"); time.sleep(3)
 if bubble() is None:
@@ -98,10 +112,7 @@ if sdk >= 31:
     import io
     def look(): x0, y0, x1, y1 = frame_kept; return Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("RGB").crop((x0, y0, x1, y1))
     frame_kept = frame(); hidden = look()
-    page("bubble"); 
-    for _ in range(4):
-        if tap("Left out of screenshots", "Hidden from screenshots", CAPTURE, tries=1, must=False): break
-        sh(f"input swipe {W // 2} {H * 3 // 4} {W // 2} {H // 3} 400"); time.sleep(1)
+    page("bubble"); time.sleep(2); seek(CAPTURE)
     sh("input keyevent HOME"); time.sleep(2); shown = look()
     gap = max(v for _, v in ImageChops.difference(hidden, shown).getextrema())
     print("pastille exclue des captures :", gap > 40, gap)
@@ -132,7 +143,7 @@ if sdk >= 31:
 # Le clavier de dictée, dans le premier champ venu.
 sh(f"ime enable {PKG}/.service.JoynixKeyboardService"); sh(f"ime set {PKG}/.service.JoynixKeyboardService")
 sh("settings put secure show_ime_with_hard_keyboard 1")
-tap("Styles"); time.sleep(1); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(3); shot("12-clavier"); alive("clavier")
+tab("Styles"); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(3); shot("12-clavier"); alive("clavier")
 # De vraies touches, dans un vrai champ : virgule, espace, point, effacement.
 inset = 24 if sdk >= 31 else 48
 base = H - (inset + 12) * DP
@@ -153,7 +164,7 @@ if sdk >= 33:
         n = lang[:2]; shot(f"{n}-accueil")
         for p in ("bubble",) if n == "ar" else ("look", "bubble", "keyboard", "languages", "link", "guarded", "widgets"): page(p); (OUT / f"set-{p}.png").rename(OUT / f"{n}-{p}.png")
         if n == "fr":
-            tap("Moteurs"); time.sleep(1); shot("fr-moteurs"); tap("Groq Whisper"); time.sleep(1); shot("fr-groq")
+            tab("Moteurs"); shot("fr-moteurs"); tap("Groq Whisper"); time.sleep(1); shot("fr-groq")
             for t, k in (("yes", "nuit"),): sh(f"cmd uimode night {t}"); time.sleep(2); shot(f"fr-moteurs-{k}"); page("look"); (OUT / "set-look.png").rename(OUT / f"fr-look-{k}.png"); sh("cmd uimode night no")
         alive(lang)
 print("Tout va bien.")
