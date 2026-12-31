@@ -1,0 +1,17 @@
+name: Moteurs sans clé
+on:
+  push:
+    branches: [main]
+    paths: ['tools/engines/**', '.github/workflows/engines.yml']
+  workflow_dispatch:
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v fr -s 145 -w long.wav "Bonjour, nous nous retrouvons demain matin à neuf heures devant la gare de Lyon."
+          ffmpeg -loglevel error -i long.wav -ar 16000 -ac 1 a.wav
+          python3 tools/engines/keyless.py a.wav
