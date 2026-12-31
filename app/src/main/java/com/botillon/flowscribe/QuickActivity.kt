@@ -42,13 +42,21 @@ class QuickActivity : Activity() {
             Quick.SERVICE -> if (FloatingBubbleService.isRunning) FloatingBubbleService.stop(this) else bubble()
             Quick.COPY -> edit { store.history.first().firstOrNull()?.let { h -> runOnUiThread { TextInserter.copyToClipboard(app, h.text); Toast.makeText(app, R.string.copied, Toast.LENGTH_SHORT).show() } } }
             Quick.STYLE -> edit { val p = store.prompts.first(); store.update { copy(activePromptId = p[(p.indexOfFirst { it.id == activePromptId } + 1) % p.size].id) } }
-            Quick.LANGUAGE -> edit { store.update { copy(language = Languages.all.let { it[(it.indexOf(language) + 1) % it.size] }) } }
+            Quick.LANGUAGE -> edit { store.update { val mine = if (languages.isEmpty()) Languages.all else listOf("auto") + languages; copy(language = mine[(mine.indexOf(language) + 1) % mine.size]) } }
             Quick.PROVIDER -> edit { val ready = app.engine.ready(store.settings.first()); if (ready.size > 1) store.update { copy(order = listOf(ready[1]) + order.filter { it != ready[1] && it != ready[0] } + ready[0]) } }
             Quick.GESTURE -> edit { store.update { copy(bubbleGesture = if (bubbleGesture == BubbleGesture.TAP) BubbleGesture.HOLD else BubbleGesture.TAP) } }
             Quick.LIVE -> edit { store.update { copy(streamingMode = !streamingMode) } }
             Quick.KEYBOARD -> if (!SystemLink.switchKeyboard(this)) Permissions.showInputMethodPicker(applicationContext)
             Quick.CAPTURE -> if (DictationAccessibilityService.instance?.captureCleanly() != true) Toast.makeText(app, R.string.need_accessibility, Toast.LENGTH_LONG).show()
             Quick.OPEN -> open()
+            // Vérifie la liaison pour de vrai, la refait si elle est tombée, et n'ouvre l'application que s'il faut votre accord.
+            Quick.LINK -> edit {
+                val ok = SystemLink.open(app)
+                runOnUiThread {
+                    Toast.makeText(app, if (ok) app.getString(R.string.link_alive, app.getString(SystemLink.state.value.by?.label ?: R.string.set_link)) else app.getString(R.string.link_redo), Toast.LENGTH_LONG).show()
+                    if (!ok) runCatching { app.startActivity(Intent(app, MainActivity::class.java).putExtra("page", "link").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
         }
     }
 

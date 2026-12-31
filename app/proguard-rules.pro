@@ -24,3 +24,5 @@
 -dontwarn android.sun.**
 -dontwarn sun.security.**
 -dontwarn javax.naming.**
+-keep class dev.lyo.callrec.userservice.RootMain { *; }
+-keep class org.lsposed.hiddenapibypass.** { *; }

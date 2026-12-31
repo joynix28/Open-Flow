@@ -244,7 +244,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Un seul chemin pour changer un réglage : `vm.set { copy(haptics = true) }`. */
     fun set(change: AppSettings.() -> AppSettings) = launchStore { update(change) }
 
-    fun completeOnboarding() = set { copy(onboardingDone = true) }
+    fun completeOnboarding() = set { copy(onboardingDone = true, guide = AppSettings.GUIDE) }
+    /** Le guide se revoit quand on veut. */
+    fun replayGuide() = set { copy(guide = 0) }
+
+    /** Les modèles que chaque clé ouvre aujourd'hui, demandés aux services. */
+    private val _models = MutableStateFlow<Map<Provider, List<String>>>(emptyMap())
+    val models: StateFlow<Map<Provider, List<String>>> = _models.asStateFlow()
+    fun findModels(p: Provider) {
+        if (p in _models.value) return
+        val key = keyStore.usableKeys(p).firstOrNull() ?: return
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) { com.botillon.flowscribe.ai.CloudSpeech.models(p, key.secret, settings.value.customUrl) }
+            if (found.isNotEmpty()) _models.value = _models.value + (p to found)
+        }
+    }
+
+    /** Ajoute une clé là où elle doit aller, puis la vérifie. @return le moteur qui l'a reçue. */
+    fun pasteKey(p: Provider, secret: String): Provider? {
+        val home = Provider.of(secret)?.takeIf { it != p && it.takesKey } ?: p
+        val entry = addKey(home, "", secret).getOrNull() ?: return null
+        if (home != p) notify(getApplication<Application>().getString(R.string.key_moved, home.shortLabel))
+        testKey(home, entry)
+        return home
+    }
 
     // -------------------------------------------------------------------- data
 

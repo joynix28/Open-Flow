@@ -51,7 +51,8 @@ class PairingService : Service() {
         scope.launch {
             val paired = runCatching { OwnAdb.get(this@PairingService).pair(OwnAdb.HOST, port, code) }.getOrDefault(false)
             if (!paired) { port = 0; show(R.string.pair_refused); look(); return@launch }
-            val ok = SystemLink.setUpByOwn(this@PairingService)
+            SystemLink.paired(this@PairingService)
+            val ok = SystemLink.setUp(this@PairingService)
             stopForeground(STOP_FOREGROUND_REMOVE)
             getSystemService(android.app.NotificationManager::class.java).notify(ID + 1, builder(if (ok) R.string.link_done else R.string.link_failed).setAutoCancel(true).build())
             stopSelf()

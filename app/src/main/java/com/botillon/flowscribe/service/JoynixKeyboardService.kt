@@ -121,22 +121,35 @@ class JoynixKeyboardService : InputMethodService() {
             setContent {
                 KeyboardPanel(
                     secure = secure.collectAsState().value,
-                    onDictate = ::toggleDictation,
-                    onType = ::type,
-                    onBackspace = ::onBackspaceKey,
-                    onEnter = ::onEnterKey,
-                    onSwitch = ::leave,
+                    capitals = capitals.collectAsState().value,
+                    actions = KeyActions(::toggleDictation, ::type, ::onBackspaceKey, ::onEnterKey, ::leave, ::moveCursor),
                 )
             }
         }
     }
 
-    private fun refreshPanel() { secure.value = secureField }
+    private val capitals = MutableStateFlow(false)
+    private fun refreshPanel() { secure.value = secureField; lookAtCapitals() }
+
+    /** Majuscule en début de phrase, si le champ la demande. */
+    private fun lookAtCapitals() {
+        val info = currentInputEditorInfo
+        capitals.value = !secureField && info != null && runCatching { currentInputConnection?.getCursorCapsMode(info.inputType) ?: 0 }.getOrDefault(0) != 0
+    }
+
+    override fun onUpdateSelection(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int, from: Int, to: Int) {
+        super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, from, to)
+        lookAtCapitals()
+    }
+
+    private fun moveCursor(by: Int) = sendDownUpKeyEvents(if (by > 0) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT)
 
     private fun type(text: String) {
         val connection = currentInputConnection ?: return
         finishComposingInternal(connection)
-        connection.commitText(text, 1)
+        // Deux espaces font un point.
+        val before = if (text == " ") runCatching { connection.getTextBeforeCursor(2, 0) }.getOrNull() else null
+        if (before?.length == 2 && before[1] == ' ' && before[0].isLetterOrDigit() && !secureField) { connection.deleteSurroundingText(1, 0); connection.commitText(". ", 1) } else connection.commitText(text, 1)
     }
 
     /** Revient au clavier précédent, ou propose la liste. */
@@ -163,7 +176,8 @@ class JoynixKeyboardService : InputMethodService() {
         if (!selected.isNullOrEmpty()) {
             connection.commitText("", 1)
         } else {
-            connection.deleteSurroundingText(1, 0)
+            // Par caractère entier : un émoji compte pour un.
+            if (!runCatching { connection.deleteSurroundingTextInCodePoints(1, 0) }.getOrDefault(false)) connection.deleteSurroundingText(1, 0)
         }
         composingActive = false
         composingPrefix = ""

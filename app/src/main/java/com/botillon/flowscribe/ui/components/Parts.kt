@@ -1,5 +1,8 @@
 package com.botillon.flowscribe.ui.components
 
+import com.botillon.flowscribe.ui.theme.card
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -71,10 +74,10 @@ import com.botillon.flowscribe.ui.theme.LocalMotion
 
 /** Grand titre en haut, contenu à portée de pouce : la mise en page d'One UI, pour toutes les pages. */
 @Composable
-fun Page(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, content: LazyListScope.() -> Unit) {
+fun Page(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, list: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
-            Modifier.widthIn(max = 720.dp).fillMaxSize().statusBarsPadding(),
+            Modifier.widthIn(max = 720.dp).fillMaxSize().statusBarsPadding(), list,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 128.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -96,7 +99,7 @@ fun Page(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, con
 fun Group(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
         if (title != null) Text(title, Modifier.padding(start = 12.dp, top = 10.dp, bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).padding(vertical = 6.dp), content = content)
+        Column(Modifier.fillMaxWidth().card().padding(vertical = 6.dp), content = content)
     }
 }
 

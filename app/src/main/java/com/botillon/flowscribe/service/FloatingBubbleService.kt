@@ -182,7 +182,7 @@ class FloatingBubbleService : Service() {
             Build.VERSION.SDK_INT >= 34 -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             else -> 0
         }
-        ServiceCompat.startForeground(this, Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording), type)
+        ServiceCompat.startForeground(this, Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording, settings.notifTap), type)
         micType = microphone
     }.isSuccess
     private var micType = false
@@ -225,6 +225,8 @@ class FloatingBubbleService : Service() {
             params = null
         }
         if (_state.value.expanded) expand()
+        // Android recrée la surface à chaque changement de fenêtre : l'exclusion se repose à chaque dessin, une fois par surface.
+        view.view.viewTreeObserver.addOnPreDrawListener { CaptureShield.apply(view.view, settings.hideOnCapture); true }
     }
 
     /** Efface la pastille le temps d'une capture d'écran, puis la remet où elle était. */
@@ -392,7 +394,7 @@ class FloatingBubbleService : Service() {
             null
         }
 
-        val started = recorder.start(scope, settings.micMode, settings.micDevice)
+        val started = recorder.start(scope, if (settings.sharedMic) com.botillon.flowscribe.data.MicMode.STANDARD else settings.micMode, settings.micDevice, settings.sharedMic)
         if (!started) {
             recorder.pcmCallback = null
             live?.close()
@@ -412,6 +414,7 @@ class FloatingBubbleService : Service() {
         }
 
         timerJob?.cancel()
+        var heardAt = 0L
         timerJob = scope.launch {
             while (isActive && recording) {
                 delay(90)
@@ -427,6 +430,9 @@ class FloatingBubbleService : Service() {
                 }
                 // Le panneau du clavier suit le partiel affiché dans la bulle.
                 _partialTextState.value = _state.value.partialText
+                if (level > 0.08f) heardAt = recorder.elapsedMs
+                // S'arrête seul une fois la phrase finie, jamais avant le premier mot.
+                if (settings.autoStopSec > 0 && settings.bubbleGesture == BubbleGesture.TAP && heardAt > 0 && recorder.elapsedMs - heardAt > settings.autoStopSec * 1000L) { requestStop(); break }
                 if (recorder.elapsedMs >= settings.maxDurationSec * 1000L) {
                     // Jamais directement : l'arrêt annule ce minuteur, et s'annulerait donc lui-même.
                     requestStop()
@@ -1177,6 +1183,7 @@ class FloatingBubbleService : Service() {
             allowClipboard = true,
         )
         val note = outcome.note
+        if (settings.alwaysCopy && !outcome.copiedToClipboard) TextInserter.copyToClipboard(this, data.text)
         val copied = outcome.copiedToClipboard
 
         _state.update {
@@ -1422,7 +1429,7 @@ class FloatingBubbleService : Service() {
     // ---------------------------------------------------------------- misc
 
     private fun updateNotification() {
-        runCatching { NotificationManagerCompat.from(this).notify(Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording)) }
+        runCatching { NotificationManagerCompat.from(this).notify(Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording, settings.notifTap)) }
     }
 
     private fun haptic(durationMs: Long) {

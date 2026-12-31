@@ -49,8 +49,6 @@ add	Adicionar
 edit	Editar
 delete	Eliminar
 save	Guardar
-open	Abrir
-allow	Permitir
 download	Transferir
 up	Subir
 down	Descer
@@ -86,7 +84,6 @@ relay_hedge_hint	Se o primeiro demorar, o segundo parte também. Ganha o primeir
 relay_race	Corrida
 relay_race_hint	Os dois primeiros partem juntos. O mais rápido, mas gasta mais quota.
 patience	Espera antes de passar
-priority	Prioridade
 provider_system	Reconhecimento do telemóvel
 provider_local	Whisper no telemóvel
 provider_custom	O seu servidor
@@ -97,7 +94,7 @@ provider_free	Grátis
 keys_count	%d chave(s)
 about_aperture	Sem chave nem conta. Menos preciso: deixe-o de reserva.
 about_system	Sem chave, com o reconhecimento de voz do telemóvel. Android 13 ou posterior.
-about_local	Nada sai do telemóvel e não há limites. Pode ser lento, sobretudo com o modelo grande.
+about_local	Nada sai do telefone e nada é limitado. Escolha seu idioma nos ajustes e o modelo leve para ir rápido.
 about_custom	Qualquer servidor compatível com OpenAI: whisper.cpp, LocalAI, faster-whisper. Endereço https.
 model	Modelo
 local_base	Leve e rápido
@@ -157,7 +154,7 @@ glass	Vidro líquido
 glass_off	Nenhum
 glass_soft	Suave
 glass_clear	Límpido
-glass_why	Na barra de navegação. Desliga-se na poupança de bateria.
+glass_why	Na barra de navegação, que segue seu dedo. Desligado na economia de bateria.
 glass_old	Requer Android 12 ou posterior.
 motion	Animações
 motion_expressive	Vivas
@@ -183,7 +180,7 @@ gesture_tap	Tocar e voltar a tocar
 gesture_hold	Manter para falar
 bubble_snap	Encostar à margem
 bubble_capture	Fora das capturas
-bubble_capture_why	Desaparece ao premir baixar volume. Para capturas por gesto, use o widget Captura sem bolha.
+bubble_capture_why	Você continua a vê-la, mas o Android a deixa fora de capturas e gravações de tela.
 bubble_reinforced	Bolha reforçada
 bubble_reinforced_why	Continua visível em aplicações que ocultam janelas flutuantes. Nunca escreve em palavras-passe.
 microphones	Microfones
@@ -198,7 +195,6 @@ mic_mode_why	Experimente outro se a IA o entender mal.
 mic_standard	Voz
 mic_recorder	Gravador
 mic_raw	Bruto
-language_spoken	Idioma falado
 language_auto	Automático
 live_why	O texto aparece enquanto fala, frase a frase.
 gemini_live_why	Ainda mais imediato se o Gemini for o primeiro motor.
@@ -247,12 +243,11 @@ perm_accessibility	Acessibilidade
 perm_accessibility_why	Para escrever no cursor sem mudar de teclado.
 perm_notifications	Notificações
 perm_battery	Bateria sem restrições
-link_why	Opcional. Dá de uma vez as permissões de segundo plano, desbloqueia definições restritas e permite mudar de teclado com um toque.
+link_why	Opcional. Direitos que o Android guarda para depuração, emprestados ao Open Flow pelo seu app Telefone, pelo Shizuku ou por ele mesmo.
 link_own	Sem Shizuku
 link_done	Feito. Tudo está permitido.
 link_failed	A ligação falhou. Verifique o Wi-Fi e a depuração sem fios.
 shizuku_missing	O Shizuku não está instalado.
-shizuku_get	Obter o Shizuku
 shizuku_off	O Shizuku está instalado, mas parado.
 shizuku_ask	O Shizuku aguarda a sua autorização.
 shizuku_ready	O Shizuku está pronto.
@@ -303,3 +298,145 @@ on_gesture	O seu gesto
 on_gesture_text	Como quer falar com a bolha?
 on_next	Continuar
 on_done	Começar
+about_groq	O mais rápido: o texto costuma chegar em menos de um segundo. Grátis, com limites por minuto e por dia. O modelo “turbo” é o mais ágil.
+about_gemini	Entende o contexto e aplica o estilo sozinho, mas responde mais devagar que o Groq. Os modelos “lite” são os mais rápidos.
+about_azure	O motor de voz da Microsoft, pelo acesso oficial. O plano F0 dá horas grátis todo mês. Ditados de até um minuto.
+about_cloudflare	Grátis todos os dias, dentro da cota. A chave junta o ID da conta e o token.
+about_huggingface	Sem chave: o espaço público da OpenAI no Hugging Face, com Whisper large. Sua voz é enviada para lá. Às vezes lotado: melhor como reserva.
+about_slow	Muito preciso, mas trabalha em três etapas: conte alguns segundos. Uma boa reserva.
+always_copy	Copiar também cada ditado
+ambient	Brilho do fundo
+ambient_why	Cores suaves atrás das páginas, que o vidro curva e espalha.
+auto_stop	Parar sozinho após um silêncio de
+bubble_capture_old	Requer Android 12 ou mais recente.
+correct	Corrigir meus erros
+correct_why	Se você fala rápido, conjuga mal ou procura as palavras: a gramática e a pontuação são corrigidas, seu tom fica. Precisa de um motor de texto (Groq, Gemini, Mistral, OpenAI ou Cloudflare) e demora um pouco mais.
+daily_limit	Ditados por chave e dia
+gain_access	A acessibilidade volta a ligar
+gain_access_text	Alguns telefones a desligam em silêncio. Um toque basta para religar, sem passar pelos ajustes do Android.
+gain_hop	Escrever onde é recusado
+gain_hop_text	Bancos e apps protegidos: o teclado do Open Flow toma o lugar do seu por um instante, escreve e devolve o seu.
+gain_keyboard	Trocar de teclado com um toque
+gain_keyboard_text	O widget Teclado passa do seu ao de ditado, sem menu.
+gain_mic	Microfone compartilhado
+gain_mic_text	Ditar enquanto outro app já usa o microfone. Mais seguro com a ligação do sistema; senão, o Android pode permitir ao teclado e à bolha reforçada. Numa chamada, seu telefone pode recusar.
+gain_setup	Todas as permissões de uma vez
+gain_setup_text	Microfone, bolha, notificações, bateria, início automático (Xiaomi incluso) e “configurações restritas” liberadas.
+guarded_keyboard	O teclado Open Flow
+guarded_keyboard_text	O caminho mais seguro: um app não pode recusar um teclado. Dite e corrija no mesmo lugar.
+guarded_password	Nunca numa senha
+guarded_password_text	O ditado fica desligado nesses campos. As teclas funcionam.
+guarded_why	Bancos, vídeo protegido, apps de trabalho: muitos ocultam janelas flutuantes. Isto continua funcionando.
+guide	Rever o guia
+guide_text	Sete lições curtas, com o app real.
+history_all	Ver tudo (%d)
+hue	Matiz
+key_empty	Nada para colar: copie a chave primeiro.
+key_haptics	Vibração das teclas
+key_height	Altura das teclas
+key_layout	Layout
+key_moved	Esta chave é de %s: foi adicionada lá.
+key_numbers	Fileira de números
+key_paste_now	Colar minha chave
+key_region	Região do Azure
+key_shift	Maiúsculas
+key_step1	Abra a página de %s e crie uma conta grátis.
+key_step2	Crie uma chave (%s), copie-a e volte aqui.
+key_style	Material das teclas
+key_styles	Estilos acima das teclas
+key_tips	Toque longo para acentos. Deslize na barra de espaço para mover o cursor. Dois espaços fazem um ponto.
+key_type	Digitar a chave
+keys_glass	Vidro
+keys_plain	Sem borda
+keys_solid	Sólidas
+languages_all	Todos
+languages_mine	Eu falo
+languages_why	Marque o que você fala. Um só idioma: o motor para de adivinhar, vai mais rápido e erra menos. Vários: ele reconhece sozinho, e os que seguem instruções se limitam a eles.
+layout_azerty	AZERTY
+layout_qwerty	QWERTY
+layout_qwertz	QWERTZ
+layout_voice	Só voz
+link_alive	Ligação ativa, por %s
+link_auto	Automático
+link_close	Desligar
+link_connect	Ligar
+link_cut	Ligação caída
+link_cut_ok	As permissões já dadas ficam. O microfone compartilhado espera a ligação.
+link_cut_text	Ligue um dos caminhos abaixo.
+link_gains	O que você ganha
+link_on	Ligação ativa
+link_phone	Telefone (Yet Another Dialer)
+link_redo	A ligação não volta sozinha: é preciso seu acordo.
+link_shizuku	Shizuku
+link_test	Verificar
+link_trying	Ligando…
+link_ways	Quem empresta os direitos
+local_tiny	Instantâneo, menos preciso
+mixed	Misturo outros idiomas
+mixed_why	Palavras em inglês, um nome estrangeiro: ficam no idioma deles, bem escritos.
+models_live	Lista pedida agora ao serviço.
+need_link	Requer a ligação do sistema.
+notif_off	Ocultar a notificação
+notif_off_text	Desligue a categoria “Ditado”: a bolha e o teclado continuam. O Android só mantém uma linha em “apps ativos”.
+notif_tap	Tocar na notificação
+notif_why	O Android a exige enquanto o app pode ouvir. Os três botões funcionam sem abri-lo: ditar, ocultar a bolha, parar.
+on_keyboard	Um teclado de verdade
+on_keyboard_text	Dite, corrija, digite: em todo lugar, até num app de banco.
+on_look	Do seu jeito
+on_look_text	Tudo muda diante dos seus olhos.
+on_more	E também
+on_more_text	Você encontra tudo isso nos ajustes.
+on_sample	A gente se vê amanhã às nove?
+on_skip	Pular
+order_handle	Mover
+order_how	Arraste a alça para ordenar. O primeiro pronto escreve, os seguintes assumem. Toque numa linha para a chave e o modelo.
+order_speed	Ordenar pela velocidade medida
+own_text	Sem outro app: o Open Flow se liga à depuração sem fio deste telefone.
+palette_custom	Meu matiz
+palette_rose	Rosa
+phone_absent	Não instalado.
+phone_old	Instalado, mas esta versão ainda não conhece o Open Flow. Atualize-a.
+phone_ready	Reconhecido pela assinatura. Empresta a ligação se a dele estiver ativa.
+phone_stranger	Um app tem o nome dele, mas não a assinatura: ignorado.
+preview	Prévia
+provider_credit	Crédito grátis
+provider_no_key	Sem chave
+provider_paid	Pago
+quick_link	Ligação do sistema
+w_link_pill	Ligação do sistema, detalhada
+replace	Substituir
+round	Arredondamento
+search	Buscar
+search_settings	Buscar um ajuste
+sec_dictation	Ditado
+sec_look	Aparência
+sec_phone	Telefone
+sec_yours	Seu espaço
+set_guarded	Bancos e apps protegidos
+set_guarded_text	Escrever mesmo onde a bolha some
+set_history_text	Encontrar, copiar, compartilhar um ditado
+set_languages	Idiomas e correções
+set_languages_text	O que você fala, erros, tradução
+set_notification	Notificação
+set_notification_text	Os botões, o toque, ocultá-la
+set_stats	Números
+set_stats_text	Palavras, tempo ganho, velocidade, cotas
+share	Compartilhar
+share_audio	Ler uma mensagem de voz
+share_audio_text	Compartilhe um áudio ou vídeo com o Open Flow: vira texto.
+share_no_writer	Para reescrever é preciso uma chave Groq, Gemini, Mistral, OpenAI ou Cloudflare.
+share_rewrite	Reescrever com o Open Flow
+share_rewrite_text	Selecione texto em qualquer lugar e escolha um estilo no menu.
+share_unreadable	Este arquivo não tem som legível.
+show_all	Mostrar tudo
+stat_engine	%d ditado(s)
+stat_engines	Velocidade média
+stat_keys	Chaves
+stat_saved	ganhos, aprox.
+stat_week	Palavras, últimos sete dias
+stat_words	palavras ditadas
+text_size	Tamanho do texto
+translate	Escrever em outro idioma
+translate_none	O que eu falo
+translate_why	Fale no seu, o texto chega traduzido. Precisa de um motor de texto.
+language_spoken	Idioma falado

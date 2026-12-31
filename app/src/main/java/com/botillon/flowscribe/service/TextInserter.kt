@@ -3,6 +3,7 @@ package com.botillon.flowscribe.service
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import kotlinx.coroutines.flow.first
 import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.InsertMode
 
@@ -79,7 +80,15 @@ object TextInserter {
                     // Clavier absent ou refus : on tente l'accessibilité.
                     ImeResult.INACTIVE, ImeResult.FAILED -> Unit
                 }
-                return accessibility(context, clean, InsertMode.AUTO, autoSpace, allowClipboard)
+                val direct = accessibility(context, clean, InsertMode.AUTO, autoSpace, allowClipboard = false)
+                if (direct.inserted) return direct
+                if (direct.secureField) return clipboardFallback(context, clean, allowClipboard, direct.note, secure = true)
+                // Champ invisible pour l'accessibilité (banque, application protégée) : la liaison système a deux autres chemins.
+                val settings = com.botillon.flowscribe.OpenFlowApp.instance.settingsStore.settings.first()
+                if (settings.keyboardHop && com.botillon.flowscribe.link.SystemLink.throughKeyboard(context) { JoynixKeyboardService.commit(clean, autoSpace) == ImeResult.SUCCESS }) {
+                    return Outcome(true, "clavier", context.getString(R.string.note_written))
+                }
+                return clipboardFallback(context, clean, allowClipboard, direct.note)
             }
         }
     }

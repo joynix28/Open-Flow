@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 4.0.0-beta.2
+
+**Android**
+- **Barre en goutte de verre**, reprise de Yet Another Dialer : elle vient sous le doigt, le suit, s'étire et courbe ce qu'elle recouvre. Des lueurs colorées derrière les pages, des cartes translucides, une teinte au choix, l'arrondi et la taille du texte.
+- **Clavier refait** : AZERTY, QWERTY, QWERTZ ou voix seule, accents en appui long, curseur sous la barre d'espace, touches en verre, pleines ou sans bord, hauteur et arrondi réglables, avec aperçu.
+- **Pastille absente des captures** : Android la laisse hors de l'image, sans rien guetter ni faire clignoter (Android 12 et plus).
+- **Seize moteurs.** Nouveaux : Hugging Face (sans clé), Azure Speech, Speechmatics, Gladia, AssemblyAI. On les range en tirant la poignée, ou par vitesse mesurée. Le modèle se lit dans la liste, et les modèles récents sont demandés au service.
+- **Coller ma clé** : un bouton, et la clé va d'elle-même au bon moteur.
+- **Vos langues** : une ou plusieurs, mots étrangers mêlés, correction des fautes, traduction.
+- **Liaison système** par l'application Téléphone, Shizuku ou Open Flow lui-même : micro partagé, écriture dans les applications qui la refusent, autorisations posées d'un coup. Deux widgets la vérifient et la refont.
+- **Message vocal en texte** : partagez-le vers Open Flow. **Réécrire** : sélectionnez du texte n'importe où.
+- Whisper local bien plus vif, et un modèle de 32 Mo.
+- Notification avec trois boutons toujours visibles, historique avec recherche, chiffres, recherche dans les réglages, widgets avec aperçu, arrêt après un silence, guide en sept leçons que l'on peut revoir.
+
 ## 4.0.0-beta.1
 
 JoynixScribe devient **Open Flow**. L'application s'installe par-dessus la 3.x : réglages, styles, dictionnaire et clés API sont repris.

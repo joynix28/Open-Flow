@@ -179,7 +179,7 @@ function toggleDictation(origin) { if (dictation.phase === "recording") stop(); 
 
 function history({ history: all }) {
   $("history").replaceChildren(...(all.length ? all.slice(0, 40).map((h) => el("div", { className: "line" },
-    el("span", { className: "grow" }, el("p", { textContent: h.text }), el("small", { textContent: `${new Date(h.created_at).toLocaleString()} · ${h.provider}` })),
+    el("span", { className: "grow" }, el("p", { textContent: h.text }), el("small", { textContent: `${new Date(h.created_at).toLocaleString(document.documentElement.lang)} · ${h.provider}` })),
     iconButton("copy", t("copy"), () => invoke("copy_text", { text: h.text }).then(() => toast(t("copied")))),
     iconButton("trash", t("delete"), async () => history(await invoke("history_delete", { id: h.id }))),
   )) : [el("div", { className: "line soft", textContent: t("history_empty") })]));

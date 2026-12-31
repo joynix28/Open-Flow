@@ -11,6 +11,10 @@
         <item name="windowSplashScreenIconBackgroundColor">@color/brand</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenFlow</item>
     </style>
+    <style name="Theme.OpenFlow.Share" parent="Theme.OpenFlow">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
     <style name="Theme.OpenFlow.Quick" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

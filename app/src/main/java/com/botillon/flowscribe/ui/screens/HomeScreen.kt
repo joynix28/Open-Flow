@@ -1,5 +1,7 @@
 package com.botillon.flowscribe.ui.screens
 
+import com.botillon.flowscribe.ui.components.Badge
+import com.botillon.flowscribe.ui.theme.card
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -70,7 +72,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () -> Unit, onStyles: () -> Unit) {
+fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () -> Unit, onStyles: () -> Unit, onPage: (SettingsPage) -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val prompts by vm.prompts.collectAsStateWithLifecycle()
     val history by vm.history.collectAsStateWithLifecycle()
@@ -101,9 +103,20 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
             }
         }
         item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf(SettingsPage.LANGUAGES, SettingsPage.KEYBOARD, SettingsPage.LINK, SettingsPage.GUARDED, SettingsPage.WIDGETS, SettingsPage.STATS)) { p ->
+                    val source = remember { MutableInteractionSource() }
+                    Column(Modifier.springy(source).size(124.dp, 104.dp).card().clickable(source, null, role = Role.Button) { onPage(p) }.padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                        Badge(p.icon, 36.dp)
+                        Text(stringResource(p.title), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        item {
             Group(stringResource(R.string.widget_history)) {
                 if (history.isEmpty()) Text(stringResource(R.string.history_empty), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                history.take(8).forEach { h ->
+                history.take(5).forEach { h ->
                     Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(h.text, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -112,6 +125,7 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
                         IconButton({ TextInserter.copyToClipboard(ctx, h.text); vm.notify(R.string.copied) }) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.copy)) }
                     }
                 }
+                if (history.size > 5) Line(stringResource(R.string.history_all, history.size), onClick = { onPage(SettingsPage.HISTORY) })
             }
         }
     }

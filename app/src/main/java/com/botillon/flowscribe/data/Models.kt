@@ -19,16 +19,22 @@ enum class Provider(
     /** Utilisable sans payer : palier gratuit permanent, ou aucun compte. */
     val free: Boolean = false,
     val cloud: Boolean = true,
+    /** Début reconnaissable des clés : une clé collée au mauvais endroit retrouve son moteur. */
+    val prefix: String = "",
+    /** Marche sans clé, mais en accepte une. */
+    val keyOptional: Boolean = false,
+    /** Offert en crédit de départ, et non pour toujours. */
+    val credit: Boolean = false,
 ) {
     GEMINI(
         "gemini", "Google Gemini", "Gemini", "AIza…", "https://aistudio.google.com/app/apikey",
         "gemini-3.5-flash-lite",
-        listOf("gemini-3.5-flash-lite", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"),
-        free = true,
+        listOf("gemini-3.5-flash-lite", "gemini-3.5-transcribe", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"),
+        free = true, prefix = "AIza",
     ),
     GROQ(
         "groq", "Groq Whisper", "Groq", "gsk_…", "https://console.groq.com/keys",
-        "whisper-large-v3-turbo", listOf("whisper-large-v3-turbo", "whisper-large-v3"), free = true,
+        "whisper-large-v3-turbo", listOf("whisper-large-v3-turbo", "whisper-large-v3"), free = true, prefix = "gsk_",
     ),
     MISTRAL(
         "mistral", "Mistral Voxtral", "Mistral", "…", "https://console.mistral.ai/api-keys",
@@ -42,18 +48,34 @@ enum class Provider(
     ),
     DEEPGRAM(
         "deepgram", "Deepgram Nova", "Deepgram", "…", "https://console.deepgram.com/",
-        "nova-3", listOf("nova-3", "nova-2"),
+        "nova-3", listOf("nova-3", "nova-2"), credit = true,
     ),
     ELEVENLABS(
         "elevenlabs", "ElevenLabs Scribe", "ElevenLabs", "sk_…", "https://elevenlabs.io/app/settings/api-keys",
-        "scribe_v2", listOf("scribe_v2", "scribe_v1"), free = true,
+        "scribe_v2", listOf("scribe_v2", "scribe_v1"), free = true, prefix = "sk_",
     ),
     OPENAI(
         "openai", "OpenAI", "OpenAI", "sk-…", "https://platform.openai.com/api-keys",
-        "gpt-4o-mini-transcribe", listOf("gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"),
+        "gpt-4o-mini-transcribe", listOf("gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"), prefix = "sk-",
+    ),
+    /** Le moteur vocal de Microsoft, celui d'Edge, par sa porte officielle. */
+    AZURE(
+        "azure", "Microsoft Azure Speech", "Azure", "francecentral|…", "https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices",
+        "conversation", listOf("conversation"), free = true,
+    ),
+    SPEECHMATICS(
+        "speechmatics", "Speechmatics", "Speechmatics", "…", "https://portal.speechmatics.com/settings/api-keys",
+        "enhanced", listOf("enhanced", "standard"), free = true,
+    ),
+    GLADIA("gladia", "Gladia Solaria", "Gladia", "…", "https://app.gladia.io/apikeys", "solaria-1", listOf("solaria-1"), free = true),
+    ASSEMBLYAI("assemblyai", "AssemblyAI Universal", "AssemblyAI", "…", "https://www.assemblyai.com/app/api-keys", "universal", listOf("universal"), credit = true),
+    /** Démonstration publique d'OpenAI chez Hugging Face, par l'interface documentée de Gradio. */
+    HUGGINGFACE(
+        "huggingface", "Hugging Face · Whisper", "Hugging Face", "hf_…", "https://huggingface.co/settings/tokens",
+        "whisper-large-v3", listOf("whisper-large-v3"), requiresKey = false, free = true, prefix = "hf_", keyOptional = true,
     ),
     /** N'importe quel serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper… */
-    CUSTOM("custom", "OpenAI API", "Custom", "…", "", "whisper-1", emptyList(), requiresKey = false, free = true),
+    CUSTOM("custom", "OpenAI API", "Custom", "…", "", "whisper-1", emptyList(), requiresKey = false, free = true, keyOptional = true),
     /** Reconnaissance vocale fournie par le téléphone (Google, Samsung, Xiaomi…). */
     SYSTEM("system", "Android", "Android", "", "", "system", emptyList(), requiresKey = false, free = true, cloud = false),
     /** Whisper sur le téléphone, sans Internet. */
@@ -66,7 +88,11 @@ enum class Provider(
     /** Gemini suit la consigne lui-même ; les autres ne font qu'écrire ce qu'ils entendent. */
     val isSpeechToText: Boolean get() = this != GEMINI
 
+    val takesKey: Boolean get() = requiresKey || keyOptional
+
     companion object {
+        /** Le moteur d'où vient cette clé, quand son début le dit. */
+        fun of(key: String): Provider? = entries.filter { it.prefix.isNotEmpty() && key.trim().startsWith(it.prefix) }.maxByOrNull { it.prefix.length }
         fun fromId(id: String?): Provider = entries.firstOrNull { it.id == id } ?: GEMINI
     }
 }
@@ -101,8 +127,30 @@ enum class Palette(@StringRes val label: Int, val hue: Float, val chroma: Float)
     OCEAN(R.string.palette_ocean, 212f, 0.85f),
     FOREST(R.string.palette_forest, 160f, 0.7f),
     GOLD(R.string.palette_gold, 40f, 0.9f),
+    ROSE(R.string.palette_rose, 338f, 0.85f),
     GRAPHITE(R.string.palette_graphite, 250f, 0.08f),
+    /** La teinte vient de [AppSettings.customHue]. */
+    CUSTOM(R.string.palette_custom, 12f, 0.9f),
 }
+
+/** Disposition du clavier. AUTO suit la langue du téléphone ; VOICE ne garde que la dictée. */
+enum class KeyLayout(@StringRes val label: Int, val rows: List<String>) {
+    AUTO(R.string.theme_system, emptyList()),
+    AZERTY(R.string.layout_azerty, listOf("azertyuiop", "qsdfghjklm", "wxcvbn'")),
+    QWERTY(R.string.layout_qwerty, listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")),
+    QWERTZ(R.string.layout_qwertz, listOf("qwertzuiop", "asdfghjkl", "yxcvbnm")),
+    VOICE(R.string.layout_voice, emptyList());
+
+    val real: KeyLayout get() = if (this != AUTO) this else when (java.util.Locale.getDefault().language) { "fr" -> AZERTY; "de" -> QWERTZ; else -> QWERTY }
+}
+
+enum class KeyStyle(@StringRes val label: Int) { GLASS(R.string.keys_glass), SOLID(R.string.keys_solid), PLAIN(R.string.keys_plain) }
+
+/** Qui prête les droits du système. AUTO prend le premier qui répond. */
+enum class LinkWay(@StringRes val label: Int) { AUTO(R.string.link_auto), PHONE(R.string.link_phone), SHIZUKU(R.string.link_shizuku), OWN(R.string.link_own) }
+
+/** Ce que fait un toucher sur la notification. */
+enum class NotifTap(@StringRes val label: Int) { DICTATE(R.string.quick_dictate), BUBBLE(R.string.quick_bubble), OPEN(R.string.quick_open) }
 
 enum class GlassLevel(@StringRes val label: Int, val veil: Float, val blur: Int) {
     OFF(R.string.glass_off, 1f, 0), SOFT(R.string.glass_soft, 0.62f, 14), CLEAR(R.string.glass_clear, 0.34f, 7)
@@ -238,6 +286,38 @@ data class HistoryEntry(
 /** Tous les réglages, enregistrés d'un bloc. Un champ nouveau prend sa valeur par défaut. */
 @Serializable
 data class AppSettings(
+    /** Les langues que l'utilisateur parle ; vide = toutes. Une seule : elle est imposée au moteur. */
+    val languages: List<String> = emptyList(),
+    /** Des mots d'une autre langue se glissent dans la phrase. */
+    val mixed: Boolean = true,
+    /** Répare conjugaisons, accords et mots mal dits, sans changer le sens. */
+    val correct: Boolean = false,
+    val linkWay: LinkWay = LinkWay.AUTO,
+    /** Micro ouvert par la liaison : marche aussi quand une autre application s'en sert. */
+    val sharedMic: Boolean = false,
+    /** Passe un instant par notre clavier là où le reste est refusé. */
+    val keyboardHop: Boolean = true,
+    /** Langue dans laquelle le texte est rendu ; vide = celle parlée. */
+    val translateTo: String = "",
+    /** S'arrête seul après ce silence, en secondes ; 0 = jamais. */
+    val autoStopSec: Int = 0,
+    /** Garde aussi une copie dans le presse-papiers. */
+    val alwaysCopy: Boolean = false,
+    val notifTap: NotifTap = NotifTap.DICTATE,
+    val customHue: Float = 200f,
+    val textScale: Float = 1f,
+    val cardRound: Int = 28,
+    /** Lueurs colorées derrière les pages : c'est ce que le verre donne à voir. */
+    val ambient: Boolean = true,
+    val keyLayout: KeyLayout = KeyLayout.AUTO,
+    val keyStyle: KeyStyle = KeyStyle.GLASS,
+    val keyHeight: Int = 50,
+    val keyRound: Int = 14,
+    val keyNumbers: Boolean = true,
+    val keyStyles: Boolean = true,
+    val keyHaptics: Boolean = true,
+    /** Dernier guide vu : un guide plus récent se montre une fois, même après une mise à jour. */
+    val guide: Int = 0,
     /** Dans l'ordre de priorité. Le premier est le principal, les suivants prennent le relais. */
     val order: List<Provider> = DEFAULT_ORDER,
     val disabled: Set<Provider> = emptySet(),
@@ -292,15 +372,22 @@ data class AppSettings(
     val onboardingDone: Boolean = false,
 ) {
     /** Les fournisseurs en service, dans l'ordre ; ceux d'une version plus récente que l'ordre enregistré suivent. */
-    val active: List<Provider> get() = (order + Provider.entries.filter { it !in order }).filter { it !in disabled }
+    val ranked: List<Provider> get() {
+        val new = DEFAULT_ORDER.filter { it !in order }
+        // Le secours reste le dernier, sauf si l'utilisateur l'a remonté.
+        return if (order.lastOrNull() == Provider.APERTURE) order.dropLast(1) + new + Provider.APERTURE else order + new
+    }
+    val active: List<Provider> get() = ranked.filter { it !in disabled }
     val primary: Provider get() = active.firstOrNull() ?: Provider.APERTURE
     fun model(p: Provider): String = models[p]?.takeIf { it.isNotBlank() } ?: p.defaultModel
 
     companion object {
         val DEFAULT_ORDER = listOf(
-            Provider.GROQ, Provider.GEMINI, Provider.MISTRAL, Provider.CLOUDFLARE, Provider.DEEPGRAM, Provider.ELEVENLABS,
-            Provider.OPENAI, Provider.CUSTOM, Provider.SYSTEM, Provider.LOCAL, Provider.APERTURE,
+            Provider.GROQ, Provider.GEMINI, Provider.MISTRAL, Provider.CLOUDFLARE, Provider.AZURE, Provider.DEEPGRAM, Provider.ELEVENLABS,
+            Provider.OPENAI, Provider.SPEECHMATICS, Provider.GLADIA, Provider.ASSEMBLYAI, Provider.CUSTOM, Provider.SYSTEM, Provider.HUGGINGFACE,
+            Provider.LOCAL, Provider.APERTURE,
         )
+        const val GUIDE = 2
     }
 }
 

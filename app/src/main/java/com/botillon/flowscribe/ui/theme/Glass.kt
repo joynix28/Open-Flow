@@ -1,5 +1,14 @@
 package com.botillon.flowscribe.ui.theme
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path as ComposePath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -133,6 +142,39 @@ fun Modifier.glass(
         drawLayer(layer)
         drawRect(tint.copy(alpha = (veil + 0.2f).coerceAtMost(0.9f)))
     }.border(0.8.dp, edge, shape)
+}
+
+/**
+ * A drop of glass that moves over this surface. Its place, its shape and its strength are read while
+ * drawing: a drop that follows a finger costs no layout and no recomposition.
+ *
+ * @param box where it is, in the pixels of this surface; it may leave its bounds.
+ * @param force 0 a flat mark, 1 a full lens.
+ * @param picture what lies under it, drawn in the coordinates of this surface; only while it moves: at rest it is already there.
+ * @param words what shows inside it, moving or not.
+ */
+@Composable
+fun Modifier.glassDrop(state: GlassState, tint: Color, rest: Float, moving: Float, box: () -> Rect, force: () -> Float, picture: DrawScope.() -> Unit, words: DrawScope.() -> Unit): Modifier {
+    val layer = rememberGraphicsLayer()
+    val dark = LocalDark.current
+    val path = remember { ComposePath() }
+    val lens = if (state.enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) remember { Lens.create() } else null
+    return drawBehind {
+        val b = box()
+        if (b.width < 2f || b.height < 2f) return@drawBehind
+        val f = force().coerceIn(0f, 1f)
+        if (lens != null && f > 0.01f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            layer.renderEffect = lens.effect(Size(b.width, b.height), b.height / 2, 0f, tint.copy(alpha = rest + (moving - rest) * f), density, dark, f * 0.6f, f, gentle = true).asComposeRenderEffect()
+            layer.record(size = IntSize(ceil(b.width).toInt(), ceil(b.height).toInt())) {
+                translate(-b.left, -b.top) { scale(1f + 0.07f * f, 1f + 0.07f * f, b.center) { picture(); words() } }
+            }
+            translate(b.left, b.top) { drawLayer(layer) }
+        } else {
+            path.rewind()
+            path.addRoundRect(RoundRect(b, CornerRadius(b.height / 2)))
+            clipPath(path) { drawRect(tint.copy(alpha = rest), b.topLeft, b.size); words() }
+        }
+    }
 }
 
 /** Soft shadow around a floating piece of glass. Nothing is drawn under it: glass would show it. */

@@ -41,21 +41,31 @@ object Notifications {
         manager.createNotificationChannel(results)
     }
 
-    /** Notification permanente : dicter, montrer ou cacher la pastille, arrêter. */
-    fun bubble(ctx: Context, visible: Boolean, recording: Boolean): Notification {
+    /** Notification permanente : ses boutons sont visibles même repliée. */
+    fun bubble(ctx: Context, visible: Boolean, recording: Boolean, tap: com.botillon.flowscribe.data.NotifTap = com.botillon.flowscribe.data.NotifTap.DICTATE): Notification {
         val stop = PendingIntent.getService(ctx, 11, Intent(ctx, FloatingBubbleService::class.java).setAction(FloatingBubbleService.ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        fun b(@androidx.annotation.StringRes id: Int) = ctx.getString(id)
+        val title = ctx.getString(if (recording) R.string.state_listening else R.string.state_ready)
+        val text = ctx.getString(if (recording) R.string.notif_recording else if (visible) R.string.notif_visible else R.string.notif_hidden)
+        val show = if (visible) Quick.HIDE else Quick.SHOW
+        fun view(layout: Int) = android.widget.RemoteViews(ctx.packageName, layout).apply {
+            setTextViewText(R.id.title, title)
+            setTextViewText(R.id.text, text)
+            fun button(id: Int, icon: Int, label: Int, to: PendingIntent) { setImageViewResource(id, icon); setContentDescription(id, ctx.getString(label)); setOnClickPendingIntent(id, to) }
+            button(R.id.a, if (recording) R.drawable.ic_w_stop else R.drawable.ic_w_mic, if (recording) R.string.finish else R.string.quick_dictate, QuickActivity.intent(ctx, Quick.DICTATE))
+            button(R.id.b, show.icon, show.label, QuickActivity.intent(ctx, show))
+            button(R.id.c, R.drawable.ic_w_power, R.string.stop, stop)
+        }
+        val touch = when (tap) {
+            com.botillon.flowscribe.data.NotifTap.DICTATE -> QuickActivity.intent(ctx, Quick.DICTATE)
+            com.botillon.flowscribe.data.NotifTap.BUBBLE -> QuickActivity.intent(ctx, show)
+            com.botillon.flowscribe.data.NotifTap.OPEN -> PendingIntent.getActivity(ctx, 10, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        }
         return NotificationCompat.Builder(ctx, CHANNEL_SERVICE)
-            .setSmallIcon(R.drawable.ic_stat_flow)
-            .setContentTitle(b(if (recording) R.string.state_listening else R.string.state_ready))
-            .setContentText(b(if (recording) R.string.notif_recording else if (visible) R.string.notif_visible else R.string.notif_hidden))
-            .setContentIntent(PendingIntent.getActivity(ctx, 10, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
-            .setColor(ctx.getColor(R.color.brand)).setOngoing(true).setSilent(true).setShowWhen(false)
+            .setSmallIcon(R.drawable.ic_stat_flow).setContentTitle(title).setContentText(text)
+            .setCustomContentView(view(R.layout.notif_small)).setCustomBigContentView(view(R.layout.notif_big)).setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setContentIntent(touch).setColor(ctx.getColor(R.color.brand)).setOngoing(true).setSilent(true).setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, b(if (recording) R.string.finish else R.string.quick_dictate), QuickActivity.intent(ctx, Quick.DICTATE))
-            .addAction(0, b(if (visible) R.string.quick_hide else R.string.quick_show), QuickActivity.intent(ctx, if (visible) Quick.HIDE else Quick.SHOW))
-            .addAction(0, b(R.string.stop), stop)
             .build()
     }
 

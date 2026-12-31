@@ -49,8 +49,6 @@ add	Hinzufügen
 edit	Bearbeiten
 delete	Löschen
 save	Speichern
-open	Öffnen
-allow	Erlauben
 download	Herunterladen
 up	Nach oben
 down	Nach unten
@@ -86,7 +84,6 @@ relay_hedge_hint	Ist der erste langsam, startet auch der zweite. Der erste Text 
 relay_race	Rennen
 relay_race_hint	Die ersten zwei starten zusammen. Am schnellsten, braucht am meisten Kontingent.
 patience	Wartezeit bis zum nächsten
-priority	Priorität
 provider_system	Spracherkennung des Telefons
 provider_local	Whisper auf dem Telefon
 provider_custom	Dein Server
@@ -97,7 +94,7 @@ provider_free	Kostenlos
 keys_count	%d Schlüssel
 about_aperture	Ohne Schlüssel und Konto. Weniger genau: als Reserve gedacht.
 about_system	Ohne Schlüssel, mit der Spracherkennung des Telefons. Ab Android 13.
-about_local	Nichts verlässt das Telefon, nichts ist begrenzt. Kann langsam sein, vor allem das große Modell.
+about_local	Nichts verlässt das Telefon, nichts ist begrenzt. Wähle deine Sprache in den Einstellungen und fürs Tempo das leichte Modell.
 about_custom	Jeder OpenAI-kompatible Server: whisper.cpp, LocalAI, faster-whisper. Adresse mit https.
 model	Modell
 local_base	Klein und schnell
@@ -157,7 +154,7 @@ glass	Flüssiges Glas
 glass_off	Aus
 glass_soft	Sanft
 glass_clear	Klar
-glass_why	In der Navigationsleiste. Aus im Energiesparmodus.
+glass_why	Auf der Navigationsleiste, die deinem Finger folgt. Aus im Energiesparmodus.
 glass_old	Braucht Android 12 oder neuer.
 motion	Bewegung
 motion_expressive	Lebhaft
@@ -183,7 +180,7 @@ gesture_tap	Tippen, dann tippen
 gesture_hold	Zum Sprechen halten
 bubble_snap	Am Rand andocken
 bubble_capture	Nicht auf Screenshots
-bubble_capture_why	Verschwindet beim Druck auf Leiser. Für Gesten nimm das Widget Screenshot ohne Blase.
+bubble_capture_why	Du siehst sie weiter, aber Android lässt sie aus Screenshots und Bildschirmaufnahmen weg.
 bubble_reinforced	Verstärkte Blase
 bubble_reinforced_why	Bleibt in Apps sichtbar, die schwebende Fenster ausblenden. Schreibt nie in Passwörter.
 microphones	Mikrofone
@@ -198,7 +195,6 @@ mic_mode_why	Probier eine andere, wenn die KI dich schlecht versteht.
 mic_standard	Stimme
 mic_recorder	Rekorder
 mic_raw	Roh
-language_spoken	Gesprochene Sprache
 language_auto	Automatisch
 live_why	Der Text erscheint beim Sprechen, Satz für Satz.
 gemini_live_why	Noch direkter, wenn Gemini der erste Dienst ist.
@@ -247,12 +243,11 @@ perm_accessibility	Bedienungshilfen
 perm_accessibility_why	Um am Cursor zu schreiben, ohne die Tastatur zu wechseln.
 perm_notifications	Benachrichtigungen
 perm_battery	Akku uneingeschränkt
-link_why	Freiwillig. Erteilt Hintergrundrechte auf einmal, gibt eingeschränkte Einstellungen frei und wechselt die Tastatur mit einem Tippen.
+link_why	Optional. Rechte, die Android fürs Debugging behält, geliehen von deiner Telefon-App, von Shizuku oder von Open Flow selbst.
 link_own	Ohne Shizuku
 link_done	Fertig. Alles ist erlaubt.
 link_failed	Verbindung fehlgeschlagen. Prüfe WLAN und Debugging über WLAN.
 shizuku_missing	Shizuku ist nicht installiert.
-shizuku_get	Shizuku holen
 shizuku_off	Shizuku ist installiert, läuft aber nicht.
 shizuku_ask	Shizuku wartet auf deine Zustimmung.
 shizuku_ready	Shizuku ist bereit.
@@ -303,3 +298,145 @@ on_gesture	Deine Geste
 on_gesture_text	Wie willst du mit der Blase sprechen?
 on_next	Weiter
 on_done	Los geht’s
+about_groq	Der schnellste: Text kommt oft in unter einer Sekunde. Kostenlos, mit Limits pro Minute und Tag. Das Modell „turbo“ ist am flinksten.
+about_gemini	Versteht den Kontext und wendet den Stil selbst an, antwortet aber langsamer als Groq. „Lite“-Modelle sind am schnellsten.
+about_azure	Microsofts Spracherkennung über den offiziellen Zugang. Der Tarif F0 bietet monatlich Gratisstunden. Diktate bis zu einer Minute.
+about_cloudflare	Jeden Tag kostenlos, im Rahmen des Kontingents. Der Schlüssel verbindet Konto-ID und Token.
+about_huggingface	Ohne Schlüssel: der öffentliche OpenAI-Space bei Hugging Face mit Whisper large. Deine Stimme wird dorthin gesendet. Manchmal überlastet, daher eher als Reserve.
+about_slow	Sehr genau, arbeitet aber in drei Schritten: ein paar Sekunden einplanen. Eine gute Reserve.
+always_copy	Jedes Diktat auch kopieren
+ambient	Leuchtender Hintergrund
+ambient_why	Sanfte Farben hinter den Seiten, die das Glas beugt und streut.
+auto_stop	Von selbst stoppen nach Stille von
+bubble_capture_old	Benötigt Android 12 oder neuer.
+correct	Meine Fehler korrigieren
+correct_why	Wenn du schnell sprichst, falsch beugst oder nach Worten suchst: Grammatik und Zeichensetzung werden repariert, dein Ton bleibt. Braucht einen Textdienst (Groq, Gemini, Mistral, OpenAI oder Cloudflare) und dauert etwas länger.
+daily_limit	Diktate pro Schlüssel und Tag
+gain_access	Bedienungshilfe geht wieder an
+gain_access_text	Manche Telefone schalten sie still ab. Ein Tippen genügt, um sie wieder einzuschalten, ohne die Android-Einstellungen.
+gain_hop	Schreiben, wo es verweigert wird
+gain_hop_text	Banken und geschützte Apps: Die Open-Flow-Tastatur springt kurz ein, schreibt und gibt dir deine zurück.
+gain_keyboard	Tastatur mit einem Tippen wechseln
+gain_keyboard_text	Das Tastatur-Widget wechselt ohne Menü zwischen deiner und der Diktiertastatur.
+gain_mic	Geteiltes Mikrofon
+gain_mic_text	Diktieren, während eine andere App das Mikrofon schon nutzt. Am sichersten mit der Systemverbindung; sonst kann Android es der Tastatur und der verstärkten Blase erlauben. Bei Anrufen kann dein Telefon ablehnen.
+gain_setup	Alle Berechtigungen auf einmal
+gain_setup_text	Mikrofon, Blase, Benachrichtigungen, Akku, Autostart (auch Xiaomi) und „eingeschränkte Einstellungen“ freigeschaltet.
+guarded_keyboard	Die Open-Flow-Tastatur
+guarded_keyboard_text	Der sicherste Weg: Eine App kann keine Tastatur ablehnen. Diktieren und korrigieren an einem Ort.
+guarded_password	Nie in ein Passwort
+guarded_password_text	In diesen Feldern bleibt das Diktat aus. Die Tasten funktionieren.
+guarded_why	Banken, geschützte Videos, Arbeits-Apps: Viele blenden schwebende Fenster aus. Das funktioniert trotzdem.
+guide	Anleitung erneut ansehen
+guide_text	Sieben kurze Lektionen mit der echten App.
+history_all	Alle ansehen (%d)
+hue	Farbton
+key_empty	Nichts einzufügen: Kopiere zuerst den Schlüssel.
+key_haptics	Tastenvibration
+key_height	Tastenhöhe
+key_layout	Belegung
+key_moved	Dieser Schlüssel gehört zu %s und wurde dort abgelegt.
+key_numbers	Zahlenreihe
+key_paste_now	Meinen Schlüssel einfügen
+key_region	Azure-Region
+key_shift	Umschalt
+key_step1	Öffne die Seite von %s und erstelle ein kostenloses Konto.
+key_step2	Erstelle einen Schlüssel (%s), kopiere ihn und komm hierher zurück.
+key_style	Tastenmaterial
+key_styles	Stile über den Tasten
+key_tips	Lange drücken für Akzente. Auf der Leertaste wischen bewegt den Cursor. Zwei Leerzeichen ergeben einen Punkt.
+key_type	Schlüssel eintippen
+keys_glass	Glas
+keys_plain	Randlos
+keys_solid	Deckend
+languages_all	Alle
+languages_mine	Ich spreche
+languages_why	Wähle, was du sprichst. Eine Sprache: Der Dienst rät nicht mehr, ist schneller und irrt seltener. Mehrere: Er erkennt sie selbst, und Dienste mit Anweisungen halten sich daran.
+layout_azerty	AZERTY
+layout_qwerty	QWERTY
+layout_qwertz	QWERTZ
+layout_voice	Nur Stimme
+link_alive	Verbindung aktiv, über %s
+link_auto	Automatisch
+link_close	Trennen
+link_connect	Verbinden
+link_cut	Verbindung getrennt
+link_cut_ok	Bereits erteilte Berechtigungen bleiben. Das geteilte Mikrofon wartet auf die Verbindung.
+link_cut_text	Verbinde einen der Wege unten.
+link_gains	Was du davon hast
+link_on	Verbindung aktiv
+link_phone	Telefon (Yet Another Dialer)
+link_redo	Die Verbindung kommt nicht von selbst zurück: Deine Zustimmung ist nötig.
+link_shizuku	Shizuku
+link_test	Prüfen
+link_trying	Verbindung läuft…
+link_ways	Wer die Rechte leiht
+local_tiny	Sofort, weniger genau
+mixed	Ich mische andere Sprachen
+mixed_why	Englische Wörter, ein fremder Name: Sie bleiben in ihrer Sprache, richtig geschrieben.
+models_live	Liste gerade vom Dienst abgefragt.
+need_link	Benötigt die Systemverbindung.
+notif_off	Benachrichtigung ausblenden
+notif_off_text	Schalte die Kategorie „Diktat“ aus: Blase und Tastatur laufen weiter. Android behält nur eine Zeile unter „Aktive Apps“.
+notif_tap	Tippen auf die Benachrichtigung
+notif_why	Android verlangt sie, solange die App zuhören kann. Die drei Knöpfe gehen ohne Öffnen: diktieren, Blase ausblenden, stoppen.
+on_keyboard	Eine echte Tastatur
+on_keyboard_text	Diktieren, korrigieren, tippen: überall, sogar in einer Banking-App.
+on_look	Nach deinem Geschmack
+on_look_text	Alles ändert sich vor deinen Augen.
+on_more	Und außerdem
+on_more_text	All das findest du in den Einstellungen.
+on_sample	Treffen wir uns morgen um neun?
+on_skip	Überspringen
+order_handle	Verschieben
+order_how	Am Griff ziehen zum Sortieren. Der erste bereite schreibt, die nächsten springen ein. Tippe auf eine Zeile für Schlüssel und Modell.
+order_speed	Nach gemessenem Tempo sortieren
+own_text	Ohne andere App: Open Flow verbindet sich mit dem drahtlosen Debugging dieses Telefons.
+palette_custom	Mein Farbton
+palette_rose	Rosé
+phone_absent	Nicht installiert.
+phone_old	Installiert, aber diese Version kennt Open Flow noch nicht. Aktualisiere sie.
+phone_ready	An der Signatur erkannt. Leiht seine Verbindung, wenn sie aktiv ist.
+phone_stranger	Eine App trägt seinen Namen, aber nicht seine Signatur: ignoriert.
+preview	Vorschau
+provider_credit	Startguthaben
+provider_no_key	Ohne Schlüssel
+provider_paid	Kostenpflichtig
+quick_link	Systemverbindung
+w_link_pill	Systemverbindung, ausführlich
+replace	Ersetzen
+round	Rundung
+search	Suchen
+search_settings	Einstellung suchen
+sec_dictation	Diktat
+sec_look	Aussehen
+sec_phone	Telefon
+sec_yours	Deins
+set_guarded	Banken und geschützte Apps
+set_guarded_text	Schreiben, selbst wo die Blase verschwindet
+set_history_text	Diktate finden, kopieren, teilen
+set_languages	Sprachen und Korrekturen
+set_languages_text	Was du sprichst, Fehler, Übersetzung
+set_notification	Benachrichtigung
+set_notification_text	Knöpfe, Tippen, Ausblenden
+set_stats	Zahlen
+set_stats_text	Wörter, gesparte Zeit, Tempo, Limits
+share	Teilen
+share_audio	Sprachnachricht lesen
+share_audio_text	Teile eine Sprachnachricht oder ein Video mit Open Flow: Es wird Text.
+share_no_writer	Zum Umschreiben wird ein Schlüssel von Groq, Gemini, Mistral, OpenAI oder Cloudflare gebraucht.
+share_rewrite	Mit Open Flow umschreiben
+share_rewrite_text	Markiere irgendwo Text und wähle im Menü einen Stil.
+share_unreadable	Diese Datei enthält keinen lesbaren Ton.
+show_all	Alles anzeigen
+stat_engine	%d Diktat(e)
+stat_engines	Durchschnittliches Tempo
+stat_keys	Schlüssel
+stat_saved	gespart, ungefähr
+stat_week	Wörter, letzte sieben Tage
+stat_words	Wörter diktiert
+text_size	Textgröße
+translate	In einer anderen Sprache schreiben
+translate_none	Die ich spreche
+translate_why	Sprich in deiner, der Text kommt übersetzt an. Braucht einen Textdienst.
+language_spoken	Gesprochene Sprache

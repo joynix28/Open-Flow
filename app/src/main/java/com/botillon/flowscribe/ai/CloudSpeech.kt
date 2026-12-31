@@ -62,6 +62,11 @@ object CloudSpeech {
         Provider.DEEPGRAM -> "api.deepgram.com"
         Provider.ELEVENLABS -> "api.elevenlabs.io"
         Provider.APERTURE -> "aperture-sciences.com"
+        Provider.SPEECHMATICS -> "asr.api.speechmatics.com"
+        Provider.GLADIA -> "api.gladia.io"
+        Provider.ASSEMBLYAI -> "api.assemblyai.com"
+        Provider.HUGGINGFACE -> "openai-whisper.hf.space"
+        Provider.AZURE -> null
         Provider.CUSTOM -> null
         else -> openAiBase(p)?.toHttpUrl()?.host
     }
@@ -104,6 +109,11 @@ object CloudSpeech {
                     .addQueryParameter("model", r.model).addQueryParameter("smart_format", "true")
                     .apply { if (r.auto) addQueryParameter("detect_language", "true") else addQueryParameter("language", r.language) }.build())
                 .header("Authorization", "Token ${r.secret}").post(r.wav.toRequestBody(WAV)).build()
+            Provider.AZURE -> Request.Builder()
+                .url("https://${region(r.secret)}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1".toHttpUrl().newBuilder()
+                    .addQueryParameter("language", tag(r.language)).addQueryParameter("format", "simple").addQueryParameter("profanity", "raw").build())
+                .header("Ocp-Apim-Subscription-Key", r.secret.substringAfter('|').trim()).header("Accept", "application/json")
+                .post(r.wav.toRequestBody("audio/wav; codecs=audio/pcm; samplerate=16000".toMediaType())).build()
             Provider.ELEVENLABS -> Request.Builder().url("https://api.elevenlabs.io/v1/speech-to-text").header("xi-api-key", r.secret)
                 .post(file { addFormDataPart("model_id", r.model); addFormDataPart("tag_audio_events", "false"); if (!r.auto) addFormDataPart("language_code", r.language) }).build()
             else -> {
@@ -129,6 +139,7 @@ object CloudSpeech {
 
     private fun text(p: Provider, root: JsonObject): String = when (p) {
         Provider.DEEPGRAM -> root.at("results", "channels", 0, "alternatives", 0, "transcript")
+        Provider.AZURE -> root["DisplayText"]
         else -> root["text"]
     }?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
 
@@ -166,10 +177,55 @@ object CloudSpeech {
         val (url, header) = when (p) {
             Provider.DEEPGRAM -> "https://api.deepgram.com/v1/projects" to ("Authorization" to "Token $secret")
             Provider.ELEVENLABS -> "https://api.elevenlabs.io/v1/models" to ("xi-api-key" to secret)
+            Provider.AZURE -> "https://${region(secret)}.api.cognitive.microsoft.com/speechtotext/v3.2/models/base?top=1" to ("Ocp-Apim-Subscription-Key" to secret.substringAfter('|').trim())
+            Provider.SPEECHMATICS -> "https://asr.api.speechmatics.com/v2/jobs?limit=1" to ("Authorization" to "Bearer $secret")
+            Provider.GLADIA -> "https://api.gladia.io/v2/pre-recorded?limit=1" to ("x-gladia-key" to secret)
+            Provider.ASSEMBLYAI -> "https://api.assemblyai.com/v2/transcript?limit=1" to ("authorization" to secret)
+            Provider.HUGGINGFACE -> "https://huggingface.co/api/whoami-v2" to ("Authorization" to "Bearer $secret")
             else -> "${openAiBase(p, custom) ?: return 400}/models" to ("Authorization" to "Bearer $secret")
         }
         return runCatching { Http.clientWithTimeout(12_000).newCall(Request.Builder().url(url).header(header.first, header.second).build()).awaitResponse().use { it.code } }.getOrDefault(0)
     }
+
+    /** Azure range ses clés par région : « francecentral|clé ». */
+    private fun region(secret: String) = secret.substringBefore('|', "francecentral").trim().filter { it.isLetterOrDigit() }.ifBlank { "francecentral" }
+
+    /** Azure veut une langue et un pays : ceux du téléphone quand ils s'accordent. */
+    private fun tag(language: String): String {
+        val phone = java.util.Locale.getDefault()
+        val code = if (language == "auto" || language.isBlank()) phone.language else language
+        if (code == phone.language && phone.country.length == 2) return "$code-${phone.country}"
+        return mapOf("en" to "en-US", "zh" to "zh-CN", "ja" to "ja-JP", "ko" to "ko-KR", "ar" to "ar-EG", "hi" to "hi-IN", "uk" to "uk-UA")[code] ?: "$code-${code.uppercase()}"
+    }
+
+    /** Les modèles que cette clé ouvre aujourd'hui, demandés au service lui-même. */
+    suspend fun models(p: Provider, secret: String, custom: String): List<String> = runCatching {
+        val gemini = p == Provider.GEMINI
+        val url = if (gemini) "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" else "${openAiBase(p, custom) ?: return emptyList()}/models"
+        val header = if (gemini) "x-goog-api-key" to secret else "Authorization" to "Bearer $secret"
+        Http.clientWithTimeout(12_000).newCall(Request.Builder().url(url).header(header.first, header.second).build()).awaitResponse().use { a ->
+            if (!a.isSuccessful) return emptyList()
+            val root = json.parseToJsonElement(a.body?.string().orEmpty()).jsonObject
+            val names = ((root[if (gemini) "models" else "data"]) as? kotlinx.serialization.json.JsonArray).orEmpty()
+                .mapNotNull { ((it as? JsonObject)?.get(if (gemini) "name" else "id") as? JsonPrimitive)?.contentOrNull?.removePrefix("models/") }
+            when (p) {
+                Provider.GEMINI -> names.filter { n -> ("flash" in n || "transcribe" in n) && listOf("image", "tts", "live", "audio", "embedding", "robotics", "omni").none { it in n } }
+                Provider.CUSTOM -> names
+                else -> names.filter { n -> listOf("whisper", "transcribe", "voxtral").any { it in n } && listOf("realtime", "tts").none { it in n } }
+            }.distinct().sortedDescending()
+        }
+    }.getOrDefault(emptyList())
+
+    /** Gemini sur du texte seul, pour réécrire une sélection. */
+    suspend fun geminiText(secret: String, model: String, text: String, instruction: String): String? = runCatching {
+        fun parts(s: String) = buildJsonObject { putJsonArray("parts") { addJsonObject { put("text", s) } } }
+        val payload = buildJsonObject { put("systemInstruction", parts(instruction)); putJsonArray("contents") { add(parts(text)) } }
+        val name = if ("transcribe" in model) Provider.GEMINI.defaultModel else model
+        val request = Request.Builder().url("https://generativelanguage.googleapis.com/v1beta/models/$name:generateContent").header("x-goog-api-key", secret).post(payload.toString().toRequestBody(JSON)).build()
+        Http.clientWithTimeout(15_000).newCall(request).awaitResponse().use { a ->
+            if (!a.isSuccessful) null else json.parseToJsonElement(a.body?.string().orEmpty()).at("candidates", 0, "content", "parts", 0, "text")?.jsonPrimitive?.contentOrNull?.trim()
+        }
+    }.getOrNull()
 
     private fun message(body: String): String = runCatching {
         val root = json.parseToJsonElement(body).jsonObject

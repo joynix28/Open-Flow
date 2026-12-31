@@ -21,67 +21,157 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
+import android.net.Uri
+import android.os.Bundle
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
+import java.security.MessageDigest
+import com.botillon.flowscribe.OpenFlowApp
+import com.botillon.flowscribe.data.LinkWay
+import kotlinx.coroutines.flow.first
 
 /**
- * Pose en une fois les autorisations qu'Android éparpille dans dix écrans, par Shizuku ou par notre
- * propre liaison. Facultatif : tout marche sans. Les commandes ne visent que cette application.
+ * La liaison système : des droits qu'Android garde pour le débogage, prêtés à cette application par le Téléphone de
+ * joynix28, par Shizuku ou par elle-même. Facultative : la dictée marche sans. Les commandes ne visent que nous.
  */
 object SystemLink {
+    /** Ce qu'il manque pour chaque voie, dit à l'utilisateur tel quel. */
     enum class Way { NONE, SHIZUKU_OFF, SHIZUKU_ASK, SHIZUKU }
-    data class State(val way: Way = Way.NONE, val busy: Boolean = false, val done: Boolean? = null, val secure: Boolean = false)
+    enum class Phone { ABSENT, OLD, STRANGER, READY }
+    /** @param by la voie qui tient la liaison en ce moment ; null = coupée. */
+    data class State(val way: Way = Way.NONE, val phone: Phone = Phone.ABSENT, val by: LinkWay? = null, val busy: Boolean = false, val done: Boolean? = null, val secure: Boolean = false)
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
+    @Volatile private var shell: IShell? = null
+    private val lock = Mutex()
 
     private const val ASK = 41
     private const val SHIZUKU = "moe.shizuku.privileged.api"
+    private val PHONES = listOf("io.github.joynix28.phone", "io.github.joynix28.phone.beta")
+    /** Le certificat qui signe Yet Another Dialer : une copie d'une autre main n'obtient et ne donne rien. */
+    private const val PHONE_CERT = "a68d18f48e146c429d11b9db55684d5a3a1e1a3c8f3f8160d1eb4030e5e9daff"
     val ownPossible: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
+    private fun has(ctx: Context, app: String) = runCatching { ctx.packageManager.getPackageInfo(app, 0) }.isSuccess
+    private fun signedByPhone(ctx: Context, app: String) = runCatching {
+        ctx.packageManager.getPackageInfo(app, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners.orEmpty()
+            .any { s -> MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } == PHONE_CERT }
+    }.getOrDefault(false)
+
+    fun phoneApp(ctx: Context): String? = PHONES.firstOrNull { has(ctx, it) && signedByPhone(ctx, it) }
+
     fun refresh(ctx: Context) {
-        val installed = runCatching { ctx.packageManager.getPackageInfo(SHIZUKU, 0) }.isSuccess
         val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         val way = when {
             alive && runCatching { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(false) -> Way.SHIZUKU
             alive -> Way.SHIZUKU_ASK
-            installed -> Way.SHIZUKU_OFF
+            has(ctx, SHIZUKU) -> Way.SHIZUKU_OFF
             else -> Way.NONE
         }
-        _state.value = _state.value.copy(way = way, secure = canWriteSecure(ctx))
+        val phone = when { phoneApp(ctx) != null -> if (_state.value.phone == Phone.OLD) Phone.OLD else Phone.READY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT }
+        val here = shell?.asBinder()?.pingBinder() == true
+        _state.value = _state.value.copy(way = way, phone = phone, by = _state.value.by.takeIf { here }, secure = canWriteSecure(ctx))
     }
 
     fun askShizuku() { runCatching { Shizuku.requestPermission(ASK) } }
 
     fun canWriteSecure(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
-    private fun commands(pkg: String): List<String> = buildList {
-        fun op(name: String) = add("cmd appops set $pkg $name allow")
-        add("dumpsys deviceidle whitelist +$pkg")
-        op("RUN_ANY_IN_BACKGROUND"); op("RUN_IN_BACKGROUND"); op("SYSTEM_ALERT_WINDOW")
-        // « Paramètre restreint » : sans cela, Android 13+ grise l'accessibilité d'un APK installé à la main.
-        if (Build.VERSION.SDK_INT >= 33) { op("ACCESS_RESTRICTED_SETTINGS"); add("pm grant $pkg ${Manifest.permission.POST_NOTIFICATIONS}") }
-        add("am set-standby-bucket $pkg active")
-        add("pm grant $pkg ${Manifest.permission.RECORD_AUDIO}")
-        add("pm grant $pkg ${Manifest.permission.WRITE_SECURE_SETTINGS}")
-        add("ime enable $pkg/${JoynixKeyboardService::class.java.name}")
+    // --- La liaison elle-même
+
+    private fun took(b: IBinder, by: LinkWay) {
+        shell = IShell.Stub.asInterface(b)
+        runCatching { b.linkToDeath({ if (shell?.asBinder() === b) { shell = null; _state.value = _state.value.copy(by = null) } }, 0) }
+        _state.value = _state.value.copy(by = by, busy = false)
     }
 
-    /** Par Shizuku. */
-    suspend fun setUpByShizuku(ctx: Context) = setUp(ctx) {
-        val got = CompletableDeferred<IShell>()
-        val args = Shizuku.UserServiceArgs(ComponentName(ctx.packageName, ShellService::class.java.name)).daemon(false).processNameSuffix("shell").version(BuildConfig.VERSION_CODE).debuggable(BuildConfig.DEBUG)
-        val link = object : ServiceConnection {
-            override fun onServiceConnected(n: ComponentName, b: IBinder) { got.complete(IShell.Stub.asInterface(b)) }
-            override fun onServiceDisconnected(n: ComponentName) = Unit
+    /** Une part système s'est présentée d'elle-même. */
+    fun arrived(b: IBinder) = took(b, LinkWay.OWN)
+
+    val connected: Boolean get() = shell?.asBinder()?.pingBinder() == true
+
+    /** Là, ou ramenée par la première voie qui répond. */
+    suspend fun open(ctx: Context): Boolean = lock.withLock {
+        if (connected) return@withLock true
+        shell = null
+        _state.value = _state.value.copy(busy = true, by = null)
+        val want = OpenFlowApp.instance.settingsStore.settings.first().linkWay
+        withContext(Dispatchers.IO) {
+            runCatching {
+                // Celle d'avant vit peut-être encore : elle reste après la fermeture de l'application.
+                fromBell(ctx) || (want != LinkWay.SHIZUKU && want != LinkWay.OWN && fromPhone(ctx)) ||
+                    (want != LinkWay.PHONE && want != LinkWay.OWN && fromShizuku(ctx)) || (want != LinkWay.PHONE && want != LinkWay.SHIZUKU && fromOwn(ctx))
+            }.onFailure { Log.w("OpenFlowLink", it.toString()) }
         }
-        Shizuku.bindUserService(args, link)
-        try {
-            val shell = withTimeoutOrNull(12_000) { got.await() } ?: error("Shizuku")
-            commands(ctx.packageName).forEach { shell.run(it) }
-        } finally { runCatching { Shizuku.unbindUserService(args, link, true) } }
+        _state.value = _state.value.copy(busy = false)
+        connected
     }
 
-    /** Par notre propre liaison, juste après l'appairage. */
-    suspend fun setUpByOwn(ctx: Context) = setUp(ctx) {
+    private fun word(ctx: Context): String = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).let { p ->
+        p.getString("word", null) ?: java.util.UUID.randomUUID().toString().replace("-", "").plus(java.util.UUID.randomUUID().toString().take(8)).also { p.edit().putString("word", it).apply() }
+    }
+
+    private suspend fun come(by: LinkWay, ms: Long, ask: (String) -> Boolean): Boolean {
+        val came = CompletableDeferred<IBinder>()
+        val ticket = LinkDoor.expect { came.complete(it) }
+        return try {
+            if (!ask(ticket)) false else withTimeoutOrNull(ms) { came.await() }?.let { took(it, by); true } ?: false
+        } finally { LinkDoor.forget(ticket) }
+    }
+
+    private suspend fun fromBell(ctx: Context): Boolean {
+        val memory = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE)
+        val by = LinkWay.entries.firstOrNull { it.name == memory.getString("by", null) } ?: LinkWay.OWN
+        var version = 0
+        val here = come(by, 2_500) { t -> version = Daemon.ring("service", word(ctx), t)?.split(' ')?.takeIf { it[0] == "yes" }?.getOrNull(1)?.toIntOrNull() ?: 0; version == BuildConfig.VERSION_CODE }
+        // D'avant une mise à jour : elle laisse la place.
+        if (!here && version != 0) { Daemon.ring("end", word(ctx), "end"); delay(400) }
+        return here
+    }
+
+    private fun remember(ctx: Context, by: LinkWay) = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putString("by", by.name).apply()
+
+    /** Le Téléphone lance notre part avec sa propre liaison, après avoir reconnu notre signature. */
+    private suspend fun fromPhone(ctx: Context): Boolean {
+        val app = phoneApp(ctx) ?: return false
+        val ok = come(LinkWay.PHONE, 14_000) { t ->
+            val answer = runCatching {
+                ctx.contentResolver.call(Uri.parse("content://$app.link"), "lend", null, Bundle().apply { putString("ticket", t); putInt("port", Daemon.PORT); putString("word", word(ctx)) })
+            }.getOrNull()
+            // Une version qui ne nous connaît pas encore ne répond rien.
+            _state.value = _state.value.copy(phone = if (answer == null) Phone.OLD else Phone.READY)
+            answer?.getBoolean("started") == true
+        }
+        if (ok) remember(ctx, LinkWay.PHONE)
+        return ok
+    }
+
+    private suspend fun fromShizuku(ctx: Context): Boolean {
+        refresh(ctx)
+        if (_state.value.way != Way.SHIZUKU) return false
+        val got = CompletableDeferred<IBinder>()
+        val args = Shizuku.UserServiceArgs(ComponentName(ctx.packageName, ShellService::class.java.name)).daemon(false).processNameSuffix("shell").version(BuildConfig.VERSION_CODE).debuggable(BuildConfig.DEBUG)
+        Shizuku.bindUserService(args, object : ServiceConnection {
+            override fun onServiceConnected(n: ComponentName, b: IBinder) { got.complete(b) }
+            override fun onServiceDisconnected(n: ComponentName) = Unit
+        })
+        return withTimeoutOrNull(12_000) { got.await() }?.let { took(it, LinkWay.SHIZUKU); true } ?: false
+    }
+
+    private suspend fun fromOwn(ctx: Context): Boolean {
+        if (!ownPossible || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).getBoolean("paired", false)) return false
+        val wireless = "adb_wifi_enabled"
+        val was = Settings.Global.getInt(ctx.contentResolver, wireless, 0)
+        // Une fois l'autorisation donnée, l'application rallume elle-même le débogage sans fil, et le remet comme il était.
+        if (was == 0 && canWriteSecure(ctx)) { runCatching { Settings.Global.putInt(ctx.contentResolver, wireless, 1) }; delay(1_200) }
+        try {
+            return byAdb(ctx) { adb -> come(LinkWay.OWN, 12_000) { t -> adb.shell(Daemon.command(ctx.packageName, t, word(ctx))); true } }.also { if (it) remember(ctx, LinkWay.OWN) }
+        } finally { if (was == 0 && canWriteSecure(ctx) && Settings.Global.getInt(ctx.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1) runCatching { Settings.Global.putInt(ctx.contentResolver, wireless, 0) } }
+    }
+
+    private suspend fun <T> byAdb(ctx: Context, work: suspend (OwnAdb) -> T): T {
         val adb = OwnAdb.get(ctx)
         var linked = false
         for (n in 1..4) {
@@ -90,14 +180,72 @@ object SystemLink {
             delay(400L * n)
         }
         check(linked) { "adb" }
-        try { commands(ctx.packageName).forEach { adb.shell(it) } } finally { runCatching { adb.disconnect() } }
+        return try { work(adb) } finally { runCatching { adb.disconnect() } }
     }
 
-    private suspend fun setUp(ctx: Context, how: suspend () -> Unit): Boolean = withContext(Dispatchers.IO) {
+    fun paired(ctx: Context) = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putBoolean("paired", true).apply()
+
+    /** Coupe la liaison et la part système. */
+    fun close(ctx: Context) {
+        val s = shell
+        shell = null
+        _state.value = _state.value.copy(by = null, done = null)
+        OpenFlowApp.instance.appScope.launch(Dispatchers.IO) { runCatching { s?.destroy() }; Daemon.ring("end", word(ctx), "end") }
+    }
+
+    // --- Ce qu'elle permet
+
+    private fun commands(pkg: String): List<String> = buildList {
+        fun op(name: String) = add("cmd appops set $pkg $name allow")
+        add("dumpsys deviceidle whitelist +$pkg")
+        op("RUN_ANY_IN_BACKGROUND"); op("RUN_IN_BACKGROUND"); op("SYSTEM_ALERT_WINDOW")
+        // Xiaomi, Redmi, Poco : démarrage automatique, fenêtres depuis l'arrière-plan et sur l'écran verrouillé. Ailleurs, sans effet.
+        op("10008"); op("10020"); op("10021")
+        // « Paramètre restreint » : sans cela, Android 13+ grise l'accessibilité d'un APK installé à la main.
+        if (Build.VERSION.SDK_INT >= 33) { op("ACCESS_RESTRICTED_SETTINGS"); add("pm grant $pkg ${Manifest.permission.POST_NOTIFICATIONS}") }
+        add("am set-standby-bucket $pkg active")
+        add("cmd netpolicy add restrict-background-whitelist \$(pm list packages -U $pkg | sed -n 's/.*uid://p' | head -n 1)")
+        add("pm grant $pkg ${Manifest.permission.RECORD_AUDIO}")
+        add("pm grant $pkg ${Manifest.permission.WRITE_SECURE_SETTINGS}")
+        add("ime enable $pkg/${JoynixKeyboardService::class.java.name}")
+    }
+
+    /** Pose toutes les autorisations d'un coup. */
+    suspend fun setUp(ctx: Context): Boolean {
+        val linked = open(ctx)
         _state.value = _state.value.copy(busy = true, done = null)
-        val ok = runCatching { how() }.onFailure { Log.w("OpenFlowLink", it.toString()) }.isSuccess && canWriteSecure(ctx)
+        val ok = withContext(Dispatchers.IO) {
+            runCatching {
+                if (linked) commands(ctx.packageName).forEach { shell!!.run(it) }
+                // Android 11 : la liaison ne reste pas, mais elle peut poser les autorisations.
+                else byAdb(ctx) { adb -> commands(ctx.packageName).forEach { adb.shell(it) } }
+            }.isSuccess && canWriteSecure(ctx)
+        }
         _state.value = _state.value.copy(busy = false, done = ok, secure = canWriteSecure(ctx))
-        ok
+        if (ok) enableAccessibility(ctx)
+        return ok
+    }
+
+    /** Le micro du système, pour dicter pendant qu'une autre application l'occupe. */
+    fun mic(source: Int, rate: Int): android.os.ParcelFileDescriptor? = runCatching { shell?.openMic(source, rate) }.getOrNull()
+    fun closeMic() { runCatching { shell?.closeMic() } }
+
+    /**
+     * Passe un instant par notre clavier, écrit, puis rend le sien à l'utilisateur. La seule voie que les
+     * applications bancaires et protégées ne peuvent pas refuser.
+     */
+    suspend fun throughKeyboard(ctx: Context, write: () -> Boolean): Boolean {
+        val key = Settings.Secure.DEFAULT_INPUT_METHOD
+        val me = ComponentName(ctx, JoynixKeyboardService::class.java).flattenToShortString()
+        val was = Settings.Secure.getString(ctx.contentResolver, key).orEmpty()
+        if (was.isBlank() || was == me || !canWriteSecure(ctx) && shell == null) return false
+        suspend fun put(ime: String) = withContext(Dispatchers.IO) {
+            if (shell?.let { s -> runCatching { s.run("ime enable $me; ime set $ime") }.isSuccess } != true) runCatching { Settings.Secure.putString(ctx.contentResolver, key, ime) }
+        }
+        put(me)
+        return try {
+            withTimeoutOrNull(2_500) { while (!JoynixKeyboardService.isActive) delay(40); delay(60); true } == true && write()
+        } finally { delay(120); put(was) }
     }
 
     /** Demandé par l'utilisateur : active notre service d'accessibilité sans toucher aux autres. */

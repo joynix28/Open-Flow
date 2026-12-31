@@ -56,6 +56,7 @@ def bubble():
     f = frame()
     return f and f[2] - f[0]
 adb("wait-for-device")
+CAPTURE = next(l.split("\t")[1].strip() for l in open("tools/i18n/en.tsv", encoding="utf-8") if l.startswith("bubble_capture\t"))
 DP = int(re.findall(r"\d+", sh("wm density"))[-1]) / 160
 def touch(x, y): sh(f"input tap {int(x)} {int(y)}")
 
@@ -67,10 +68,14 @@ sh(f"pm grant {PKG} android.permission.RECORD_AUDIO"); sh(f"appops set {PKG} SYS
 if sdk >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(4); alive("ouverture")
 shot("01-bienvenue")
-for i in range(3): tap("Continue"); shot(f"02-accueil-{i + 1}")
+for i in range(6): tap("Continue"); time.sleep(1); shot(f"02-guide-{i + 2}"); alive("guide")
 tap("Let’s go", "Let's go"); time.sleep(1); alive("premier lancement"); shot("03-dicter")
 tap("Engines"); shot("04-moteurs"); tap("Styles"); shot("05-styles"); tap("Settings"); shot("06-reglages")
-for p in ("look", "bubble", "voice", "text", "keyboard", "background", "link", "widgets", "updates", "about"): page(p)
+for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
+# Le doigt posé sur la barre et tiré : la goutte doit suivre.
+W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
+drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 1600"])
+time.sleep(1.0); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
 
 # La pastille : écouter, annuler, et retrouver exactement la taille de départ.
 sh(f"am start-foreground-service -n {PKG}/.service.FloatingBubbleService"); time.sleep(3)
@@ -80,7 +85,22 @@ if bubble() is None:
     time.sleep(2)
 before = bubble(); print("pastille :", before)
 if before is None: shot("echec"); print(sh("dumpsys window windows | grep -i flowscribe")); fail("pas de pastille")
-sh("input keyevent HOME"); time.sleep(2); shot("07-pastille")
+sh("input keyevent HOME"); time.sleep(2)
+if sdk >= 31:
+    # La pastille est à l'écran, mais la capture doit être la même que sans elle.
+    from PIL import Image, ImageChops
+    import io
+    def look(): x0, y0, x1, y1 = frame_kept; return Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("RGB").crop((x0, y0, x1, y1))
+    frame_kept = frame(); hidden = look()
+    page("bubble"); 
+    for _ in range(4):
+        if tap("Left out of screenshots", "Hidden from screenshots", CAPTURE, tries=1, must=False): break
+        sh(f"input swipe {W // 2} {H * 3 // 4} {W // 2} {H // 3} 400"); time.sleep(1)
+    sh("input keyevent HOME"); time.sleep(2); shown = look()
+    gap = max(v for _, v in ImageChops.difference(hidden, shown).getextrema())
+    print("pastille exclue des captures :", gap > 40, gap)
+    if gap <= 40: hidden.save(OUT / "echec-cachee.png"); shown.save(OUT / "echec-visible.png"); fail("la capture montre la même chose avec et sans l'exclusion")
+shot("07-pastille")
 for n in range(3):
     x0, y0, x1, y1 = frame(); touch((x0 + x1) / 2, (y0 + y1) / 2)
     time.sleep(1.5); during = bubble(); shot(f"08-ecoute-{n + 1}")
@@ -94,6 +114,14 @@ shot("09-apres-annulation")
 
 sh("cmd uimode night yes"); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(3); shot("10-sombre-reglages")
 tap("Dictate"); shot("11-sombre-dicter"); page("look")
+
+# La liaison système : lancée comme le ferait le Téléphone, elle doit se présenter à l'application.
+if sdk >= 31:
+    word = "a" * 40
+    sh(f"am start -n {PKG}/.MainActivity --es page link"); time.sleep(2)
+    adb("shell", f"export CLASSPATH=$(pm path {PKG} | head -n 1 | cut -d: -f2); setsid nohup app_process /system/bin --nice-name={PKG}:link dev.lyo.callrec.userservice.RootMain {PKG} essai stay 49333 {word} </dev/null >/data/local/tmp/of.log 2>&1 &")
+    time.sleep(5); print("liaison :", sh("cat /data/local/tmp/of.log")); shot("15-liaison"); alive("liaison")
+    if not find("Link active"): fail("la liaison ne se présente pas")
 
 # Le clavier de dictée, dans le premier champ venu.
 sh(f"ime enable {PKG}/.service.JoynixKeyboardService"); sh(f"ime set {PKG}/.service.JoynixKeyboardService")

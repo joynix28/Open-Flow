@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
@@ -56,6 +53,26 @@ import com.botillon.flowscribe.ui.components.Group
 import com.botillon.flowscribe.ui.components.Page
 import com.botillon.flowscribe.ui.components.Range
 import com.botillon.flowscribe.ui.components.Reveal
+import android.content.ClipboardManager
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.zIndex
+import com.botillon.flowscribe.ui.components.grip
+import com.botillon.flowscribe.ui.components.rememberReorder
+import com.botillon.flowscribe.ui.theme.LocalMotion
+import com.botillon.flowscribe.ui.theme.card
 
 @Composable
 fun Provider.title(): String = when (this) {
@@ -69,32 +86,64 @@ fun Provider.title(): String = when (this) {
 fun ProvidersScreen(vm: AppViewModel) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val keys by vm.keys.collectAsStateWithLifecycle()
+    val history by vm.history.collectAsStateWithLifecycle()
     val local by OpenFlowApp.instance.engine.local.state.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf<Provider?>(null) }
-    val all = s.order + Provider.entries.filter { it !in s.order }
     val ready = remember(s, keys, local) { OpenFlowApp.instance.engine.ready(s) }
+    val list = rememberLazyListState()
+    // Pendant que l'on tire une ligne, l'ordre vit ici ; il n'est enregistré qu'au lâcher.
+    var ranked by remember(s.order, s.ranked) { mutableStateOf(s.ranked) }
+    val reorder = rememberReorder(list, ranked.map { it.id }) { a, b -> ranked = ranked.toMutableList().apply { add(b, removeAt(a)) } }
+    val speeds = remember(history) { history.groupBy { it.provider }.mapValues { (_, h) -> h.take(12).map { it.latencyMs }.average() } }
 
-    Page(stringResource(R.string.tab_providers), stringResource(R.string.providers_subtitle)) {
-        item {
+    Page(stringResource(R.string.tab_providers), stringResource(R.string.providers_subtitle), list = list) {
+        item(key = "relay") {
             Group(stringResource(R.string.relay)) {
                 Choice("", RelayMode.entries, s.relay, { stringResource(it.label) }, stringResource(s.relay.hint)) { vm.set { copy(relay = it) } }
                 Reveal(s.relay == RelayMode.HEDGE) { Range(stringResource(R.string.patience), s.hedgeDelayMs / 1000f, 0.4f..5f, show = { "%.1f s".format(it) }) { vm.set { copy(hedgeDelayMs = (it * 1000).toLong()) } } }
             }
         }
-        itemsIndexed(all, key = { _, p -> p.id }) { i, p ->
-            Column(Modifier.animateItem().fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)) {
-                Row(Modifier.clickable { open = if (open == p) null else p }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        item(key = "order") {
+            Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.order_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (speeds.size > 1) BigButton(stringResource(R.string.order_speed), Icons.Rounded.Speed, filled = false) {
+                    vm.set { copy(order = ranked.filter { it.id in speeds }.sortedBy { speeds.getValue(it.id) } + ranked.filter { it.id !in speeds }) }
+                }
+            }
+        }
+        items(ranked, key = { it.id }) { p ->
+            val held = reorder.held == p.id
+            val lift by animateFloatAsState(if (held) 1f else 0f, LocalMotion.current.fast(), label = "lift")
+            Column(
+                (if (held) Modifier else Modifier.animateItem()).zIndex(if (held) 1f else 0f)
+                    .graphicsLayer { translationY = if (held) reorder.shift else 0f; scaleX = 1f + 0.025f * lift; scaleY = 1f + 0.025f * lift; shadowElevation = 22f * lift; shape = RoundedCornerShape(24.dp); clip = false }
+                    .fillMaxWidth().then(if (held) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.large) else Modifier).card(),
+            ) {
+                Row(Modifier.clickable { open = if (open == p) null else p }.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     val on = p in ready
                     Box(Modifier.size(34.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                        Text(if (on) "${ready.indexOf(p) + 1}" else "–", style = MaterialTheme.typography.titleSmall, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (on) "${ranked.filter { it in ready }.indexOf(p) + 1}" else "–", style = MaterialTheme.typography.titleSmall, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(p.title(), style = MaterialTheme.typography.titleMedium)
+                        Text(p.title(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(status(p, s, on, keys[p].orEmpty().size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // Le modèle se voit sans ouvrir la fiche.
+                        val detail = listOfNotNull(
+                            if (p.models.size > 1 || p == Provider.CUSTOM) s.model(p).substringAfterLast('/') else if (p == Provider.LOCAL) OpenFlowApp.instance.engine.local.chosen(s.localModel)?.let { localName(it) } else null,
+                            speeds[p.id]?.let { "%.1f s".format(it / 1000) },
+                        ).joinToString(" · ")
+                        if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Switch(p !in s.disabled, { v -> vm.set { copy(disabled = if (v) disabled - p else disabled + p) } })
+                    val index = ranked.indexOf(p)
+                    fun shiftBy(by: Int): Boolean { val to = index + by; if (to !in ranked.indices) return false; vm.set { copy(order = ranked.toMutableList().apply { add(to, removeAt(index)) }) }; return true }
+                    val up = stringResource(R.string.up); val down = stringResource(R.string.down); val handle = stringResource(R.string.order_handle)
+                    Icon(
+                        Icons.Rounded.DragHandle, handle, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.grip(reorder, p.id) { vm.set { copy(order = ranked) } }.semantics { customActions = listOf(CustomAccessibilityAction(up) { shiftBy(-1) }, CustomAccessibilityAction(down) { shiftBy(1) }) }.padding(12.dp),
+                    )
                 }
-                Reveal(open == p) { Details(vm, p, s, i, all) }
+                Reveal(open == p && reorder.held == null) { Details(vm, p, s) }
             }
         }
     }
@@ -104,33 +153,31 @@ fun ProvidersScreen(vm: AppViewModel) {
 private fun status(p: Provider, s: AppSettings, ready: Boolean, keys: Int): String = listOfNotNull(
     stringResource(if (p in s.disabled) R.string.off else if (ready) R.string.provider_ready else if (p.requiresKey) R.string.provider_needs_key else R.string.provider_not_set),
     if (keys > 0) stringResource(R.string.keys_count, keys) else null,
-    if (p.free) stringResource(R.string.provider_free) else null,
+    if (!p.takesKey) stringResource(R.string.provider_no_key) else if (p.keyOptional && p != Provider.CUSTOM) stringResource(R.string.provider_no_key) else if (p.free) stringResource(R.string.provider_free) else if (p.credit) stringResource(R.string.provider_credit) else stringResource(R.string.provider_paid),
 ).joinToString(" · ")
 
+private val ABOUT = mapOf(
+    Provider.GROQ to R.string.about_groq, Provider.GEMINI to R.string.about_gemini, Provider.AZURE to R.string.about_azure, Provider.SPEECHMATICS to R.string.about_slow, Provider.GLADIA to R.string.about_slow,
+    Provider.ASSEMBLYAI to R.string.about_slow, Provider.HUGGINGFACE to R.string.about_huggingface, Provider.CLOUDFLARE to R.string.about_cloudflare, Provider.APERTURE to R.string.about_aperture,
+    Provider.SYSTEM to R.string.about_system, Provider.LOCAL to R.string.about_local, Provider.CUSTOM to R.string.about_custom,
+)
+
 @Composable
-private fun Details(vm: AppViewModel, p: Provider, s: AppSettings, index: Int, all: List<Provider>) {
-    val ctx = LocalContext.current
+private fun Details(vm: AppViewModel, p: Provider, s: AppSettings) {
     val keys by vm.keys.collectAsStateWithLifecycle()
     val probes by vm.probes.collectAsStateWithLifecycle()
-    var secret by remember { mutableStateOf("") }
-    fun move(by: Int) { val to = index + by; if (to in all.indices) vm.set { copy(order = all.toMutableList().apply { add(to, removeAt(index)) }) } }
+    val found by vm.models.collectAsStateWithLifecycle()
+    LaunchedEffect(p, keys[p]) { if (p in setOf(Provider.GEMINI, Provider.GROQ, Provider.MISTRAL, Provider.OPENAI, Provider.CUSTOM)) vm.findModels(p) }
     Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.priority), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
-            IconButton({ move(-1) }, enabled = index > 0) { Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.up)) }
-            IconButton({ move(1) }, enabled = index < all.lastIndex) { Icon(Icons.Rounded.ArrowDownward, stringResource(R.string.down)) }
-        }
-        val about = when (p) { Provider.APERTURE -> R.string.about_aperture; Provider.SYSTEM -> R.string.about_system; Provider.LOCAL -> R.string.about_local; Provider.CUSTOM -> R.string.about_custom; else -> null }
-        if (about != null) Text(stringResource(about), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ABOUT[p]?.let { Text(stringResource(it), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (p == Provider.LOCAL) LocalModels(vm, s)
         if (p == Provider.CUSTOM) {
             var url by remember { mutableStateOf(s.customUrl) }
-            var model by remember { mutableStateOf(s.model(p)) }
             OutlinedTextField(url, { url = it; vm.set { copy(customUrl = it.trim()) } }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text("URL") }, placeholder = { Text("https://…/v1") }, singleLine = true)
-            OutlinedTextField(model, { model = it; vm.set { copy(models = models + (p to it.trim())) } }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text(stringResource(R.string.model)) }, singleLine = true)
         }
-        if (p.models.size > 1) Choice(stringResource(R.string.model), p.models, s.model(p), { it.substringAfterLast('/') }) { vm.set { copy(models = models + (p to it)) } }
-        if (p.requiresKey || p == Provider.CUSTOM) {
+        val models = (p.models + found[p].orEmpty()).distinct()
+        if (models.size > 1) Choice(stringResource(R.string.model), models, s.model(p), { it.substringAfterLast('/') }, if (p in found) stringResource(R.string.models_live) else "") { vm.set { copy(models = models + (p to it)) } }
+        if (p.takesKey) {
             keys[p].orEmpty().forEach { k ->
                 val probe = probes[k.id]
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -143,27 +190,61 @@ private fun Details(vm: AppViewModel, p: Provider, s: AppSettings, index: Int, a
                     IconButton({ vm.deleteKey(p, k.id) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
                 }
             }
-            OutlinedTextField(secret, { secret = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), label = { Text(stringResource(R.string.key_paste)) }, placeholder = { Text(p.keyHint) }, singleLine = true, visualTransformation = PasswordVisualTransformation())
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BigButton(stringResource(R.string.add), Icons.Rounded.Add, Modifier.weight(1f), enabled = secret.length >= 8) { if (vm.addKey(p, "", secret).isSuccess) secret = "" }
-                if (p.docsUrl.isNotBlank()) BigButton(stringResource(R.string.key_get), Icons.AutoMirrored.Rounded.OpenInNew, Modifier.weight(1f), filled = false) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.docsUrl))) } }
-            }
+            AddKey(vm, p, Modifier.padding(horizontal = 16.dp))
         }
     }
 }
+
+/** Obtenir, copier, coller : trois gestes, dans l'ordre où on les fait. Partagé avec le guide. */
+@Composable
+fun AddKey(vm: AppViewModel, p: Provider, modifier: Modifier = Modifier, onAdded: () -> Unit = {}) {
+    val ctx = LocalContext.current
+    var secret by remember(p) { mutableStateOf("") }
+    var region by rememberSaveable { mutableStateOf("francecentral") }
+    var typing by remember(p) { mutableStateOf(false) }
+    fun add(text: String) {
+        val clean = text.trim().let { if (p == Provider.AZURE && '|' !in it && it.isNotBlank()) "$region|$it" else it }
+        if (vm.pasteKey(p, clean) != null) { secret = ""; typing = false; onAdded() }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (p.docsUrl.isNotBlank()) {
+            Step(1, stringResource(R.string.key_step1, p.shortLabel))
+            BigButton(stringResource(R.string.key_get), Icons.AutoMirrored.Rounded.OpenInNew, Modifier.fillMaxWidth(), filled = false) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.docsUrl))) } }
+            Step(2, stringResource(if (p == Provider.CLOUDFLARE) R.string.key_cloudflare else R.string.key_step2, p.keyHint))
+        }
+        if (p == Provider.AZURE) OutlinedTextField(region, { region = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.key_region)) }, singleLine = true)
+        BigButton(stringResource(R.string.key_paste_now), Icons.Rounded.ContentPaste, Modifier.fillMaxWidth()) {
+            // Lu seulement à ce toucher.
+            val clip = ctx.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
+            if (clip.isBlank()) vm.notify(R.string.key_empty) else add(clip)
+        }
+        if (typing) {
+            OutlinedTextField(secret, { secret = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.key_paste)) }, placeholder = { Text(p.keyHint) }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+            BigButton(stringResource(R.string.add), Icons.Rounded.Add, Modifier.fillMaxWidth(), filled = false, enabled = secret.length >= 8) { add(secret) }
+        } else TextButton({ typing = true }) { Text(stringResource(R.string.key_type)) }
+    }
+}
+
+@Composable
+fun Step(n: Int, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.size(26.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Text("$n", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer) }
+    Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun localName(m: LocalModel) = stringResource(when (m) { LocalModel.TINY -> R.string.local_tiny; LocalModel.BASE -> R.string.local_base; LocalModel.SMALL -> R.string.local_small; LocalModel.TURBO -> R.string.local_turbo })
 
 @Composable
 private fun LocalModels(vm: AppViewModel, s: AppSettings) {
     val engine = OpenFlowApp.instance.engine.local
     val state by engine.state.collectAsStateWithLifecycle()
     if (!engine.possible) { Text(stringResource(R.string.local_impossible), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error); return }
-    val names = mapOf(LocalModel.BASE to R.string.local_base, LocalModel.SMALL to R.string.local_small, LocalModel.TURBO to R.string.local_turbo)
     LocalModel.entries.forEach { m ->
         val here = m in state.installed
         Row(Modifier.clickable(enabled = here) { vm.set { copy(localModel = m.name) } }.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(names.getValue(m)) + if (engine.chosen(s.localModel) == m) " ✓" else "", style = MaterialTheme.typography.titleSmall)
-                Text("${m.megabytes} Mo · Whisper", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(localName(m) + if (engine.chosen(s.localModel) == m) " ✓" else "", style = MaterialTheme.typography.titleSmall)
+                Text("${m.megabytes} Mo · Whisper ${m.name.lowercase()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.fetching == m) LinearProgressIndicator({ state.progress }, Modifier.fillMaxWidth().padding(top = 4.dp, end = 12.dp))
             }
             when {

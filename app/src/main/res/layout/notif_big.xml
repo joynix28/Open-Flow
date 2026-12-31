@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/TextAppearance.Compat.Notification.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" />
+        <TextView android:id="@+id/text" style="@style/TextAppearance.Compat.Notification" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/a" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_accent" android:padding="13dp" android:scaleType="fitCenter" android:tint="@color/widget_on_accent" />
+    <ImageButton android:id="@+id/b" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_soft" android:padding="13dp" android:scaleType="fitCenter" android:tint="@color/widget_text" />
+    <ImageButton android:id="@+id/c" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_soft" android:padding="13dp" android:scaleType="fitCenter" android:tint="@color/widget_text" />
+</LinearLayout>

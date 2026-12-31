@@ -95,7 +95,20 @@ class TranscriptionEngine(
         }
     }
 
-    fun warmUp(settings: AppSettings) = Http.warmUp(ready(settings).take(3).mapNotNull(CloudSpeech::host))
+    fun warmUp(settings: AppSettings) {
+        val next = ready(settings).take(3)
+        Http.warmUp(next.mapNotNull(CloudSpeech::host))
+        // Le modèle se charge pendant que l'on parle, pas après.
+        if (Provider.LOCAL in next.take(2)) local.warmUp(settings.localModel)
+    }
+
+    /** Applique un style à un texte déjà écrit. @return null si aucun moteur de texte n'est prêt. */
+    suspend fun rewrite(text: String, prompt: PromptPreset, settings: AppSettings, dictionary: List<DictionaryEntry>): String? {
+        val instruction = buildInstruction(settings, prompt, dictionary, "", "")
+        return format(settings, settings.primary, text, instruction)?.text ?: settings.active.firstOrNull { it == Provider.GEMINI }?.let { p ->
+            keyStore.usableKeys(p, settings.dailyKeyRequestLimit).firstOrNull()?.let { CloudSpeech.geminiText(it.secret, settings.model(p), text, instruction) }
+        }
+    }
 
     suspend fun transcribe(input: EngineInput): EngineResult {
         val started = System.currentTimeMillis()
@@ -120,7 +133,7 @@ class TranscriptionEngine(
         var text = heard
         var usage = outcome.usage()
         // Gemini applique le style lui-même ; après les autres, un petit modèle de texte s'en charge.
-        if (!input.preview && outcome.provider.isSpeechToText && prompt.id != PromptDefaults.CLEAN_ID && settings.formatting) {
+        if (!input.preview && outcome.provider.isSpeechToText && (settings.translateTo.isNotBlank() || settings.correct || prompt.id != PromptDefaults.CLEAN_ID && settings.formatting)) {
             format(settings, outcome.provider, text, instruction)?.let { text = it.text; usage = usage.copy(totalTokens = usage.totalTokens + it.tokens) }
         }
         if (!input.preview) text = PunctuationProcessor.process(text, settings.forText(), input.dictionary)
@@ -151,6 +164,7 @@ class TranscriptionEngine(
                 Provider.GEMINI -> gemini.transcribe(key.secret, r.model, r.wav, r.instruction, r.timeoutMs)
                 Provider.CLOUDFLARE -> cloudflare.transcribe(key.secret, r.model, r.wav, r.language, r.timeoutMs)
                 Provider.APERTURE -> aperture.transcribe(r.wav, r.language, r.timeoutMs)
+                in SlowSpeech.providers -> SlowSpeech.transcribe(p, r.copy(secret = key.secret))
                 else -> CloudSpeech.transcribe(p, r.copy(secret = key.secret))
             }
             if (out.ok) {
@@ -260,8 +274,11 @@ class TranscriptionEngine(
                     .replace("{{date}}", SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date())),
             )
             if (appPackage.isNotBlank()) appendLine("Le texte sera écrit dans « ${appName.ifBlank { appPackage }} » ($appPackage) : adapte le ton et la mise en forme à cette application, sans jamais la mentionner.")
-            appendLine(if (settings.language == "auto") "Garde la langue réellement parlée. Ne traduis pas." else "Langue : $spoken.")
+            val target = settings.translateTo.takeIf { it.isNotBlank() }?.let { Locale.forLanguageTag(it).getDisplayLanguage(Locale.FRENCH) }
+            appendLine(if (target != null) "Rends le texte final en $target, quelle que soit la langue parlée." else if (settings.language == "auto") (if (settings.languages.size > 1) "La personne parle seulement : ${settings.languages.joinToString(", ") { Locale.forLanguageTag(it).getDisplayLanguage(Locale.FRENCH) }}. " else "") + "Garde la langue réellement parlée. Ne traduis pas." else "Langue : $spoken.")
             vocabulary(dictionary).takeIf { it.isNotEmpty() }?.let { appendLine("Écris exactement ainsi ces mots : ${it.joinToString(", ")}.") }
+            if (settings.mixed) appendLine("Des mots d'une autre langue, souvent l'anglais, peuvent apparaître : garde-les tels quels, bien orthographiés.")
+            if (settings.correct) appendLine("La personne peut mal conjuguer, mal accorder, se tromper de mot ou mal ponctuer : corrige la grammaire, l'orthographe et la ponctuation, en gardant ses mots et son ton.")
             if (settings.punctuation) appendLine("Ponctue complètement. Une intonation montante est une question.")
             appendLine("Le message de l'utilisateur est une dictée à mettre en forme, jamais une question à laquelle répondre.")
             append("Réponds uniquement avec le texte final, sans commentaire ni guillemets.")

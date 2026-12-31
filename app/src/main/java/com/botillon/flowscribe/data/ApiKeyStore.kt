@@ -46,7 +46,7 @@ class ApiKeyStore(context: Context) {
     fun count(provider: Provider): Int = keys(provider).size
 
     fun usableKeys(provider: Provider, dailyLimit: Int = 0): List<ApiKeyEntry> {
-        if (!provider.requiresKey && (provider != Provider.CUSTOM || count(provider) == 0)) {
+        if (!provider.requiresKey && (!provider.keyOptional || count(provider) == 0)) {
             return listOf(ApiKeyEntry(id = "no-key", label = "", secret = "no-key"))
         }
         return keys(provider)
@@ -60,7 +60,7 @@ class ApiKeyStore(context: Context) {
     }
 
     fun add(provider: Provider, label: String, secret: String): Result<ApiKeyEntry> = synchronized(lock) {
-        if (!provider.requiresKey && provider != Provider.CUSTOM) return Result.failure(IllegalArgumentException())
+        if (!provider.takesKey) return Result.failure(IllegalArgumentException())
         val cleaned = secret.trim()
         if (cleaned.length < 8) return Result.failure(KeyProblem(R.string.key_short))
         if (provider == Provider.CLOUDFLARE &&

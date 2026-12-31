@@ -23,8 +23,8 @@ android {
         applicationId = "com.botillon.flowscribe"
         minSdk = 28
         targetSdk = 36
-        versionCode = 40001
-        versionName = "4.0.0-beta.1"
+        versionCode = 40002
+        versionName = "4.0.0-beta.2"
     }
 
     signingConfigs {
@@ -126,5 +126,6 @@ dependencies {
     implementation(libs.conscrypt)
     implementation(libs.bcpkix)
     implementation(libs.bcprov)
+    implementation(libs.hiddenapibypass)
     testImplementation(libs.junit)
 }

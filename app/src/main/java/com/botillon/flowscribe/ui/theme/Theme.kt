@@ -1,5 +1,12 @@
 package com.botillon.flowscribe.ui.theme
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import android.os.Build
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
@@ -50,8 +57,8 @@ private fun lightness(c: Color): Float {
     return if (y <= 0.008856f) 903.3f * y else 116f * cbrt(y) - 16f
 }
 
-internal fun scheme(p: Palette, dark: Boolean): ColorScheme {
-    val h = p.hue
+internal fun scheme(p: Palette, dark: Boolean, hue: Float = 200f): ColorScheme {
+    val h = if (p == Palette.CUSTOM) hue else p.hue
     val c = p.chroma
     fun main(t: Int) = tone(h, c, t)
     fun second(t: Int) = tone((h + 24) % 360, c * 0.42f, t)
@@ -85,6 +92,42 @@ class Motion(private val level: MotionLevel) {
 
 val LocalMotion = staticCompositionLocalOf { Motion(MotionLevel.EXPRESSIVE) }
 val LocalDark = staticCompositionLocalOf { false }
+/** Les lueurs du fond sont allumées : les cartes laissent alors passer un peu de lumière. */
+val LocalAmbient = staticCompositionLocalOf { false }
+
+/**
+ * Le fond des pages : trois grandes lueurs aux couleurs du thème. Elles glissent avec les pages ([drift]) et ne coûtent
+ * rien à l'arrêt. C'est aussi ce que le verre, au-dessus, courbe et disperse.
+ */
+@Composable
+fun Modifier.ambient(drift: () -> Float = { 0f }): Modifier {
+    val c = MaterialTheme.colorScheme
+    val dark = LocalDark.current
+    if (!LocalAmbient.current) return background(c.background)
+    val power = if (dark) 0.34f else 0.30f
+    return drawBehind {
+        drawRect(c.background)
+        val at = drift()
+        fun glow(color: Color, x: Float, y: Float, r: Float) {
+            val center = Offset(size.width * x, size.height * y)
+            val radius = size.maxDimension * r
+            drawRect(Brush.radialGradient(listOf(color.copy(alpha = power), color.copy(alpha = power * 0.45f), Color.Transparent), center, radius))
+        }
+        glow(c.primary, 0.05f + at * 0.28f, 0.02f, 0.42f)
+        glow(c.tertiary, 1.05f - at * 0.30f, 0.38f + at * 0.06f, 0.40f)
+        glow(c.primary, 0.15f + at * 0.22f, 0.98f - at * 0.04f, 0.44f)
+    }
+}
+
+/** Couleur d'une carte posée sur ce fond. */
+@Composable
+fun cardColor(): Color = MaterialTheme.colorScheme.surfaceContainer.let { if (LocalAmbient.current) it.copy(alpha = if (LocalDark.current) 0.62f else 0.68f) else it }
+
+@Composable
+fun Modifier.card(shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.large): Modifier {
+    val light = Color.White.copy(alpha = if (LocalDark.current) 0.13f else 0.65f)
+    return clip(shape).background(cardColor()).border(0.8.dp, Brush.verticalGradient(listOf(light, Color.White.copy(alpha = 0.02f))), shape)
+}
 
 private val FlowTypography = Typography(
     displaySmall = TextStyle(
@@ -166,11 +209,17 @@ fun isDark(s: AppSettings): Boolean = when (s.theme) { ThemeMode.DARK -> true; T
 fun OpenFlowTheme(settings: AppSettings, dark: Boolean = isDark(settings), content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val dynamic = settings.palette == Palette.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val colors = remember(settings.palette, dark, dynamic) {
-        when { dynamic && dark -> dynamicDarkColorScheme(ctx); dynamic -> dynamicLightColorScheme(ctx); else -> scheme(settings.palette, dark) }
+    val colors = remember(settings.palette, settings.customHue, dark, dynamic) {
+        when { dynamic && dark -> dynamicDarkColorScheme(ctx); dynamic -> dynamicLightColorScheme(ctx); else -> scheme(settings.palette, dark, settings.customHue) }
     }
     val motion = remember(settings.motion) { Motion(settings.motion) }
-    CompositionLocalProvider(LocalDark provides dark, LocalMotion provides motion) {
-        MaterialTheme(colorScheme = colors, typography = FlowTypography, shapes = FlowShapes, content = content)
+    val round = settings.cardRound.dp
+    val shapes = remember(round) { FlowShapes.copy(large = RoundedCornerShape(round), extraLarge = RoundedCornerShape(round + 8.dp)) }
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        LocalDark provides dark, LocalMotion provides motion, LocalAmbient provides settings.ambient,
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale * settings.textScale),
+    ) {
+        MaterialTheme(colorScheme = colors, typography = FlowTypography, shapes = shapes, content = content)
     }
 }

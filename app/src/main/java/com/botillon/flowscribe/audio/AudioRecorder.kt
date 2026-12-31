@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.audio
 
+import com.botillon.flowscribe.link.SystemLink
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioFormat
@@ -60,6 +61,8 @@ class AudioRecorder(context: Context) {
     private val lock = Any()
 
     private var record: AudioRecord? = null
+    private var input: java.io.InputStream? = null
+    private fun closeInput() { if (input != null) { SystemLink.closeMic(); runCatching { input?.close() }; input = null } }
 
     // Effets de prétraitement désactivés en modes RECORDER / RAW : références
     // gardées pendant toute la capture, libérées dans stop() / cancel().
@@ -95,7 +98,7 @@ class AudioRecorder(context: Context) {
     val isRecording: Boolean get() = capturing
 
     @SuppressLint("MissingPermission")
-    fun start(scope: CoroutineScope, micMode: MicMode = MicMode.RAW, device: String = ""): Boolean {
+    fun start(scope: CoroutineScope, micMode: MicMode = MicMode.RAW, device: String = "", shared: Boolean = false): Boolean {
         if (capturing) return true
         val sampleRate = WavEncoder.SAMPLE_RATE
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -106,7 +109,9 @@ class AudioRecorder(context: Context) {
         if (minBuffer <= 0) return false
         val bufferBytes = max(minBuffer, sampleRate / 5 * 2)
 
-        val candidates = sourceCandidates(micMode)
+        // Le micro prêté par le système marche même quand une autre application le tient.
+        val pipe = if (shared) SystemLink.mic(MediaRecorder.AudioSource.VOICE_RECOGNITION, sampleRate)?.let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it) } else null
+        val candidates = if (pipe != null) intArrayOf() else sourceCandidates(micMode)
         Log.i(
             TAG,
             "Démarrage capture mode=$micMode sources=${candidates.joinToString { sourceName(it) }}",
@@ -137,31 +142,33 @@ class AudioRecorder(context: Context) {
             }
             candidate?.release()
         }
-        val recorder = created ?: return false
+        val recorder = created
+        if (recorder == null && pipe == null) return false
 
         synchronized(lock) { pcmChunks.clear(); pcmTotalBytes = 0 }
         synchronized(lock) { tailSize = 0; tailHead = 0 }
         pendingPcm.reset()
         record = recorder
+        input = pipe
         this.scope = scope
         startedAt = System.currentTimeMillis()
         capturing = true
 
         Log.i(TAG, "Source choisie mode=$micMode source=${sourceName(chosenSource)}")
         // Avant startRecording : même le début de phrase doit être sans traitement.
-        if (micMode != MicMode.STANDARD) {
+        if (recorder != null && micMode != MicMode.STANDARD) {
             disablePreprocessingEffects(recorder.audioSessionId)
         }
 
-        Microphones.find(appContext, device)?.let { mic ->
+        if (recorder != null) Microphones.find(appContext, device)?.let { mic ->
             recorder.preferredDevice = mic
             Microphones.openBluetooth(appContext, mic)
         }
-        val started = runCatching { recorder.startRecording() }.isSuccess
+        val started = runCatching { recorder?.startRecording() }.isSuccess
         if (!started) {
             capturing = false
             releasePreprocessingEffects()
-            runCatching { recorder.release() }
+            runCatching { recorder?.release() }
             record = null
             return false
         }
@@ -174,7 +181,7 @@ class AudioRecorder(context: Context) {
             var smoothed = 0f
             try {
                 while (isActive && capturing) {
-                    val read = runCatching { recorder.read(buffer, 0, buffer.size) }.getOrDefault(0)
+                    val read = if (pipe != null) runCatching { pipe.read(buffer, 0, buffer.size) }.getOrDefault(-1) else runCatching { recorder!!.read(buffer, 0, buffer.size) }.getOrDefault(0)
                     if (read <= 0) {
                         if (read < 0) break
                         // Évite un busy-wait CPU si AudioRecord renvoie 0 de façon répétée.
@@ -238,13 +245,15 @@ class AudioRecorder(context: Context) {
     }
 
     suspend fun stop(): Recording? {
-        val recorder = record ?: return null
+        val recorder = record
+        if (recorder == null && input == null) return null
         capturing = false
-        runCatching { recorder.stop() }
+        runCatching { recorder?.stop() }
+        closeInput()
         readJob?.cancelAndJoin()
         readJob = null
         releasePreprocessingEffects()
-        runCatching { recorder.release() }
+        runCatching { recorder?.release() }
         Microphones.closeBluetooth(appContext)
         record = null
         _level.value = 0f
@@ -269,6 +278,7 @@ class AudioRecorder(context: Context) {
         val recorder = record
         record = null
         scope = null
+        closeInput()
         runCatching { recorder?.stop() }
         readJob?.cancel()
         readJob = null

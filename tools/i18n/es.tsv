@@ -49,8 +49,6 @@ add	Añadir
 edit	Editar
 delete	Eliminar
 save	Guardar
-open	Abrir
-allow	Permitir
 download	Descargar
 up	Subir
 down	Bajar
@@ -86,7 +84,6 @@ relay_hedge_hint	Si el primero tarda, sale también el segundo. Gana el primer t
 relay_race	Carrera
 relay_race_hint	Los dos primeros salen juntos. Lo más rápido, pero gasta más cuota.
 patience	Espera antes del relevo
-priority	Prioridad
 provider_system	Reconocimiento del teléfono
 provider_local	Whisper en el teléfono
 provider_custom	Tu servidor
@@ -97,7 +94,7 @@ provider_free	Gratis
 keys_count	%d clave(s)
 about_aperture	Sin clave ni cuenta. Menos preciso: déjalo de reserva.
 about_system	Sin clave, con el reconocimiento de voz del teléfono. Android 13 o posterior.
-about_local	Nada sale del teléfono y no hay límites. Puede ser lento, sobre todo con el modelo grande.
+about_local	Nada sale del teléfono y nada está limitado. Elige tu idioma en los ajustes y el modelo ligero para ir rápido.
 about_custom	Cualquier servidor compatible con OpenAI: whisper.cpp, LocalAI, faster-whisper. Dirección https.
 model	Modelo
 local_base	Ligero y rápido
@@ -157,7 +154,7 @@ glass	Cristal líquido
 glass_off	Ninguno
 glass_soft	Suave
 glass_clear	Nítido
-glass_why	En la barra de navegación. Se apaga al ahorrar batería.
+glass_why	En la barra de navegación, que sigue tu dedo. Apagado en ahorro de batería.
 glass_old	Requiere Android 12 o posterior.
 motion	Animaciones
 motion_expressive	Vivas
@@ -183,7 +180,7 @@ gesture_tap	Tocar y volver a tocar
 gesture_hold	Mantener para hablar
 bubble_snap	Pegar al borde
 bubble_capture	Fuera de las capturas
-bubble_capture_why	Se borra al pulsar bajar volumen. Para capturas con gestos, usa el widget Captura sin burbuja.
+bubble_capture_why	Tú la sigues viendo, pero Android la deja fuera de capturas y grabaciones de pantalla.
 bubble_reinforced	Burbuja reforzada
 bubble_reinforced_why	Sigue visible en aplicaciones que ocultan ventanas flotantes. Nunca escribe en contraseñas.
 microphones	Micrófonos
@@ -198,7 +195,6 @@ mic_mode_why	Prueba otro si la IA te entiende mal.
 mic_standard	Voz
 mic_recorder	Grabadora
 mic_raw	Sin tratar
-language_spoken	Idioma hablado
 language_auto	Automático
 live_why	El texto aparece mientras hablas, frase a frase.
 gemini_live_why	Aún más inmediato si Gemini es el primer motor.
@@ -247,12 +243,11 @@ perm_accessibility	Accesibilidad
 perm_accessibility_why	Para escribir en el cursor sin cambiar de teclado.
 perm_notifications	Notificaciones
 perm_battery	Batería sin restricciones
-link_why	Opcional. Da de una vez los permisos de segundo plano, desbloquea los ajustes restringidos y permite cambiar de teclado con un toque.
+link_why	Opcional. Permisos que Android guarda para depurar, prestados a Open Flow por tu app Teléfono, por Shizuku o por sí mismo.
 link_own	Sin Shizuku
 link_done	Hecho. Todo está permitido.
 link_failed	El enlace ha fallado. Revisa el Wi-Fi y la depuración inalámbrica.
 shizuku_missing	Shizuku no está instalado.
-shizuku_get	Obtener Shizuku
 shizuku_off	Shizuku está instalado, pero parado.
 shizuku_ask	Shizuku espera tu permiso.
 shizuku_ready	Shizuku está listo.
@@ -303,3 +298,145 @@ on_gesture	Tu gesto
 on_gesture_text	¿Cómo quieres hablar a la burbuja?
 on_next	Continuar
 on_done	Empezar
+about_groq	El más rápido: el texto suele llegar en menos de un segundo. Gratis, con límites por minuto y por día. El modelo «turbo» es el más ágil.
+about_gemini	Entiende el contexto y aplica el estilo por sí mismo, pero responde más lento que Groq. Los modelos «lite» son los más rápidos.
+about_azure	El motor de voz de Microsoft, por su acceso oficial. El plan F0 da horas gratis cada mes. Dictados de hasta un minuto.
+about_cloudflare	Gratis cada día, dentro de su cuota. La clave une el ID de cuenta y el token.
+about_huggingface	Sin clave: el espacio público de OpenAI en Hugging Face, con Whisper large. Tu voz se envía allí. A veces saturado: mejor como relevo.
+about_slow	Muy preciso, pero trabaja en tres pasos: cuenta unos segundos. Un buen relevo.
+always_copy	Copiar también cada dictado
+ambient	Resplandor del fondo
+ambient_why	Colores suaves tras las páginas, que el cristal curva y dispersa.
+auto_stop	Parar solo tras un silencio de
+bubble_capture_old	Requiere Android 12 o posterior.
+correct	Corregir mis errores
+correct_why	Si hablas rápido, conjugas mal o buscas las palabras: se arreglan la gramática y la puntuación, tu tono se queda. Necesita un motor de texto (Groq, Gemini, Mistral, OpenAI o Cloudflare) y tarda un poco más.
+daily_limit	Dictados por clave y día
+gain_access	La accesibilidad vuelve a encenderse
+gain_access_text	Algunos teléfonos la apagan en silencio. Un toque basta para reponerla, sin pasar por los ajustes de Android.
+gain_hop	Escribir donde se niega
+gain_hop_text	Bancos y apps protegidas: el teclado de Open Flow ocupa un instante el lugar del tuyo, escribe y te lo devuelve.
+gain_keyboard	Cambiar de teclado con un toque
+gain_keyboard_text	El widget Teclado pasa del tuyo al de dictado, sin menú.
+gain_mic	Micrófono compartido
+gain_mic_text	Dictar mientras otra app ya usa el micrófono. Lo más seguro con el enlace del sistema; si no, Android puede permitirlo al teclado y a la burbuja reforzada. En una llamada, tu teléfono puede negarse.
+gain_setup	Todos los permisos de una vez
+gain_setup_text	Micrófono, burbuja, notificaciones, batería, inicio automático (Xiaomi incluido) y «ajustes restringidos» desbloqueados.
+guarded_keyboard	El teclado Open Flow
+guarded_keyboard_text	La vía más segura: una app no puede rechazar un teclado. Dicta y corrige en el mismo sitio.
+guarded_password	Nunca en una contraseña
+guarded_password_text	El dictado queda apagado en esos campos. Las teclas sí funcionan.
+guarded_why	Bancos, vídeo protegido, apps de trabajo: muchas ocultan las ventanas flotantes. Esto sigue funcionando.
+guide	Ver la guía otra vez
+guide_text	Siete lecciones cortas, con la app real.
+history_all	Ver todo (%d)
+hue	Tono
+key_empty	Nada que pegar: copia antes la clave.
+key_haptics	Vibración de las teclas
+key_height	Altura de las teclas
+key_layout	Distribución
+key_moved	Esta clave es de %s: se añadió allí.
+key_numbers	Fila de números
+key_paste_now	Pegar mi clave
+key_region	Región de Azure
+key_shift	Mayúsculas
+key_step1	Abre la página de %s y crea una cuenta gratis.
+key_step2	Crea una clave (%s), cópiala y vuelve aquí.
+key_style	Material de las teclas
+key_styles	Estilos sobre las teclas
+key_tips	Pulsación larga para los acentos. Desliza en la barra espaciadora para mover el cursor. Dos espacios hacen un punto.
+key_type	Escribir la clave
+keys_glass	Cristal
+keys_plain	Sin borde
+keys_solid	Sólidas
+languages_all	Todos
+languages_mine	Hablo
+languages_why	Marca lo que hablas. Un solo idioma: el motor deja de adivinar, va más rápido y falla menos. Varios: lo reconoce solo, y los que siguen instrucciones se ciñen a ellos.
+layout_azerty	AZERTY
+layout_qwerty	QWERTY
+layout_qwertz	QWERTZ
+layout_voice	Solo voz
+link_alive	Enlace activo, por %s
+link_auto	Automático
+link_close	Desconectar
+link_connect	Conectar
+link_cut	Enlace cortado
+link_cut_ok	Los permisos ya dados se quedan. El micrófono compartido espera el enlace.
+link_cut_text	Conecta una de las vías de abajo.
+link_gains	Lo que ganas
+link_on	Enlace activo
+link_phone	Teléfono (Yet Another Dialer)
+link_redo	El enlace no vuelve solo: hace falta tu permiso.
+link_shizuku	Shizuku
+link_test	Comprobar
+link_trying	Conectando…
+link_ways	Quién presta los permisos
+local_tiny	Instantáneo, menos preciso
+mixed	Mezclo otros idiomas
+mixed_why	Palabras en inglés, un nombre extranjero: quedan en su idioma, bien escritos.
+models_live	Lista pedida ahora mismo al servicio.
+need_link	Requiere el enlace del sistema.
+notif_off	Ocultar la notificación
+notif_off_text	Apaga la categoría «Dictado»: la burbuja y el teclado siguen. Android solo deja una línea en «apps activas».
+notif_tap	Tocar la notificación
+notif_why	Android la exige mientras la app puede escuchar. Sus tres botones funcionan sin abrirla: dictar, ocultar la burbuja, parar.
+on_keyboard	Un teclado de verdad
+on_keyboard_text	Dicta, corrige, escribe: en todas partes, incluso en una app bancaria.
+on_look	A tu gusto
+on_look_text	Todo cambia ante tus ojos.
+on_more	Y además
+on_more_text	Encontrarás todo esto en los ajustes.
+on_sample	¿Nos vemos mañana a las nueve?
+on_skip	Saltar
+order_handle	Mover
+order_how	Arrastra el asa para ordenar. El primero listo escribe, los siguientes toman el relevo. Toca una fila para su clave y su modelo.
+order_speed	Ordenar por velocidad medida
+own_text	Sin otra app: Open Flow se conecta a la depuración inalámbrica de este teléfono.
+palette_custom	Mi tono
+palette_rose	Rosa
+phone_absent	No instalado.
+phone_old	Instalado, pero esta versión aún no conoce Open Flow. Actualízala.
+phone_ready	Reconocido por su firma. Presta su enlace si el suyo está activo.
+phone_stranger	Una app lleva su nombre pero no su firma: ignorada.
+preview	Vista previa
+provider_credit	Crédito gratis
+provider_no_key	Sin clave
+provider_paid	De pago
+quick_link	Enlace del sistema
+w_link_pill	Enlace del sistema, detallado
+replace	Reemplazar
+round	Redondeo
+search	Buscar
+search_settings	Buscar un ajuste
+sec_dictation	Dictado
+sec_look	Aspecto
+sec_phone	Teléfono
+sec_yours	Lo tuyo
+set_guarded	Bancos y apps protegidas
+set_guarded_text	Escribir incluso donde se oculta la burbuja
+set_history_text	Encontrar, copiar, compartir un dictado
+set_languages	Idiomas y correcciones
+set_languages_text	Lo que hablas, errores, traducción
+set_notification	Notificación
+set_notification_text	Sus botones, su toque, ocultarla
+set_stats	Cifras
+set_stats_text	Palabras, tiempo ganado, velocidad, cuotas
+share	Compartir
+share_audio	Leer un mensaje de voz
+share_audio_text	Comparte un audio o un vídeo con Open Flow: se vuelve texto.
+share_no_writer	Para reescribir hace falta una clave de Groq, Gemini, Mistral, OpenAI o Cloudflare.
+share_rewrite	Reescribir con Open Flow
+share_rewrite_text	Selecciona texto donde sea y elige un estilo en el menú.
+share_unreadable	Este archivo no tiene sonido legible.
+show_all	Mostrar todo
+stat_engine	%d dictado(s)
+stat_engines	Velocidad media
+stat_keys	Claves
+stat_saved	ganados, aprox.
+stat_week	Palabras, últimos siete días
+stat_words	palabras dictadas
+text_size	Tamaño del texto
+translate	Escribir en otro idioma
+translate_none	El que hablo
+translate_why	Habla en el tuyo, el texto llega traducido. Necesita un motor de texto.
+language_spoken	Idioma hablado

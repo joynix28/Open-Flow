@@ -49,8 +49,6 @@ add	Ajouter
 edit	Modifier
 delete	Supprimer
 save	Enregistrer
-open	Ouvrir
-allow	Autoriser
 download	Télécharger
 up	Monter
 down	Descendre
@@ -86,7 +84,6 @@ relay_hedge_hint	Si le premier tarde, le deuxième part aussi. Le premier texte 
 relay_race	Course
 relay_race_hint	Les deux premiers partent ensemble. Le plus rapide, et le plus gourmand en quota.
 patience	Attendre avant le relais
-priority	Priorité
 provider_system	Reconnaissance du téléphone
 provider_local	Whisper sur le téléphone
 provider_custom	Votre serveur
@@ -97,7 +94,7 @@ provider_free	Gratuit
 keys_count	%d clé(s)
 about_aperture	Sans clé ni compte. Moins précis : gardez-le en secours.
 about_system	Sans clé, avec la reconnaissance vocale installée sur le téléphone. Android 13 ou plus récent.
-about_local	Rien ne quitte le téléphone et rien n’est limité. Peut être lent, surtout avec le grand modèle.
+about_local	Rien ne quitte le téléphone et rien n’est limité. Choisissez votre langue dans les réglages, et le modèle léger pour aller vite.
 about_custom	Tout serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper. Adresse en https.
 model	Modèle
 local_base	Léger et rapide
@@ -157,7 +154,7 @@ glass	Verre liquide
 glass_off	Aucun
 glass_soft	Doux
 glass_clear	Limpide
-glass_why	Sur la barre de navigation. Coupé en économie d’énergie.
+glass_why	Sur la barre de navigation, qui se tire du doigt. Coupé en économie d’énergie.
 glass_old	Demande Android 12 ou plus récent.
 motion	Animations
 motion_expressive	Vives
@@ -183,7 +180,7 @@ gesture_tap	Toucher, puis toucher
 gesture_hold	Maintenir pour parler
 bubble_snap	Ranger contre le bord
 bubble_capture	Absente des captures d’écran
-bubble_capture_why	Elle s’efface dès que vous touchez volume bas. Pour une capture par geste, utilisez le widget Capture sans pastille.
+bubble_capture_why	Vous la voyez toujours, mais Android la laisse hors des captures et des enregistrements d’écran.
 bubble_reinforced	Pastille renforcée
 bubble_reinforced_why	Reste visible dans les applications qui masquent les fenêtres flottantes. Jamais d’écriture dans un mot de passe.
 microphones	Micros
@@ -198,7 +195,6 @@ mic_mode_why	Essayez-en un autre si l’IA vous comprend mal.
 mic_standard	Voix
 mic_recorder	Enregistreur
 mic_raw	Brut
-language_spoken	Langue parlée
 language_auto	Automatique
 live_why	Le texte s’écrit pendant que vous parlez, phrase par phrase.
 gemini_live_why	Encore plus direct quand Gemini est le premier moteur.
@@ -247,12 +243,11 @@ perm_accessibility	Accessibilité
 perm_accessibility_why	Pour écrire au curseur sans changer de clavier.
 perm_notifications	Notifications
 perm_battery	Batterie sans restriction
-link_why	Facultatif. Pose d’un coup les autorisations d’arrière-plan, débloque les paramètres restreints et permet de changer de clavier d’un toucher.
+link_why	Facultatif. Des droits qu’Android garde pour le débogage, prêtés à Open Flow par votre application Téléphone, par Shizuku ou par lui-même.
 link_own	Sans Shizuku
 link_done	C’est fait. Tout est autorisé.
 link_failed	La liaison n’a pas abouti. Vérifiez le Wi-Fi et le débogage sans fil.
 shizuku_missing	Shizuku n’est pas installé.
-shizuku_get	Obtenir Shizuku
 shizuku_off	Shizuku est installé, mais arrêté.
 shizuku_ask	Shizuku attend votre accord.
 shizuku_ready	Shizuku est prêt.
@@ -303,3 +298,145 @@ on_gesture	Votre geste
 on_gesture_text	Comment voulez-vous parler à la pastille ?
 on_next	Continuer
 on_done	C’est parti
+about_groq	Le plus rapide : le texte arrive souvent en moins d’une seconde. Gratuit, avec une limite par minute et par jour. Le modèle « turbo » est le plus vif.
+about_gemini	Comprend le contexte et applique le style lui-même, mais répond plus lentement que Groq. Les modèles « lite » sont les plus rapides.
+about_azure	Le moteur vocal de Microsoft, par son accès officiel. L’offre F0 donne des heures gratuites chaque mois. Dictées d’une minute au plus.
+about_cloudflare	Gratuit chaque jour, dans la limite de son quota. La clé réunit l’identifiant du compte et le jeton.
+about_huggingface	Sans clé : l’espace public d’OpenAI chez Hugging Face, avec Whisper large. Votre voix y est envoyée. Parfois saturé, donc plutôt en relais.
+about_slow	Très juste, mais le travail se fait en trois temps : comptez quelques secondes. Un bon relais.
+always_copy	Copier aussi chaque dictée
+ambient	Lueurs du fond
+ambient_why	Des couleurs douces derrière les pages, que le verre courbe et disperse.
+auto_stop	S’arrêter seul après un silence de
+bubble_capture_old	Demande Android 12 ou plus récent.
+correct	Corriger mes fautes
+correct_why	Si vous parlez vite, conjuguez mal ou cherchez vos mots : la grammaire et la ponctuation sont réparées, votre ton reste. Demande un moteur de texte (Groq, Gemini, Mistral, OpenAI ou Cloudflare) et prend un instant de plus.
+daily_limit	Dictées par clé et par jour
+gain_access	L’accessibilité se rallume
+gain_access_text	Certains téléphones la coupent en silence. Un toucher suffit alors à la remettre, sans passer par les réglages d’Android.
+gain_hop	Écrire là où c’est refusé
+gain_hop_text	Banques et applications protégées : le clavier d’Open Flow prend la place du vôtre un instant, écrit, puis vous rend le vôtre.
+gain_keyboard	Changer de clavier d’un toucher
+gain_keyboard_text	Le widget et la tuile Clavier passent du vôtre à celui de dictée, sans menu.
+gain_mic	Micro partagé
+gain_mic_text	Dicter pendant qu’une autre application utilise déjà le micro. Le plus sûr avec la liaison système ; sinon, Android peut l’accorder au clavier et à la pastille renforcée. Pendant un appel, votre téléphone peut refuser.
+gain_setup	Toutes les autorisations d’un coup
+gain_setup_text	Micro, pastille, notifications, batterie, démarrage automatique (Xiaomi compris) et « paramètres restreints » débloqués.
+guarded_keyboard	Le clavier Open Flow
+guarded_keyboard_text	La voie la plus sûre : une application ne peut pas refuser un clavier. Dictez et corrigez au même endroit.
+guarded_password	Jamais dans un mot de passe
+guarded_password_text	La dictée reste coupée dans ces champs. Les touches, elles, fonctionnent.
+guarded_why	Banques, vidéos protégées, applications professionnelles : beaucoup masquent les fenêtres flottantes. Voici ce qui marche quand même.
+guide	Revoir le guide
+guide_text	Sept leçons courtes, avec la vraie application.
+history_all	Tout voir (%d)
+hue	Teinte
+key_empty	Rien à coller : copiez d’abord la clé.
+key_haptics	Vibration des touches
+key_height	Hauteur des touches
+key_layout	Disposition
+key_moved	Cette clé vient de %s : elle y a été rangée.
+key_numbers	Rangée de chiffres
+key_paste_now	Coller ma clé
+key_region	Région Azure
+key_shift	Majuscule
+key_step1	Ouvrez la page de %s et créez un compte gratuit.
+key_step2	Créez une clé (%s), copiez-la, puis revenez ici.
+key_style	Matière des touches
+key_styles	Styles au-dessus des touches
+key_tips	Appui long pour les accents. Glissez sur l’espace pour déplacer le curseur. Deux espaces font un point.
+key_type	Taper la clé
+keys_glass	Verre
+keys_plain	Sans bord
+keys_solid	Pleines
+languages_all	Toutes
+languages_mine	Je parle
+languages_why	Cochez ce que vous parlez. Une seule langue : le moteur ne devine plus, il va plus vite et se trompe moins. Plusieurs : il reconnaît seul, et ceux qui suivent une consigne s’y tiennent.
+layout_azerty	AZERTY
+layout_qwerty	QWERTY
+layout_qwertz	QWERTZ
+layout_voice	Voix seule
+link_alive	Liaison active, par %s
+link_auto	Automatique
+link_close	Couper
+link_connect	Relier
+link_cut	Liaison coupée
+link_cut_ok	Les autorisations déjà posées restent. Le micro partagé, lui, attend la liaison.
+link_cut_text	Reliez une des voies ci-dessous.
+link_gains	Ce que vous y gagnez
+link_on	Liaison active
+link_phone	Téléphone (Yet Another Dialer)
+link_redo	La liaison ne revient pas seule : votre accord est nécessaire.
+link_shizuku	Shizuku
+link_test	Vérifier
+link_trying	Liaison en cours…
+link_ways	Qui prête les droits
+local_tiny	Instantané, moins juste
+mixed	Je mélange d’autres langues
+mixed_why	Des mots anglais, un nom étranger : ils restent dans leur langue, bien écrits.
+models_live	Liste demandée au service à l’instant.
+need_link	Demande la liaison système.
+notif_off	Cacher la notification
+notif_off_text	Coupez la catégorie « Dictée » : la pastille et le clavier continuent. Android garde seulement une ligne dans « applications actives ».
+notif_tap	Toucher la notification
+notif_why	Android l’exige pendant que l’application peut écouter. Ses trois boutons marchent sans l’ouvrir : dicter, cacher la pastille, arrêter.
+on_keyboard	Un vrai clavier
+on_keyboard_text	Dictez, corrigez, tapez : partout, même dans une application bancaire.
+on_look	À votre goût
+on_look_text	Tout change sous vos yeux.
+on_more	Et aussi
+on_more_text	Vous retrouverez tout cela dans les réglages.
+on_sample	On se retrouve demain à neuf heures ?
+on_skip	Passer
+order_handle	Déplacer
+order_how	Tirez la poignée pour ranger. Le premier prêt écrit, les suivants prennent le relais. Touchez une ligne pour sa clé et son modèle.
+order_speed	Ranger par vitesse mesurée
+own_text	Sans autre application : Open Flow se relie au débogage sans fil de ce téléphone.
+palette_custom	Ma teinte
+palette_rose	Rose
+phone_absent	Pas installé.
+phone_old	Installé, mais cette version ne connaît pas encore Open Flow. Mettez-la à jour.
+phone_ready	Reconnu à sa signature. Prête sa liaison si la sienne est active.
+phone_stranger	Une application porte son nom, mais pas sa signature : ignorée.
+preview	Aperçu
+provider_credit	Crédit offert
+provider_no_key	Sans clé
+provider_paid	Payant
+quick_link	Liaison système
+w_link_pill	Liaison système, détaillée
+replace	Remplacer
+round	Arrondi
+search	Chercher
+search_settings	Chercher un réglage
+sec_dictation	Dictée
+sec_look	Apparence
+sec_phone	Téléphone
+sec_yours	À vous
+set_guarded	Banques et applis protégées
+set_guarded_text	Écrire même là où la pastille est masquée
+set_history_text	Retrouver, copier, partager une dictée
+set_languages	Langues et corrections
+set_languages_text	Celles que vous parlez, fautes, traduction
+set_notification	Notification
+set_notification_text	Ses boutons, son toucher, la cacher
+set_stats	Chiffres
+set_stats_text	Mots, temps gagné, vitesse des moteurs, quotas
+share	Partager
+share_audio	Lire un message vocal
+share_audio_text	Partagez un vocal ou une vidéo vers Open Flow : il devient du texte.
+share_no_writer	Il faut une clé Groq, Gemini, Mistral, OpenAI ou Cloudflare pour réécrire.
+share_rewrite	Réécrire avec Open Flow
+share_rewrite_text	Sélectionnez du texte n’importe où, puis choisissez un style dans le menu.
+share_unreadable	Ce fichier ne contient aucun son lisible.
+show_all	Tout afficher
+stat_engine	%d dictée(s)
+stat_engines	Vitesse moyenne
+stat_keys	Clés
+stat_saved	gagnées environ
+stat_week	Mots, sept derniers jours
+stat_words	mots dictés
+text_size	Taille du texte
+translate	Écrire dans une autre langue
+translate_none	Celle que je parle
+translate_why	Parlez dans la vôtre, le texte arrive traduit. Demande un moteur de texte.
+language_spoken	Langue parlée

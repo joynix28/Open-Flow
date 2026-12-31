@@ -1,5 +1,6 @@
 package com.botillon.flowscribe.service
 
+import com.botillon.flowscribe.link.SystemLink
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -43,6 +44,7 @@ enum class Quick(@StringRes val label: Int, @DrawableRes val icon: Int) {
     KEYBOARD(R.string.quick_keyboard, R.drawable.ic_w_keyboard),
     CAPTURE(R.string.quick_capture, R.drawable.ic_w_capture),
     OPEN(R.string.quick_open, R.drawable.ic_w_settings),
+    LINK(R.string.quick_link, R.drawable.ic_w_link),
 }
 
 /** Tout ce que les widgets affichent, lu une seule fois pour tous. */
@@ -51,7 +53,7 @@ class WidgetData(val s: AppSettings, val prompts: List<PromptPreset>, val histor
     val shown get() = running && s.bubbleVisible
     val style get() = prompts.firstOrNull { it.id == s.activePromptId }?.name.orEmpty()
 
-    fun on(q: Quick) = when (q) { Quick.DICTATE -> recording; Quick.BUBBLE -> shown; Quick.SERVICE -> running; Quick.LIVE -> s.streamingMode; else -> false }
+    fun on(q: Quick) = when (q) { Quick.DICTATE -> recording; Quick.BUBBLE -> shown; Quick.SERVICE -> running; Quick.LIVE -> s.streamingMode; Quick.LINK -> SystemLink.connected; else -> false }
     fun value(ctx: Context, q: Quick): String = when (q) {
         Quick.DICTATE -> ctx.getString(if (recording) R.string.state_listening else if (live.phase == BubblePhase.PROCESSING) R.string.state_writing else R.string.state_ready)
         Quick.BUBBLE, Quick.SERVICE, Quick.LIVE -> ctx.getString(if (on(q)) R.string.on else R.string.off)
@@ -59,6 +61,7 @@ class WidgetData(val s: AppSettings, val prompts: List<PromptPreset>, val histor
         Quick.LANGUAGE -> Languages.name(ctx, s.language)
         Quick.PROVIDER -> s.primary.shortLabel
         Quick.GESTURE -> ctx.getString(s.bubbleGesture.label)
+        Quick.LINK -> SystemLink.state.value.let { l -> ctx.getString(if (l.busy) R.string.link_trying else if (!SystemLink.connected) R.string.link_cut else l.by?.label ?: R.string.on) }
         else -> ""
     }
 }
@@ -93,6 +96,8 @@ class GestureWidget : FlowWidget(Face.Pill(Quick.GESTURE))
 class LiveWidget : FlowWidget(Face.Button(Quick.LIVE))
 class KeyboardWidget : FlowWidget(Face.Button(Quick.KEYBOARD))
 class CaptureWidget : FlowWidget(Face.Button(Quick.CAPTURE))
+class LinkWidget : FlowWidget(Face.Pill(Quick.LINK))
+class LinkButtonWidget : FlowWidget(Face.Button(Quick.LINK))
 class BarWidget : FlowWidget(Face.Bar(Quick.DICTATE, Quick.BUBBLE, Quick.COPY, Quick.KEYBOARD))
 class TuneWidget : FlowWidget(Face.Bar(Quick.STYLE, Quick.LANGUAGE, Quick.PROVIDER, Quick.LIVE))
 class LastWidget : FlowWidget(Face.Text(R.string.widget_last, Quick.DICTATE, Quick.COPY) { ctx, d -> d.history.firstOrNull()?.text ?: ctx.getString(R.string.history_empty) })
@@ -114,7 +119,7 @@ class HealthWidget : FlowWidget(Face.Text(R.string.widget_health, Quick.SERVICE,
 object Widgets {
     val all: List<FlowWidget> = listOf(
         DictateWidget(), DictatePillWidget(), BubbleWidget(), BubblePillWidget(), ShowWidget(), HideWidget(), ServiceWidget(), CopyWidget(), StyleWidget(), LanguageWidget(),
-        ProviderWidget(), GestureWidget(), LiveWidget(), KeyboardWidget(), CaptureWidget(), BarWidget(), TuneWidget(), LastWidget(), HistoryWidget(), DayWidget(), HealthWidget(),
+        ProviderWidget(), GestureWidget(), LiveWidget(), KeyboardWidget(), CaptureWidget(), BarWidget(), TuneWidget(), LastWidget(), HistoryWidget(), DayWidget(), HealthWidget(), LinkWidget(), LinkButtonWidget(),
     )
 
     /** Les widgets suivent l'application sans jamais l'interroger : pas de réveil inutile. */
@@ -123,8 +128,8 @@ object Widgets {
         app.appScope.launch {
             combine(
                 app.settingsStore.settings, app.settingsStore.prompts, app.settingsStore.history,
-                FloatingBubbleService.live, FloatingBubbleService.running,
-            ) { s, p, h, live, running -> listOf(s, p, h.firstOrNull()?.id, live.phase, running) }
+                FloatingBubbleService.live, combine(FloatingBubbleService.running, SystemLink.state) { r, l -> r to l },
+            ) { s, p, h, live, more -> listOf(s, p, h.firstOrNull()?.id, live.phase, more) }
                 .distinctUntilChanged().debounce(120).collect { refresh(app); Tiles.refresh(app) }
         }
     }
@@ -139,7 +144,7 @@ object Widgets {
 
     suspend fun draw(ctx: Context, w: FlowWidget, ids: IntArray) = AppWidgetManager.getInstance(ctx).updateAppWidget(ids, view(ctx, w.face, data()))
 
-    private suspend fun data(): WidgetData {
+    suspend fun data(): WidgetData {
         val store = OpenFlowApp.instance.settingsStore
         return WidgetData(store.settings.first(), store.prompts.first(), store.history.first(), FloatingBubbleService.live.value, FloatingBubbleService.isRunning)
     }

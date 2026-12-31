@@ -70,6 +70,10 @@ extern "C" JNIEXPORT jstring JNICALL Java_io_github_joynix28_hearing_Hearing_lis
     p.no_context = true;
     p.suppress_blank = true;
     p.suppress_nst = true;
+    // Dictation: one try, no second reading at a higher temperature, and no times to compute.
+    p.temperature_inc = 0.0f;
+    p.no_timestamps = env->GetArrayLength(sound) < WHISPER_SAMPLE_RATE * 28;
+    p.single_segment = p.no_timestamps;
     p.print_progress = p.print_realtime = p.print_timestamps = p.print_special = false;
     p.abort_callback = [](void *u) { return static_cast<Ear *>(u)->stop.load(); };
     p.abort_callback_user_data = ear;
@@ -77,7 +81,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_io_github_joynix28_hearing_Hearing_lis
     const jsize n = env->GetArrayLength(sound);
     // The engine looks at thirty seconds whatever it is given: for a short piece, less of it is enough.
     const int seconds = n / WHISPER_SAMPLE_RATE + 2;
-    if (seconds < 24) p.audio_ctx = seconds * 50 + 128 < 768 ? 768 : seconds * 50 + 128;
+    if (seconds < 24) p.audio_ctx = seconds * 50 + 64 < 448 ? 448 : seconds * 50 + 64;
 
     jfloat *pcm = env->GetFloatArrayElements(sound, nullptr);
     if (pcm == nullptr) return nullptr;
