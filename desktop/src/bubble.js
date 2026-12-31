@@ -1,69 +1,27 @@
-// Pilule flottante : vue minimale, le moteur de dictée vit dans la
-// fenêtre principale. Clic = dicter/arrêter, glisser = déplacer,
-// clic droit = ouvrir la fenêtre principale.
-
+// Pastille : clic = dicter, glisser = déplacer, clic droit = ouvrir. Elle ne prend jamais le focus.
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
+const $ = (id) => document.getElementById(id);
+const levels = new Array(12).fill(0);
+$("bars").append(...levels.map(() => document.createElement("i")));
 
-const pill = document.getElementById("pill");
-const label = document.getElementById("label");
-const barsEl = document.getElementById("bars");
-
-const BARS = 14;
-const levels = new Array(BARS).fill(0);
-for (let i = 0; i < BARS; i++) barsEl.appendChild(document.createElement("span"));
-const spans = [...barsEl.children];
-
-function pushLevel(level) {
-  levels.push(Math.min(1, level * 3.2));
+listen("dictation-state", ({ payload: p }) => {
+  document.documentElement.dataset.palette = p.palette;
+  document.documentElement.dataset.theme = p.theme;
+  const live = p.phase === "recording";
+  $("pill").classList.toggle("live", live);
+  $("glyph").setAttribute("href", `icons.svg#${live ? "stop" : "mic"}`);
+  $("label").textContent = live ? `${Math.floor(p.seconds / 60)}:${String(Math.floor(p.seconds % 60)).padStart(2, "0")}` : p.phase === "transcribing" ? p.words.writing : p.words.ready;
+  levels.push(live ? Math.min(1, p.level * 3.4) : 0);
   levels.shift();
-  spans.forEach((span, i) => {
-    span.style.height = `${3 + levels[i] * 23}px`;
-    span.style.opacity = String(0.35 + levels[i] * 0.65);
-  });
-}
-pushLevel(0);
-
-function fmtTime(seconds) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-}
-
-listen("dictation-state", (event) => {
-  const { phase, level, seconds } = event.payload || {};
-  pill.classList.toggle("is-recording", phase === "recording");
-  if (phase === "recording") {
-    label.textContent = fmtTime(seconds || 0);
-    pushLevel(level || 0);
-  } else if (phase === "transcribing") {
-    label.textContent = "…";
-    pushLevel(0);
-  } else {
-    label.textContent = "Dicter";
-    pushLevel(0);
-  }
+  [...$("bars").children].forEach((bar, i) => { bar.style.height = `${4 + levels[i] * 24}px`; });
 });
 
-// Clic vs glisser : au-delà de 5 px, c'est un déplacement de fenêtre.
-let downAt = null;
-pill.addEventListener("mousedown", (e) => {
-  if (e.button !== 0) return;
-  downAt = { x: e.screenX, y: e.screenY, dragging: false };
-});
-pill.addEventListener("mousemove", (e) => {
-  if (!downAt || downAt.dragging) return;
-  if (Math.hypot(e.screenX - downAt.x, e.screenY - downAt.y) > 5) {
-    downAt.dragging = true;
-    window.__TAURI__.window.getCurrentWindow().startDragging().catch(() => {});
-  }
-});
-pill.addEventListener("mouseup", (e) => {
-  if (e.button !== 0 || !downAt) return;
-  const wasDrag = downAt.dragging;
-  downAt = null;
-  if (!wasDrag) invoke("bubble_toggle").catch(() => {});
-});
-pill.addEventListener("contextmenu", (e) => {
-  e.preventDefault();
-  invoke("bubble_open_main").catch(() => {});
-});
+// Au-delà de 5 px, ce n'est plus un clic.
+let down = null;
+$("pill").onmousedown = (e) => { if (e.button === 0) down = { x: e.screenX, y: e.screenY }; };
+window.onmousemove = (e) => {
+  if (down && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 5) { down = null; window.__TAURI__.window.getCurrentWindow().startDragging().catch(() => {}); }
+};
+$("pill").onmouseup = (e) => { if (down && e.button === 0) invoke("bubble_toggle"); down = null; };
+window.oncontextmenu = (e) => { e.preventDefault(); invoke("bubble_open_main"); };

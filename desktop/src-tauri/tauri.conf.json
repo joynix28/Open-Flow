@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "JoynixScribe",
-  "version": "3.1.1",
+  "productName": "Open Flow",
+  "version": "4.0.0-beta.1",
   "identifier": "com.joynix.joynixscribe",
   "build": {
     "frontendDist": "../src",
@@ -14,23 +14,23 @@
     "windows": [
       {
         "label": "main",
-        "title": "JoynixScribe",
-        "width": 880,
-        "height": 680,
-        "minWidth": 720,
-        "minHeight": 560,
+        "title": "Open Flow",
+        "width": 980,
+        "height": 720,
+        "minWidth": 640,
+        "minHeight": 520,
         "center": true,
         "resizable": true,
         "decorations": true,
         "transparent": false,
-        "visible": true
+        "visible": false
       },
       {
         "label": "bubble",
-        "title": "JoynixScribe",
+        "title": "Open Flow",
         "url": "bubble.html",
-        "width": 196,
-        "height": 56,
+        "width": 210,
+        "height": 64,
         "resizable": false,
         "decorations": false,
         "transparent": true,
@@ -54,11 +54,11 @@
       "dmg",
       "app"
     ],
-    "publisher": "Joynix",
-    "copyright": "© 2026 Joynix",
+    "publisher": "joynix28",
+    "copyright": "© 2026 joynix28",
     "category": "Utility",
-    "shortDescription": "Dictée vocale IA",
-    "longDescription": "JoynixScribe transcrit votre voix en texte avec Gemini, Groq, Cloudflare Workers AI ou Aperture, puis l'insère dans n'importe quelle application. Raccourci global configurable, bulle flottante optionnelle, aucune capture d'écran.",
+    "shortDescription": "Votre voix devient du texte",
+    "longDescription": "Open Flow écrit ce que vous dites, dans n'importe quelle application. Raccourci global, pastille flottante, plusieurs moteurs d'IA en relais.",
     "icon": [
       "icons/32x32.png",
       "icons/64x64.png",
@@ -74,9 +74,21 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
-          "French"
+          "French",
+          "English",
+          "Spanish",
+          "Portuguese",
+          "German",
+          "Russian",
+          "Arabic",
+          "SimpChinese"
         ],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      },
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
       }
     },
     "linux": {
@@ -96,7 +108,8 @@
     },
     "macOS": {
       "minimumSystemVersion": "11.0",
-      "entitlements": null
+      "signingIdentity": "-"
     }
-  }
+  },
+  "mainBinaryName": "open-flow"
 }

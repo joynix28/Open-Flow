@@ -6,6 +6,7 @@
 //! donc un ancien fichier se relit sans perdre les clés API.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Modèle Gemini par défaut (doc AI Studio vérifiée le 2026-12-14) :
 /// `gemini-2.5-flash` est déprécié et routé vers ce modèle lite.
@@ -16,10 +17,33 @@ pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+Space";
 pub const DEFAULT_PROMPT: &str = "Transcris fidèlement la dictée. Corrige la ponctuation et les \
                                   majuscules, ne résume pas, n'ajoute aucun commentaire.";
 
+/// Du plus rapide des gratuits au secours sans clé.
+pub const ENGINES: [&str; 9] =
+    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "custom", "aperture"];
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    // ── Fournisseur et clés ──────────────────────────────────────────────
+    // ── Moteurs, dans l'ordre : le premier répond, les suivants relaient ──
+    pub order: Vec<String>,
+    pub disabled: Vec<String>,
+    pub keys: BTreeMap<String, String>,
+    pub models: BTreeMap<String, String>,
+    /// "relay" | "hedge" | "race"
+    pub relay: String,
+    pub custom_url: String,
+    /// Noms propres et mots que l'IA écrit mal.
+    pub vocabulary: Vec<String>,
+
+    // ── Apparence ────────────────────────────────────────────────────────
+    /// Langue de l'interface ; vide = celle du système.
+    pub ui_language: String,
+    pub palette: String,
+    pub glass: bool,
+    pub motion: bool,
+    pub check_updates: bool,
+
+    // ── Champs des versions 2 et 3, relus une fois puis repris ci-dessus ──
     pub provider: String,
     pub gemini_key: String,
     pub gemini_model: String,
@@ -78,6 +102,18 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            order: ENGINES.iter().map(|e| e.to_string()).collect(),
+            disabled: Vec::new(),
+            keys: BTreeMap::new(),
+            models: BTreeMap::new(),
+            relay: "hedge".into(),
+            custom_url: String::new(),
+            vocabulary: Vec::new(),
+            ui_language: String::new(),
+            palette: "persimmon".into(),
+            glass: true,
+            motion: true,
+            check_updates: true,
             provider: "Gemini".into(),
             gemini_key: String::new(),
             gemini_model: DEFAULT_GEMINI_MODEL.into(),
@@ -85,14 +121,14 @@ impl Default for Settings {
             groq_model: DEFAULT_GROQ_MODEL.into(),
             cf_key: String::new(),
             cf_model: DEFAULT_CF_MODEL.into(),
-            language: "fr".into(),
+            language: "auto".into(),
             prompt: DEFAULT_PROMPT.into(),
             streaming: true,
             aperture_fallback: true,
             auto_type: true,
             insert_enabled: true,
             insert_mode: "type".into(),
-            theme: "dark".into(),
+            theme: "system".into(),
             always_on_top: false,
             bubble_enabled: true,
             autostart: false,
@@ -111,7 +147,8 @@ impl Default for Settings {
 impl Settings {
     /// Vrai si une clé (ou le fournisseur sans clé) est déjà configurée.
     pub fn is_configured(&self) -> bool {
-        self.provider == "Aperture"
+        self.keys.values().any(|k| !k.trim().is_empty())
+            || self.provider == "Aperture"
             || !self.gemini_key.trim().is_empty()
             || !self.groq_key.trim().is_empty()
             || !self.cf_key.trim().is_empty()
@@ -137,6 +174,32 @@ pub fn migrate(settings: &mut Settings, file_existed: bool) -> bool {
             changed = true;
         }
         _ => {}
+    }
+    // Version 4 : clés et modèles rangés par moteur, l'ancien principal passe en tête.
+    if file_existed && settings.keys.is_empty() && settings.models.is_empty() {
+        let old = [
+            ("gemini", settings.gemini_key.clone(), settings.gemini_model.clone()),
+            ("groq", settings.groq_key.clone(), settings.groq_model.clone()),
+            ("cloudflare", settings.cf_key.clone(), settings.cf_model.clone()),
+        ];
+        for (id, key, model) in old {
+            if !key.trim().is_empty() {
+                settings.keys.insert(id.into(), key);
+                settings.models.insert(id.into(), model);
+                changed = true;
+            }
+        }
+        if changed {
+            let first = settings.provider.to_lowercase();
+            settings.order.retain(|e| *e != first);
+            settings.order.insert(0, first);
+        }
+    }
+    for e in ENGINES {
+        if !settings.order.iter().any(|o| o == e) {
+            settings.order.push(e.into());
+            changed = true;
+        }
     }
     if settings.groq_model.trim().is_empty() {
         settings.groq_model = DEFAULT_GROQ_MODEL.into();
@@ -215,6 +278,9 @@ mod tests {
         assert!(!s.insert_enabled, "reprend l'ancien auto_type=false");
         assert!(!s.streaming, "choix existant respecté");
         assert_eq!(s.used_today, 3);
+        assert_eq!(s.order[0], "groq", "l'ancien principal reste le premier");
+        assert_eq!(s.keys["gemini"], "cle-gemini");
+        assert_eq!(s.keys["groq"], "cle-groq");
     }
 
     #[test]

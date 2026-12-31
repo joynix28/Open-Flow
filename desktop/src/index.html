@@ -1,260 +1,37 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JoynixScribe</title>
+  <title>Open Flow</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
-        <path d="M11 13v6M14.5 10.5v11M18 12v8M21.5 14v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <span class="brand-name">JoynixScribe</span>
-      <span class="brand-version" id="app-version"></span>
-    </div>
-    <nav class="tabs" aria-label="Sections">
-      <button class="tab is-active" id="tab-home" type="button">Dicter</button>
-      <button class="tab" id="tab-settings" type="button">Réglages</button>
-    </nav>
-  </header>
-
+  <nav id="nav" aria-label="Open Flow">
+    <div class="brand"><img src="icon.svg" alt="" width="36" height="36" /><b>Open Flow</b></div>
+    <button data-page="home" aria-current="page"><svg><use href="icons.svg#mic" /></svg><span data-t="tab_home"></span></button>
+    <button data-page="engines"><svg><use href="icons.svg#hub" /></svg><span data-t="tab_providers"></span></button>
+    <button data-page="text"><svg><use href="icons.svg#text" /></svg><span data-t="set_text"></span></button>
+    <button data-page="settings"><svg><use href="icons.svg#tune" /></svg><span data-t="tab_settings"></span></button>
+  </nav>
   <main>
-    <!-- ── Vue dictée ─────────────────────────────────────────────── -->
-    <section id="view-home" class="view">
-      <div class="stage">
-        <p class="status" id="status" role="status">Prêt</p>
-
-        <button id="mic-btn" class="mic-btn" type="button" aria-label="Démarrer ou arrêter la dictée">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Z"
-                  fill="none" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"
-                  fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-        </button>
-
-        <div class="wave" id="wave" aria-hidden="true"></div>
-        <p class="timer" id="timer">00:00</p>
-        <p class="hint" id="home-hint"></p>
+    <section id="home">
+      <button id="orb" type="button"><canvas id="flower" width="520" height="520" aria-hidden="true"></canvas><svg><use id="orb-icon" href="icons.svg#mic" /></svg></button>
+      <p id="status" role="status"></p>
+      <p id="hint" class="soft"></p>
+      <div id="result" class="card" hidden>
+        <textarea id="transcript" rows="5" spellcheck="false"></textarea>
+        <div class="row"><button id="copy" class="btn main" data-t="copy"></button><span id="note" class="soft" role="status"></span></div>
       </div>
-
-      <div class="transcript-wrap">
-        <label class="field-label" for="transcript">Texte dicté</label>
-        <textarea id="transcript" rows="5" placeholder="Ton texte apparaîtra ici pendant que tu parles."></textarea>
-        <div class="row-actions">
-          <button class="btn" id="btn-copy" type="button">Copier</button>
-          <button class="btn" id="btn-insert" type="button">Insérer dans l'app active</button>
-          <button class="btn btn-ghost" id="btn-clear" type="button">Effacer</button>
-          <span class="insert-note" id="insert-note" role="status"></span>
-        </div>
-      </div>
-
-      <div class="history">
-        <div class="history-head">
-          <h2>Historique</h2>
-          <button class="btn btn-ghost btn-small" id="btn-history-clear" type="button">Tout effacer</button>
-        </div>
-        <ul id="history-list" class="history-list"></ul>
-        <p class="muted" id="history-empty">Aucune dictée pour l'instant.</p>
-      </div>
+      <h2 data-t="widget_history"></h2>
+      <div id="history" class="card list"></div>
     </section>
-
-    <!-- ── Vue réglages ───────────────────────────────────────────── -->
-    <section id="view-settings" class="view" hidden>
-      <h2 class="section-title">Fournisseur</h2>
-      <div class="rows">
-        <label class="row"><span>Moteur de transcription</span>
-          <select id="set-provider">
-            <option>Gemini</option>
-            <option>Groq</option>
-            <option>Cloudflare</option>
-            <option>Aperture</option>
-          </select>
-        </label>
-
-        <div data-provider="Gemini">
-          <label class="row"><span>Clé API Gemini</span>
-            <input id="set-gemini-key" type="password" autocomplete="off" placeholder="Clé Google AI Studio" />
-          </label>
-          <label class="row"><span>Modèle Gemini</span>
-            <select id="set-gemini-model">
-              <option>gemini-3.5-flash-lite</option>
-              <option>gemini-transcribe-1</option>
-              <option>gemini-3.8-flash</option>
-              <option>gemini-3.5-flash</option>
-              <option>gemini-2.5-flash-lite</option>
-            </select>
-          </label>
-        </div>
-        <div data-provider="Groq" hidden>
-          <label class="row"><span>Clé API Groq</span>
-            <input id="set-groq-key" type="password" autocomplete="off" placeholder="gsk_…" />
-          </label>
-          <label class="row"><span>Modèle Groq</span>
-            <select id="set-groq-model">
-              <option>whisper-large-v3-turbo</option>
-              <option>whisper-large-v3</option>
-            </select>
-          </label>
-        </div>
-        <div data-provider="Cloudflare" hidden>
-          <label class="row"><span>Clé Cloudflare</span>
-            <input id="set-cf-key" type="password" autocomplete="off" placeholder="accountId|token" />
-          </label>
-          <label class="row"><span>Modèle Cloudflare</span>
-            <input id="set-cf-model" type="text" autocomplete="off" />
-          </label>
-        </div>
-        <p class="muted" data-provider="Aperture" hidden>
-          Aperture fonctionne sans clé. Il sert aussi de secours automatique
-          quand un autre fournisseur échoue.
-        </p>
-
-        <div class="row">
-          <span>Tester la clé</span>
-          <span class="inline">
-            <button class="btn btn-small" id="btn-test-key" type="button">Tester</button>
-            <span class="test-result" id="test-key-result" role="status"></span>
-          </span>
-        </div>
-
-        <label class="row"><span>Langue</span>
-          <select id="set-language">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="pt">Português</option>
-            <option value="auto">Détection automatique</option>
-          </select>
-        </label>
-        <label class="row row-stack"><span>Consigne du modèle</span>
-          <textarea id="set-prompt" rows="2"></textarea>
-        </label>
-        <label class="row"><span>Streaming par segments
-          <small>Le texte s'écrit pendant que tu parles.</small></span>
-          <input id="set-streaming" type="checkbox" class="switch" />
-        </label>
-        <label class="row"><span>Secours Aperture sans clé</span>
-          <input id="set-aperture" type="checkbox" class="switch" />
-        </label>
-      </div>
-
-      <h2 class="section-title">Micro</h2>
-      <div class="rows">
-        <label class="row"><span>Périphérique</span>
-          <select id="set-mic"></select>
-        </label>
-        <div class="row">
-          <span>Test du micro</span>
-          <span class="inline">
-            <span class="gauge" aria-hidden="true"><span class="gauge-fill" id="mic-gauge"></span></span>
-            <button class="btn btn-small" id="btn-mic-test" type="button">Tester</button>
-          </span>
-        </div>
-        <p class="error" id="mic-error" role="alert" hidden></p>
-        <div class="row" id="mic-settings-row" hidden>
-          <span>Permission refusée ?</span>
-          <button class="btn btn-small" id="btn-mic-settings" type="button">Ouvrir les réglages micro du système</button>
-        </div>
-      </div>
-
-      <h2 class="section-title">Raccourci et bulle</h2>
-      <div class="rows">
-        <label class="row"><span>Raccourci global activé</span>
-          <input id="set-hotkey-enabled" type="checkbox" class="switch" />
-        </label>
-        <div class="row">
-          <span>Raccourci démarrer / arrêter</span>
-          <button class="btn btn-small hotkey-capture" id="btn-hotkey" type="button">Ctrl + Alt + Espace</button>
-        </div>
-        <p class="muted" id="hotkey-note"></p>
-        <p class="error" id="hotkey-error" role="alert" hidden></p>
-        <label class="row"><span>Bulle flottante
-          <small>Petite pilule toujours visible, clic pour dicter.</small></span>
-          <input id="set-bubble" type="checkbox" class="switch" />
-        </label>
-      </div>
-
-      <h2 class="section-title">Insertion du texte</h2>
-      <div class="rows">
-        <label class="row"><span>Insérer automatiquement
-          <small>Après une dictée lancée au raccourci ou à la bulle.</small></span>
-          <input id="set-insert-enabled" type="checkbox" class="switch" />
-        </label>
-        <label class="row"><span>Mode d'insertion</span>
-          <select id="set-insert-mode">
-            <option value="type">Taper dans l'app active</option>
-            <option value="clipboard">Copier (Ctrl+V ensuite)</option>
-          </select>
-        </label>
-        <p class="muted" id="insert-session-note"></p>
-      </div>
-
-      <h2 class="section-title">Application</h2>
-      <div class="rows">
-        <label class="row"><span>Démarrer avec le système</span>
-          <input id="set-autostart" type="checkbox" class="switch" />
-        </label>
-        <label class="row"><span>Fermer = réduire dans la zone de notification</span>
-          <input id="set-close-tray" type="checkbox" class="switch" />
-        </label>
-        <label class="row"><span>Fenêtre toujours au-dessus</span>
-          <input id="set-always-top" type="checkbox" class="switch" />
-        </label>
-        <label class="row"><span>Limite de dictées par jour (0 = aucune)</span>
-          <input id="set-daily-limit" type="number" min="0" max="10000" />
-        </label>
-        <div class="row">
-          <span>Utilisation du jour</span>
-          <span class="inline">
-            <span id="usage-label" class="muted"></span>
-            <button class="btn btn-small" id="btn-reset-usage" type="button">Remettre à zéro</button>
-          </span>
-        </div>
-        <div class="row">
-          <span>Assistant de configuration</span>
-          <button class="btn btn-small" id="btn-wizard" type="button">Relancer l'assistant</button>
-        </div>
-        <div class="row">
-          <span>Données locales</span>
-          <span class="inline">
-            <span class="muted mono" id="data-dir"></span>
-            <button class="btn btn-small" id="btn-data-dir" type="button">Ouvrir</button>
-          </span>
-        </div>
-        <div class="row">
-          <span>Quitter JoynixScribe</span>
-          <button class="btn btn-small" id="btn-quit" type="button">Quitter</button>
-        </div>
-      </div>
-      <p class="muted save-note" id="save-note" role="status"></p>
-    </section>
+    <section id="engines" hidden></section>
+    <section id="text" hidden></section>
+    <section id="settings" hidden></section>
   </main>
-
-  <!-- ── Assistant de premier lancement ───────────────────────────── -->
-  <div id="wizard" class="wizard" hidden role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-    <div class="wizard-card">
-      <div class="wizard-head">
-        <span class="wizard-step-label" id="wizard-step-label"></span>
-        <button class="btn btn-ghost btn-small" id="wizard-close" type="button" hidden>Fermer</button>
-      </div>
-      <div class="wizard-progress" aria-hidden="true"><span id="wizard-progress-fill"></span></div>
-      <h2 id="wizard-title"></h2>
-      <div id="wizard-body"></div>
-      <p class="error" id="wizard-error" role="alert" hidden></p>
-      <div class="wizard-nav">
-        <button class="btn btn-ghost" id="wizard-back" type="button">Retour</button>
-        <button class="btn btn-primary" id="wizard-next" type="button">Continuer</button>
-      </div>
-    </div>
-  </div>
-
+  <div id="toast" role="alert" hidden></div>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

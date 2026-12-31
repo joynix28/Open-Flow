@@ -1,1014 +1,320 @@
-// JoynixScribe desktop 3.1 — fenêtre principale.
-// Un seul moteur de dictée ici ; la bulle et le raccourci global envoient
-// l'événement "toggle-dictation", l'état repart vers la bulle par la
-// commande dictation_state.
-
+// Open Flow, fenêtre principale. La dictée vit ici ; la pastille et le raccourci envoient « toggle-dictation ».
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
-
 const $ = (id) => document.getElementById(id);
-const els = {
-  version: $("app-version"),
-  tabHome: $("tab-home"),
-  tabSettings: $("tab-settings"),
-  viewHome: $("view-home"),
-  viewSettings: $("view-settings"),
-  status: $("status"),
-  micBtn: $("mic-btn"),
-  wave: $("wave"),
-  timer: $("timer"),
-  homeHint: $("home-hint"),
-  transcript: $("transcript"),
-  insertNote: $("insert-note"),
-  historyList: $("history-list"),
-  historyEmpty: $("history-empty"),
-  saveNote: $("save-note"),
+
+// ── Textes : la même source que l'application Android (tools/i18n) ─────────
+let words = I18N.en;
+const t = (key, ...values) => {
+  let n = 0;
+  return (words[key] ?? key).replace(/%(?:(\d)\$)?[sd]/g, (_, at) => values[at ? at - 1 : n++] ?? "");
 };
-
-let settings = null;      // réglages courants (miroir du fichier)
-let appInfo = null;
-let saveTimer = null;
-
-// ── Utilitaires ────────────────────────────────────────────────────────────
-
-function fmtTime(seconds) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+/** Rust envoie « clé|détail » : on l'écrit dans la langue choisie. */
+function explain(error) {
+  const [key, ...rest] = String(error).split("|");
+  return words[key] ? t(key, ...rest) : String(error);
+}
+function setLanguage(code) {
+  const wanted = (code || navigator.language || "en").slice(0, 2);
+  const lang = I18N[wanted] ? wanted : "en";
+  words = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
 }
 
-function setStatus(text, kind = "") {
-  els.status.textContent = text;
-  els.status.className = `status${kind ? ` is-${kind}` : ""}`;
+// ── Petites pièces d'interface ─────────────────────────────────────────────
+function el(tag, props = {}, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  for (const [k, v] of Object.entries(props.attrs || {})) e.setAttribute(k, v);
+  e.append(...children.filter((c) => c != null));
+  return e;
 }
+const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.innerHTML = `<use href="icons.svg#${name}"/>`; return s; };
+const iconButton = (name, label, onclick, disabled = false) => el("button", { className: "btn icon", onclick, disabled, title: label, attrs: { "aria-label": label } }, icon(name));
+const label = (title, note) => el("span", { className: "grow" }, el("b", { textContent: title }), note ? el("small", { textContent: note }) : null);
+const line = (title, note, ...right) => el("div", { className: "line" }, label(title, note), ...right);
+const card = (...children) => el("div", { className: "card list" }, ...children);
+const head = (key) => el("h1", { textContent: t(key) });
+const title = (key) => el("h2", { textContent: t(key) });
+const toggle = (key, name, note) => el("label", { className: "line" }, label(t(name), note && t(note)), el("input", { type: "checkbox", className: "switch", checked: settings[key], onchange: (e) => set({ [key]: e.target.checked }) }));
+const choice = (key, values, after) => el("div", { className: "row", attrs: { role: "group" } }, ...values.map(([value, text]) =>
+  el("button", { className: "chip", textContent: text, attrs: { "aria-pressed": settings[key] === value }, onclick: () => set({ [key]: value }, true).then(after) })));
 
-function hotkeyLabel() {
-  if (!settings?.hotkey_enabled) return null;
-  return settings.hotkey
-    .split("+")
-    .map((p) => ({ Space: "Espace", Shift: "Maj", Super: "Win", Enter: "Entrée", Escape: "Échap" }[p.trim()] || p.trim()))
-    .join(" + ");
+let toastTimer;
+function toast(text) { $("toast").textContent = text; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 4500); }
+
+// ── Réglages ───────────────────────────────────────────────────────────────
+let settings = {};
+let info = {};
+async function set(change, redraw = false) {
+  settings = await invoke("save_settings", { settings: { ...settings, ...change } });
+  dress();
+  if (redraw) draw();
 }
-
-function updateHint() {
-  const parts = [];
-  const hk = hotkeyLabel();
-  if (hk) parts.push(`${hk} pour dicter depuis n'importe quelle application`);
-  if (settings?.bubble_enabled) parts.push("ou clique la bulle flottante");
-  els.homeHint.textContent = parts.join(", ") || "Clique le micro pour dicter.";
+function dress() {
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme;
+  root.dataset.palette = settings.palette;
+  root.toggleAttribute("data-glass", settings.glass);
+  root.toggleAttribute("data-still", !settings.motion);
+  setLanguage(settings.ui_language);
+  if (dictation.phase === "idle" && !$("status").classList.contains("bad")) $("status").textContent = t("state_ready");
+  $("hint").textContent = settings.hotkey_enabled ? hotkey() : "";
+  $("orb").setAttribute("aria-label", t("quick_dictate"));
+  requestAnimationFrame(() => paint(0));
 }
+const hotkey = () => settings.hotkey.replace("Super", info.os === "macos" ? "⌘" : "Win").split("+").join(" + ");
 
-// ── Waveform ───────────────────────────────────────────────────────────────
-
-const WAVE_BARS = 30;
-const waveLevels = new Array(WAVE_BARS).fill(0);
-for (let i = 0; i < WAVE_BARS; i++) els.wave.appendChild(document.createElement("span"));
-const waveSpans = [...els.wave.children];
-
-function pushLevel(level) {
-  waveLevels.push(Math.min(1, level * 3.2));
-  waveLevels.shift();
-  waveSpans.forEach((span, i) => {
-    span.style.height = `${4 + waveLevels[i] * 40}px`;
-    span.style.opacity = String(0.35 + waveLevels[i] * 0.65);
-  });
-}
-pushLevel(0);
-
-// ── Réglages : lecture / écriture ──────────────────────────────────────────
-
-async function saveSettings(note = "Réglages enregistrés.") {
-  settings = await invoke("save_settings", { settings });
-  els.saveNote.textContent = note;
-  updateHint();
-  syncProviderFields();
-}
-
-function queueSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    collectSettings();
-    saveSettings().catch((e) => { els.saveNote.textContent = String(e); });
-  }, 450);
-}
-
-function syncProviderFields() {
-  document.querySelectorAll("[data-provider]").forEach((block) => {
-    block.hidden = block.dataset.provider !== settings.provider;
-  });
-}
-
-function fillSettingsForm() {
-  $("set-provider").value = settings.provider;
-  $("set-gemini-key").value = settings.gemini_key;
-  $("set-gemini-model").value = settings.gemini_model;
-  $("set-groq-key").value = settings.groq_key;
-  $("set-groq-model").value = settings.groq_model;
-  $("set-cf-key").value = settings.cf_key;
-  $("set-cf-model").value = settings.cf_model;
-  $("set-language").value = settings.language;
-  $("set-prompt").value = settings.prompt;
-  $("set-streaming").checked = settings.streaming;
-  $("set-aperture").checked = settings.aperture_fallback;
-  $("set-hotkey-enabled").checked = settings.hotkey_enabled;
-  $("btn-hotkey").textContent = hotkeyLabel() || "Aucun";
-  $("set-bubble").checked = settings.bubble_enabled;
-  $("set-insert-enabled").checked = settings.insert_enabled;
-  $("set-insert-mode").value = settings.insert_mode;
-  $("set-autostart").checked = settings.autostart;
-  $("set-close-tray").checked = settings.close_to_tray;
-  $("set-always-top").checked = settings.always_on_top;
-  $("set-daily-limit").value = settings.daily_limit;
-  syncProviderFields();
-  updateUsage(settings.used_today, settings.daily_limit);
-  updateHint();
-}
-
-function collectSettings() {
-  settings.provider = $("set-provider").value;
-  settings.gemini_key = $("set-gemini-key").value.trim();
-  settings.gemini_model = $("set-gemini-model").value;
-  settings.groq_key = $("set-groq-key").value.trim();
-  settings.groq_model = $("set-groq-model").value;
-  settings.cf_key = $("set-cf-key").value.trim();
-  settings.cf_model = $("set-cf-model").value.trim();
-  settings.language = $("set-language").value;
-  settings.prompt = $("set-prompt").value;
-  settings.streaming = $("set-streaming").checked;
-  settings.aperture_fallback = $("set-aperture").checked;
-  settings.bubble_enabled = $("set-bubble").checked;
-  settings.insert_enabled = $("set-insert-enabled").checked;
-  settings.insert_mode = $("set-insert-mode").value;
-  settings.autostart = $("set-autostart").checked;
-  settings.close_to_tray = $("set-close-tray").checked;
-  settings.always_on_top = $("set-always-top").checked;
-  settings.daily_limit = Math.max(0, parseInt($("set-daily-limit").value, 10) || 0);
-}
-
-function updateUsage(used, limit) {
-  $("usage-label").textContent = limit > 0
-    ? `${used} / ${limit} dictées aujourd'hui`
-    : `${used} dictée${used > 1 ? "s" : ""} aujourd'hui`;
-}
-
-// ── Historique ─────────────────────────────────────────────────────────────
-
-function renderHistory(result) {
-  const { history } = result;
-  updateUsage(result.used_today, result.daily_limit);
-  els.historyEmpty.hidden = history.length > 0;
-  els.historyList.innerHTML = "";
-  for (const entry of history) {
-    const li = document.createElement("li");
-    const text = document.createElement("div");
-    text.className = "history-text";
-    text.textContent = entry.text;
-    const meta = document.createElement("div");
-    meta.className = "history-meta";
-    const date = new Date(entry.created_at);
-    meta.textContent = `${date.toLocaleDateString("fr-FR")} ${date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ${entry.provider}`;
-    const copy = document.createElement("button");
-    copy.className = "btn btn-ghost btn-small";
-    copy.textContent = "Copier";
-    copy.addEventListener("click", () => invoke("copy_text", { text: entry.text }));
-    const del = document.createElement("button");
-    del.className = "btn btn-ghost btn-small";
-    del.textContent = "Supprimer";
-    del.addEventListener("click", async () => {
-      renderHistory(await invoke("history_delete", { id: entry.id }));
-    });
-    li.append(text, meta, copy, del);
-    els.historyList.appendChild(li);
+// ── Le cœur : une fleur qui enfle avec la voix ─────────────────────────────
+const canvas = $("flower");
+let angle = 0;
+let shown = 0;
+function paint(level) {
+  const g = canvas.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const color = (name) => { const probe = el("i"); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
+  if (!paint.colors || paint.key !== css.getPropertyValue("--h") + settings.theme + matchMedia("(prefers-color-scheme: dark)").matches) {
+    paint.key = css.getPropertyValue("--h") + settings.theme + matchMedia("(prefers-color-scheme: dark)").matches;
+    paint.colors = { main: color("--main"), third: color("--third") };
   }
+  shown += (level - shown) * 0.35;
+  const live = dictation.phase !== "idle";
+  if (live && settings.motion) angle += 0.02;
+  const w = canvas.width, r = w / 2;
+  g.clearRect(0, 0, w, w);
+  const flower = (radius, depth, petals, turn) => {
+    g.beginPath();
+    for (let d = 0; d <= 360; d += 2) { const a = d * Math.PI / 180, q = radius * (1 + depth * Math.cos(petals * a + turn)); g.lineTo(r + q * Math.cos(a), r + q * Math.sin(a)); }
+    g.closePath(); g.fill();
+  };
+  g.globalAlpha = 0.22; g.fillStyle = paint.colors.main;
+  flower(r * (0.82 + shown * 0.14), live ? 0.05 : 0.02, 9, angle * 2);
+  g.globalAlpha = 1;
+  const fill = g.createLinearGradient(w * 0.2, w * 0.15, w * 0.85, w * 0.9);
+  fill.addColorStop(0, paint.colors.main); fill.addColorStop(1, paint.colors.third);
+  g.fillStyle = fill;
+  flower(r * (0.68 + shown * 0.12), live ? 0.06 : 0.02, 7, -angle * 3);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => paint(0));
+
+// ── Dictée ─────────────────────────────────────────────────────────────────
+const dictation = { phase: "idle" };
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function say(text, bad = false) { $("status").textContent = text; $("status").classList.toggle("bad", bad); }
+function tellBubble(level = 0) {
+  const seconds = dictation.phase === "idle" ? 0 : (Date.now() - dictation.at) / 1000;
+  invoke("dictation_state", { payload: { phase: dictation.phase, level, seconds, words: { ready: t("quick_dictate"), writing: t("state_writing") }, palette: settings.palette, theme: settings.theme } }).catch(() => {});
+}
+function phase(next) {
+  dictation.phase = next;
+  $("orb-icon").setAttribute("href", `icons.svg#${next === "recording" ? "stop" : "mic"}`);
+  if (next === "idle") { paint(0); shown = 0; paint(0); }
+  tellBubble();
 }
 
-// ── Moteur de dictée ───────────────────────────────────────────────────────
-// origin : "internal" (bouton de la fenêtre / test assistant : le texte
-// reste ici), "external" (raccourci / bulle : insertion dans l'app active
-// si activée dans les réglages).
-
-const dictation = {
-  phase: "idle", // idle | recording | transcribing
-  origin: "internal",
-  startedAt: 0,
-  pollTimer: null,
-  fullText: "",
-  provider: "",
-  model: "",
-  segmentBusy: false,
-  segmentStartAt: 0,
-  lastSpeechAt: 0,
-  speechSeen: false,
-  noiseFloor: 0.004,
-  onText: null, // callback optionnel (zone de test de l'assistant)
-};
-
-function emitBubbleState(level = 0) {
-  const seconds = dictation.phase === "idle"
-    ? 0
-    : (Date.now() - dictation.startedAt) / 1000;
-  invoke("dictation_state", {
-    payload: { phase: dictation.phase, level, seconds },
-  }).catch(() => {});
-}
-
-async function toggleDictation(origin) {
-  if (dictation.phase === "recording") {
-    await stopDictation();
-  } else if (dictation.phase === "idle") {
-    await startDictation(origin);
-  }
-}
-
-async function startDictation(origin, onText = null) {
-  try {
-    collectSettingsSafe();
-    await invoke("save_settings", { settings });
-    await invoke("record_start");
-  } catch (e) {
-    setStatus(String(e), "error");
-    if (origin === "external") {
-      // L'erreur doit se voir même si la fenêtre est masquée : on l'ouvre.
-      showView("home");
-      window.__TAURI__.window.getCurrentWindow().show().catch(() => {});
-    }
-    throw e;
-  }
-  dictation.phase = "recording";
-  dictation.origin = origin;
-  dictation.onText = onText;
-  dictation.startedAt = Date.now();
-  dictation.segmentStartAt = Date.now();
-  dictation.lastSpeechAt = Date.now();
-  dictation.speechSeen = false;
-  dictation.noiseFloor = 0.004;
-  dictation.segmentBusy = false;
-  dictation.fullText = "";
-  dictation.provider = settings.provider;
-  dictation.model = "";
-  els.transcript.value = "";
-  els.insertNote.textContent = "";
-  els.micBtn.classList.add("is-recording");
-  setStatus(settings.streaming ? "Je t'écoute… le texte arrive au fil de l'eau." : "Je t'écoute…", "recording");
-  dictation.pollTimer = setInterval(pollDictation, 90);
-  emitBubbleState();
-}
-
-function collectSettingsSafe() {
-  // Le formulaire réglages n'est pas forcément rempli (assistant).
-  try { collectSettings(); } catch { /* réglages déjà en mémoire */ }
-}
-
-async function pollDictation() {
-  let status;
-  try {
-    status = await invoke("record_status");
-  } catch {
+async function start(origin) {
+  Object.assign(dictation, { origin, at: Date.now(), segmentAt: Date.now(), speechAt: Date.now(), heard: false, floor: 0.004, busy: false, text: "", provider: "", model: "" });
+  try { await invoke("record_start"); } catch (e) {
+    say(explain(e), true);
+    if (origin === "external") { page("home"); window.__TAURI__.window.getCurrentWindow().show().catch(() => {}); }
     return;
   }
-  pushLevel(status.level);
-  els.timer.textContent = fmtTime(status.seconds);
-  emitBubbleState(status.level);
-
-  if (!settings.streaming || dictation.phase !== "recording") return;
-  const now = Date.now();
-  // Seuil adaptatif : le bruit de fond (ventilateur, pièce) ne doit pas
-  // être pris pour de la parole, sinon le silence n'est jamais détecté
-  // et la fin de phrase n'arrive qu'en stoppant la dictée.
-  const speechThreshold = Math.max(0.012, dictation.noiseFloor * 2.4);
-  if (status.level > speechThreshold) {
-    dictation.speechSeen = true;
-    dictation.lastSpeechAt = now;
-  } else {
-    // Le plancher de bruit suit lentement les niveaux bas.
-    dictation.noiseFloor =
-      dictation.noiseFloor * 0.92 + Math.min(status.level, speechThreshold) * 0.08;
-  }
-  const segmentMs = now - dictation.segmentStartAt;
-  const silenceMs = now - dictation.lastSpeechAt;
-  const shouldFlush =
-    !dictation.segmentBusy &&
-    dictation.speechSeen &&
-    segmentMs > 900 &&
-    // Silence court, ou envoi forcé toutes les ~6 s même sans pause :
-    // le texte ne doit jamais attendre l'arrêt de la dictée.
-    (silenceMs > 600 || segmentMs > 6000);
-  if (shouldFlush) flushSegment();
+  $("transcript").value = ""; $("note").textContent = ""; $("result").hidden = true;
+  phase("recording");
+  say(t("state_listening"));
+  dictation.timer = setInterval(poll, 80);
 }
 
-async function flushSegment() {
-  dictation.segmentBusy = true;
+async function poll() {
+  const s = await invoke("record_status").catch(() => null);
+  if (!s || dictation.phase !== "recording") return;
+  paint(Math.min(1, s.level * 3.4));
+  say(`${t("state_listening")} · ${clock(s.seconds)}`);
+  tellBubble(s.level);
+  if (!settings.streaming) return;
+  // Le seuil suit le bruit de la pièce : un ventilateur n'est pas une voix.
+  const now = Date.now();
+  const threshold = Math.max(0.012, dictation.floor * 2.4);
+  if (s.level > threshold) { dictation.heard = true; dictation.speechAt = now; } else dictation.floor = dictation.floor * 0.92 + s.level * 0.08;
+  const length = now - dictation.segmentAt;
+  if (!dictation.busy && dictation.heard && length > 900 && (now - dictation.speechAt > 600 || length > 8000)) segment();
+}
+
+async function segment() {
+  dictation.busy = true;
   try {
     const snap = await invoke("record_snapshot", { overlapSecs: 0.05 });
-    if (!snap.wav_b64) return;
-    const result = await transcribeAndMerge(snap.wav_b64);
-    if (result) await invoke("record_commit", { upTo: snap.end });
-  } catch (e) {
-    // Pas de commit : l'audio sera réessayé / inclus dans la queue finale.
-    setStatus(`Segment en attente (${e})`, "recording");
-    dictation.lastSpeechAt = Date.now();
-  } finally {
-    dictation.segmentBusy = false;
-    dictation.segmentStartAt = Date.now();
-    dictation.speechSeen = false;
+    if (snap.wav_b64) { await write(snap.wav_b64); await invoke("record_commit", { upTo: snap.end }); }
+  } catch { /* Rien n'est validé : ce passage repart avec la suite. */ } finally {
+    Object.assign(dictation, { busy: false, heard: false, segmentAt: Date.now(), speechAt: Date.now() });
   }
 }
 
-async function transcribeAndMerge(wavB64) {
-  const result = await invoke("transcribe", { wavB64 });
-  dictation.provider = result.provider;
-  dictation.model = result.model;
-  const merged = await invoke("merge", {
-    existing: dictation.fullText,
-    segment: result.text,
-  });
-  dictation.fullText = merged.merged;
-  els.transcript.value = dictation.fullText;
-  els.transcript.scrollTop = els.transcript.scrollHeight;
-  if (dictation.onText) dictation.onText(dictation.fullText);
-  if (merged.delta && dictation.origin === "external" && settings.insert_enabled) {
-    const inserted = await invoke("insert_text", {
-      text: merged.delta,
-      mode: settings.insert_mode,
-    });
-    els.insertNote.textContent = inserted.message;
-  }
-  return result;
+async function write(wavB64) {
+  const r = await invoke("transcribe", { wavB64 });
+  const m = await invoke("merge", { existing: dictation.text, segment: r.text });
+  Object.assign(dictation, { text: m.merged, provider: r.provider, model: r.model, latency: r.latency_ms });
+  $("result").hidden = false;
+  $("transcript").value = dictation.text;
+  if (m.delta && dictation.origin === "external" && settings.insert_enabled) await invoke("insert_text", { text: m.delta, mode: settings.insert_mode });
 }
 
-async function stopDictation() {
-  if (dictation.phase !== "recording") return;
-  dictation.phase = "transcribing";
-  clearInterval(dictation.pollTimer);
-  els.micBtn.classList.remove("is-recording");
-  setStatus("Transcription…");
-  emitBubbleState();
+async function stop() {
+  clearInterval(dictation.timer);
+  phase("transcribing");
+  say(t("state_writing"));
   try {
-    // Laisser un segment en vol se terminer avant la queue finale.
-    while (dictation.segmentBusy) {
-      await new Promise((r) => setTimeout(r, 120));
-    }
-    const stopped = await invoke("record_stop");
-    if (stopped.wav_b64 && stopped.seconds > 0.35) {
-      try {
-        await transcribeAndMerge(stopped.wav_b64);
-      } catch (e) {
-        if (!dictation.fullText) throw e;
-        setStatus(`Fin de dictée non transcrite (${e})`, "error");
-      }
-    }
-    if (dictation.fullText.trim()) {
-      renderHistory(await invoke("history_add", {
-        text: dictation.fullText.trim(),
-        provider: dictation.provider || settings.provider,
-        model: dictation.model || "",
-        durationSecs: stopped.total_seconds,
-      }));
-      setStatus("Terminé.");
-    } else {
-      setStatus("Aucune parole détectée. Réessaie en parlant un peu plus fort.", "error");
-    }
-  } catch (e) {
-    setStatus(String(e), "error");
-  } finally {
-    dictation.phase = "idle";
-    dictation.onText = null;
-    els.timer.textContent = "00:00";
-    pushLevel(0);
-    emitBubbleState();
-  }
+    while (dictation.busy) await new Promise((r) => setTimeout(r, 60));
+    const s = await invoke("record_stop");
+    if (s.wav_b64 && s.seconds > 0.35) await write(s.wav_b64).catch((e) => { if (!dictation.text) throw e; });
+    if (!dictation.text.trim()) throw "error_silence|";
+    history(await invoke("history_add", { text: dictation.text.trim(), provider: dictation.provider, model: dictation.model, durationSecs: s.total_seconds }));
+    say(`${dictation.provider} · ${(dictation.latency / 1000).toFixed(1)} s`);
+  } catch (e) { say(explain(e), true); } finally { phase("idle"); }
 }
 
-async function cancelDictation() {
-  if (dictation.phase !== "recording") return;
-  clearInterval(dictation.pollTimer);
-  await invoke("record_cancel").catch(() => {});
-  dictation.phase = "idle";
-  els.micBtn.classList.remove("is-recording");
-  els.timer.textContent = "00:00";
-  setStatus("Dictée annulée.");
-  emitBubbleState();
+function cancel() { clearInterval(dictation.timer); invoke("record_cancel"); phase("idle"); say(t("state_ready")); }
+function toggleDictation(origin) { if (dictation.phase === "recording") stop(); else if (dictation.phase === "idle") start(origin); }
+
+function history({ history: all }) {
+  $("history").replaceChildren(...(all.length ? all.slice(0, 40).map((h) => el("div", { className: "line" },
+    el("span", { className: "grow" }, el("p", { textContent: h.text }), el("small", { textContent: `${new Date(h.created_at).toLocaleString()} · ${h.provider}` })),
+    iconButton("copy", t("copy"), () => invoke("copy_text", { text: h.text }).then(() => toast(t("copied")))),
+    iconButton("trash", t("delete"), async () => history(await invoke("history_delete", { id: h.id }))),
+  )) : [el("div", { className: "line soft", textContent: t("history_empty") })]));
 }
 
-// ── Navigation ─────────────────────────────────────────────────────────────
-
-function showView(name) {
-  els.viewHome.hidden = name !== "home";
-  els.viewSettings.hidden = name !== "settings";
-  els.tabHome.classList.toggle("is-active", name === "home");
-  els.tabSettings.classList.toggle("is-active", name === "settings");
-}
-els.tabHome.addEventListener("click", () => showView("home"));
-els.tabSettings.addEventListener("click", () => showView("settings"));
-
-els.micBtn.addEventListener("click", () => toggleDictation("internal").catch(() => {}));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && dictation.phase === "recording") cancelDictation();
-});
-
-$("btn-copy").addEventListener("click", async () => {
-  if (!els.transcript.value.trim()) return;
-  await invoke("copy_text", { text: els.transcript.value });
-  els.insertNote.textContent = "Texte copié.";
-});
-$("btn-insert").addEventListener("click", async () => {
-  const text = els.transcript.value.trim();
-  if (!text) return;
-  // Masquer d'abord pour rendre le focus à l'application cible.
-  await invoke("hide_main").catch(() => {});
-  await new Promise((r) => setTimeout(r, 280));
-  try {
-    const result = await invoke("insert_text", { text, mode: settings.insert_mode });
-    els.insertNote.textContent = result.message;
-  } catch (e) {
-    els.insertNote.textContent = String(e);
-  }
-});
-$("btn-clear").addEventListener("click", () => {
-  els.transcript.value = "";
-  els.insertNote.textContent = "";
-});
-$("btn-history-clear").addEventListener("click", async () => {
-  renderHistory(await invoke("history_clear"));
-});
-
-// ── Réglages : événements ──────────────────────────────────────────────────
-
-const settingInputs = [
-  "set-provider", "set-gemini-key", "set-gemini-model", "set-groq-key",
-  "set-groq-model", "set-cf-key", "set-cf-model", "set-language",
-  "set-prompt", "set-streaming", "set-aperture", "set-insert-enabled",
-  "set-insert-mode", "set-close-tray", "set-always-top", "set-daily-limit",
-];
-for (const id of settingInputs) {
-  $(id).addEventListener("input", () => { collectSettings(); syncProviderFields(); queueSave(); });
-  $(id).addEventListener("change", () => { collectSettings(); syncProviderFields(); queueSave(); });
-}
-
-$("set-bubble").addEventListener("change", async (e) => {
-  settings.bubble_enabled = e.target.checked;
-  await invoke("set_bubble_enabled", { enabled: settings.bubble_enabled });
-  updateHint();
-});
-$("set-autostart").addEventListener("change", async (e) => {
-  try {
-    await invoke("set_autostart", { enabled: e.target.checked });
-    settings.autostart = e.target.checked;
-    queueSave();
-  } catch (err) {
-    e.target.checked = settings.autostart;
-    els.saveNote.textContent = String(err);
-  }
-});
-$("btn-test-key").addEventListener("click", async () => {
-  collectSettings();
-  const out = $("test-key-result");
-  out.textContent = "Test en cours…";
-  out.className = "test-result";
-  try {
-    out.textContent = await invoke("test_key", { settings });
-    out.className = "test-result is-ok";
-  } catch (e) {
-    out.textContent = String(e);
-    out.className = "test-result is-error";
-  }
-});
-$("btn-reset-usage").addEventListener("click", async () => {
-  settings = await invoke("reset_usage");
-  updateUsage(settings.used_today, settings.daily_limit);
-});
-$("btn-data-dir").addEventListener("click", () => invoke("open_data_folder"));
-$("btn-quit").addEventListener("click", () => invoke("quit_app"));
-$("btn-mic-settings").addEventListener("click", () => invoke("open_mic_settings").catch((e) => showMicError(e)));
-
-// ── Micro : liste + test avec jauge ────────────────────────────────────────
-
-async function refreshMicList(selectEl, selected) {
-  const devices = await invoke("mic_list");
-  selectEl.innerHTML = "";
-  const def = document.createElement("option");
-  def.value = "";
-  const defaultDevice = devices.find((d) => d.is_default);
-  def.textContent = defaultDevice
-    ? `Micro par défaut du système (${defaultDevice.name})`
-    : "Micro par défaut du système";
-  selectEl.appendChild(def);
-  for (const device of devices) {
-    const opt = document.createElement("option");
-    opt.value = device.name;
-    opt.textContent = device.name + (device.is_default ? " (défaut)" : "");
-    selectEl.appendChild(opt);
-  }
-  selectEl.value = devices.some((d) => d.name === selected) ? selected : "";
-  return devices;
-}
-
-function showMicError(message) {
-  const box = $("mic-error");
-  box.textContent = String(message);
-  box.hidden = false;
-  $("mic-settings-row").hidden = false;
-}
-
-let micTestTimer = null;
-async function toggleMicTest(button, gaugeFill, device, onError) {
-  if (micTestTimer) {
-    clearInterval(micTestTimer);
-    micTestTimer = null;
-    await invoke("mic_test_stop").catch(() => {});
-    gaugeFill.style.width = "0%";
-    button.textContent = "Tester";
-    return false;
-  }
-  try {
-    await invoke("mic_test_start", { device });
-  } catch (e) {
-    onError(e);
-    return false;
-  }
-  button.textContent = "Arrêter le test";
-  micTestTimer = setInterval(async () => {
-    const status = await invoke("record_status").catch(() => null);
-    if (status) gaugeFill.style.width = `${Math.min(100, status.level * 320)}%`;
-  }, 80);
-  return true;
-}
-
-async function stopMicTest() {
-  if (!micTestTimer) return;
-  clearInterval(micTestTimer);
-  micTestTimer = null;
-  await invoke("mic_test_stop").catch(() => {});
-}
-
-$("set-mic").addEventListener("change", (e) => {
-  settings.mic_device = e.target.value;
-  queueSave();
-});
-$("btn-mic-test").addEventListener("click", async (e) => {
-  $("mic-error").hidden = true;
-  await toggleMicTest(e.currentTarget, $("mic-gauge"), $("set-mic").value, showMicError);
-});
-
-// ── Raccourci : capture de touches ─────────────────────────────────────────
-
-function specFromEvent(e) {
-  const mods = [];
-  if (e.ctrlKey) mods.push("Ctrl");
-  if (e.altKey) mods.push("Alt");
-  if (e.shiftKey) mods.push("Shift");
-  if (e.metaKey) mods.push("Super");
-  const key = e.code;
-  if (["ControlLeft", "ControlRight", "AltLeft", "AltRight",
-       "ShiftLeft", "ShiftRight", "MetaLeft", "MetaRight"].includes(key)) {
-    return null; // modificateur seul : on attend la touche principale
-  }
-  let main = key;
-  if (key.startsWith("Key")) main = key.slice(3);
-  else if (key.startsWith("Digit")) main = key.slice(5);
-  return [...mods, main].join("+");
-}
-
-function captureHotkey(button, onSpec) {
-  button.classList.add("is-listening");
-  const previous = button.textContent;
-  button.textContent = "Appuie sur la combinaison… (Échap pour annuler)";
-  const handler = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.key === "Escape") {
-      cleanup();
-      button.textContent = previous;
-      return;
-    }
-    const spec = specFromEvent(e);
-    if (!spec) return;
-    cleanup();
-    onSpec(spec);
-  };
-  const cleanup = () => {
-    document.removeEventListener("keydown", handler, true);
-    button.classList.remove("is-listening");
-  };
-  document.addEventListener("keydown", handler, true);
-}
-
-async function applyHotkey(spec, enabled) {
-  const label = await invoke("set_hotkey", { spec, enabled });
-  settings.hotkey = spec;
-  settings.hotkey_enabled = enabled;
-  $("btn-hotkey").textContent = label;
-  $("hotkey-error").hidden = true;
-  updateHint();
-  return label;
-}
-
-$("btn-hotkey").addEventListener("click", (e) => {
-  captureHotkey(e.currentTarget, async (spec) => {
-    try {
-      await applyHotkey(spec, true);
-      $("set-hotkey-enabled").checked = true;
-    } catch (err) {
-      const box = $("hotkey-error");
-      box.textContent = String(err);
-      box.hidden = false;
-      e.currentTarget.textContent = hotkeyLabel() || "Aucun";
-    }
-  });
-});
-$("set-hotkey-enabled").addEventListener("change", async (e) => {
-  try {
-    await applyHotkey(settings.hotkey, e.target.checked);
-  } catch (err) {
-    e.target.checked = settings.hotkey_enabled;
-    const box = $("hotkey-error");
-    box.textContent = String(err);
-    box.hidden = false;
-  }
-});
-
-// ── Assistant de premier lancement ─────────────────────────────────────────
-
-const wizard = {
-  step: 0,
-  draft: null,
-  reopened: false,
+// ── Moteurs ────────────────────────────────────────────────────────────────
+const ENGINES = {
+  groq: ["Groq Whisper", "https://console.groq.com/keys", ["whisper-large-v3-turbo", "whisper-large-v3"], true],
+  gemini: ["Google Gemini", "https://aistudio.google.com/app/apikey", ["gemini-3.5-flash-lite", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash"], true],
+  mistral: ["Mistral Voxtral", "https://console.mistral.ai/api-keys", []],
+  cloudflare: ["Cloudflare Workers AI", "https://dash.cloudflare.com/profile/api-tokens", ["@cf/openai/whisper-large-v3-turbo", "@cf/openai/whisper", "@cf/deepgram/nova-3"], true],
+  deepgram: ["Deepgram Nova", "https://console.deepgram.com/", ["nova-3", "nova-2"]],
+  elevenlabs: ["ElevenLabs Scribe", "https://elevenlabs.io/app/settings/api-keys", ["scribe_v2", "scribe_v1"], true],
+  openai: ["OpenAI", "https://platform.openai.com/api-keys", ["gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"]],
+  custom: ["", "", [], true],
+  aperture: ["Aperture Science", "", [], true],
 };
+const usable = (id) => !settings.disabled.includes(id) && (id === "aperture" || (id === "custom" ? settings.custom_url : settings.keys[id]));
+const opened = new Set();
 
-const WIZARD_STEPS = [
-  "Bienvenue", "Fournisseur", "Micro", "Raccourci", "Bulle et insertion",
-  "Test de dictée", "Terminé",
-];
-
-function wizardError(message) {
-  const box = $("wizard-error");
-  box.textContent = message ? String(message) : "";
-  box.hidden = !message;
+function drawEngines() {
+  const ready = settings.order.filter(usable);
+  const move = (i, by) => { const order = [...settings.order]; order.splice(i + by, 0, order.splice(i, 1)[0]); set({ order }, true); };
+  $("engines").replaceChildren(head("tab_providers"), el("p", { className: "soft", textContent: t("providers_subtitle") }),
+    title("relay"), el("div", { className: "card" }, choice("relay", [["relay", t("relay_relay")], ["hedge", t("relay_hedge")], ["race", t("relay_race")]]), el("p", { className: "row soft", textContent: t(`relay_${settings.relay}_hint`) })),
+    ...settings.order.filter((id) => ENGINES[id]).map((id, i) => {
+      const [name, url, models, free] = ENGINES[id];
+      const on = !!usable(id);
+      const state = [settings.disabled.includes(id) ? t("off") : on ? t("provider_ready") : t(id === "custom" ? "provider_not_set" : "provider_needs_key"), free && t("provider_free")].filter(Boolean).join(" · ");
+      const box = el("details", { className: "card engine", open: opened.has(id), ontoggle: (e) => (e.target.open ? opened.add(id) : opened.delete(id)) },
+        el("summary", { className: "line" }, el("span", { className: `rank${on ? " on" : ""}`, textContent: on ? ready.indexOf(id) + 1 : "–" }), label(name || t("provider_custom"), state),
+          iconButton("up", t("up"), (e) => { e.preventDefault(); move(i, -1); }, i === 0), iconButton("down", t("down"), (e) => { e.preventDefault(); move(i, 1); }, i === settings.order.length - 1),
+          el("input", { type: "checkbox", className: "switch", checked: !settings.disabled.includes(id), attrs: { "aria-label": name }, onclick: (e) => e.stopPropagation(), onchange: (e) => set({ disabled: e.target.checked ? settings.disabled.filter((d) => d !== id) : [...settings.disabled, id] }, true) })));
+      if (id === "aperture" || id === "custom") box.append(el("p", { className: "row soft", textContent: t(`about_${id}`) }));
+      if (id === "custom") box.append(el("div", { className: "row" }, el("input", { type: "text", value: settings.custom_url, placeholder: "https://…/v1", attrs: { "aria-label": "URL" }, onchange: (e) => set({ custom_url: e.target.value.trim() }, true) })));
+      if (models.length > 1) box.append(el("div", { className: "row" }, ...models.map((m) => el("button", { className: "chip", textContent: m.split("/").pop(), attrs: { "aria-pressed": (settings.models[id] || models[0]) === m }, onclick: () => set({ models: { ...settings.models, [id]: m } }, true) }))));
+      if (id !== "aperture") {
+        const note = el("span", { className: "soft", attrs: { role: "status" } });
+        box.append(el("div", { className: "row" }, el("input", { type: "password", value: settings.keys[id] || "", placeholder: id === "cloudflare" ? "accountId|token" : t("key_paste"), autocomplete: "off", attrs: { "aria-label": t("key_paste") }, onchange: (e) => set({ keys: { ...settings.keys, [id]: e.target.value.trim() } }, true) }),
+          el("button", { className: "btn main", textContent: t("key_test"), onclick: async () => { note.className = "soft"; note.textContent = "…"; try { await invoke("test_key", { settings, engine: id }); note.textContent = t("key_works"); } catch (e) { note.className = "bad"; note.textContent = explain(e); } } }),
+          url ? el("button", { className: "btn", textContent: t("key_get"), onclick: () => invoke("open_url", { url }) }) : null, note));
+      }
+      return box;
+    }));
 }
 
-async function openWizard(reopened = false) {
-  wizard.step = 0;
-  wizard.reopened = reopened;
-  wizard.draft = structuredClone(settings);
-  $("wizard").hidden = false;
-  $("wizard-close").hidden = !reopened;
-  await renderWizardStep();
+// ── Texte et réglages ──────────────────────────────────────────────────────
+const tongue = (code) => { const n = new Intl.DisplayNames([code], { type: "language" }).of(code); return n[0].toUpperCase() + n.slice(1); };
+const LANGUAGES = ["fr", "en", "es", "pt", "de", "it", "nl", "ru", "ar", "hi", "zh", "ja", "ko", "tr", "pl", "uk"];
+const select = (key, values) => el("select", { onchange: (e) => set({ [key]: e.target.value }, key === "ui_language") }, ...values.map(([v, n]) => el("option", { value: v, textContent: n, selected: settings[key] === v })));
+
+function drawText() {
+  const word = el("input", { type: "text", placeholder: t("word_becomes"), className: "grow" });
+  const add = () => { const v = word.value.trim(); if (v) set({ vocabulary: [...settings.vocabulary.filter((w) => w !== v), v] }, true); };
+  word.onkeydown = (e) => { if (e.key === "Enter") add(); };
+  $("text").replaceChildren(head("set_text"),
+    el("div", { className: "card" }, line(t("language_spoken"), "", select("language", [["auto", t("language_auto")], ...LANGUAGES.map((l) => [l, tongue(l)])]))),
+    title("instructions"), el("div", { className: "card" }, el("div", { className: "row" }, el("textarea", { rows: 4, value: settings.prompt, attrs: { "aria-label": t("instructions") }, onchange: (e) => set({ prompt: e.target.value }) }))),
+    title("dictionary"), el("div", { className: "card" }, el("p", { className: "row soft", textContent: t("dictionary_why") }),
+      el("div", { className: "row" }, ...settings.vocabulary.map((w) => el("button", { className: "chip", textContent: `${w} ×`, attrs: { "aria-label": `${t("delete")} ${w}` }, onclick: () => set({ vocabulary: settings.vocabulary.filter((x) => x !== w) }, true) }))),
+      el("div", { className: "row" }, el("span", { className: "grow" }, word), el("button", { className: "btn main", textContent: t("add"), onclick: add }))),
+    title("insert"), card(toggle("insert_enabled", "note_written"), toggle("streaming", "quick_live", "live_why")),
+    el("div", { className: "card" }, choice("insert_mode", [["type", t("insert_field")], ["clipboard", t("insert_paste")]])));
 }
 
-async function closeWizard() {
-  await stopMicTest();
-  if (dictation.phase === "recording") await cancelDictation();
-  $("wizard").hidden = true;
-}
-
-$("wizard-close").addEventListener("click", closeWizard);
-$("btn-wizard").addEventListener("click", () => openWizard(true));
-
-async function renderWizardStep() {
-  await stopMicTest();
-  wizardError("");
-  const step = wizard.step;
-  $("wizard-step-label").textContent = `Étape ${step + 1} sur ${WIZARD_STEPS.length} — ${WIZARD_STEPS[step]}`;
-  $("wizard-progress-fill").style.width = `${((step + 1) / WIZARD_STEPS.length) * 100}%`;
-  $("wizard-back").hidden = step === 0;
-  $("wizard-next").textContent = step === WIZARD_STEPS.length - 1 ? "Commencer à dicter" : "Continuer";
-  const body = $("wizard-body");
-  body.innerHTML = "";
-  $("wizard-title").textContent = WIZARD_STEPS[step];
-  [stepWelcome, stepProvider, stepMic, stepHotkey, stepBubble, stepTest, stepDone][step](body);
-}
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-function stepWelcome(body) {
-  body.append(
-    el("p", "", "JoynixScribe transforme ta voix en texte, directement dans l'application où tu écris."),
-    el("p", "", "Cet assistant configure tout en quelques étapes : fournisseur de transcription, micro, raccourci clavier et bulle flottante. Tu pourras tout changer plus tard dans les réglages."),
-    el("p", "", "Aucune capture d'écran, aucune télémétrie : seul l'audio part chez le fournisseur que tu choisis."),
-  );
-}
-
-function stepProvider(body) {
-  const draft = wizard.draft;
-  body.appendChild(el("p", "", "Choisis le moteur qui transcrira ta voix, puis colle ta clé API et teste-la."));
-  const list = el("div", "choice-list");
-  const providers = [
-    ["Gemini", "Google AI Studio — rapide, offre gratuite généreuse."],
-    ["Groq", "Whisper ultra-rapide, offre gratuite."],
-    ["Cloudflare", "Workers AI, clé au format accountId|token."],
-    ["Aperture", "Sans clé, prêt immédiatement."],
-  ];
-  for (const [name, desc] of providers) {
-    const label = el("label", `choice${draft.provider === name ? " is-selected" : ""}`);
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "wiz-provider";
-    radio.checked = draft.provider === name;
-    radio.addEventListener("change", () => {
-      draft.provider = name;
-      renderWizardStep();
-    });
-    const text = el("span", "", name);
-    text.appendChild(el("small", "", desc));
-    label.append(radio, text);
-    list.appendChild(label);
-  }
-  body.appendChild(list);
-
-  if (draft.provider !== "Aperture") {
-    const keyField = { Gemini: "gemini_key", Groq: "groq_key", Cloudflare: "cf_key" }[draft.provider];
-    const wrap = el("div", "wizard-field");
-    wrap.appendChild(el("label", "", `Clé API ${draft.provider}`));
-    const input = document.createElement("input");
-    input.type = "password";
-    input.autocomplete = "off";
-    input.value = draft[keyField];
-    input.placeholder = draft.provider === "Cloudflare" ? "accountId|token" : "Colle ta clé ici";
-    input.addEventListener("input", () => { draft[keyField] = input.value.trim(); });
-    wrap.appendChild(input);
-    body.appendChild(wrap);
-  }
-
-  const row = el("div", "row");
-  const result = el("span", "test-result");
-  const testBtn = el("button", "btn btn-small", "Tester");
-  testBtn.type = "button";
-  testBtn.addEventListener("click", async () => {
-    result.textContent = "Test en cours…";
-    result.className = "test-result";
+let found = null;
+async function drawSettings() {
+  const mics = await invoke("mic_list").catch(() => []);
+  const keys = el("button", { className: "btn", textContent: hotkey(), onclick: () => capture(keys) });
+  const bar = el("progress", { max: 1, value: 0, hidden: true });
+  drawSettings.bar = bar;
+  const look = el("button", { className: "btn main", textContent: t(found ? "update_install" : "update_look"), onclick: async () => {
+    look.disabled = true;
     try {
-      result.textContent = await invoke("test_key", { settings: draft });
-      result.className = "test-result is-ok";
-    } catch (e) {
-      result.textContent = String(e);
-      result.className = "test-result is-error";
-    }
-  });
-  const inline = el("span", "inline");
-  inline.append(testBtn, result);
-  row.append(el("span", "", "Vérifier la clé"), inline);
-  body.appendChild(row);
+      if (found) { bar.hidden = false; await invoke("update_install", { found }); return; }
+      found = await invoke("update_check");
+      toast(found ? t("update_found", found.version) : t("update_latest"));
+      draw();
+    } catch (e) { toast(explain(e)); } finally { look.disabled = false; }
+  } });
+  $("settings").replaceChildren(head("tab_settings"),
+    title("set_look"), el("div", { className: "card" },
+      choice("theme", [["system", t("theme_system")], ["dark", t("theme_dark")], ["light", t("theme_light")]]),
+      choice("palette", ["persimmon", "violet", "ocean", "forest", "gold", "graphite"].map((p) => [p, t(`palette_${p}`)])),
+      toggle("glass", "glass"), toggle("motion", "motion"),
+      line(t("app_language"), "", select("ui_language", [["", t("language_auto")], ...Object.keys(I18N).map((l) => [l, tongue(l)])]))),
+    title("set_voice"), card(line(t("microphones"), t("microphones_why"), el("select", { onchange: (e) => set({ mic_device: e.target.value }) }, el("option", { value: "", textContent: t("theme_system") }), ...mics.map((m) => el("option", { value: m.name, textContent: m.name, selected: m.name === settings.mic_device }))))),
+    title("bubble"), card(toggle("bubble_enabled", "bubble_visible"), line(t("quick_gesture"), "", keys, el("input", { type: "checkbox", className: "switch", checked: settings.hotkey_enabled, onchange: (e) => bind(settings.hotkey, e.target.checked) }))),
+    title("set_background"), card(el("label", { className: "line" }, label(t("autostart")), el("input", { type: "checkbox", className: "switch", checked: settings.autostart, onchange: async (e) => { try { await invoke("set_autostart", { enabled: e.target.checked }); await set({ autostart: e.target.checked }); } catch (x) { toast(explain(x)); draw(); } } })), toggle("close_to_tray", "keep_alive")),
+    title("set_updates"), el("div", { className: "card" }, line(`Open Flow ${info.version}`, found ? t("update_found", found.version) : "", look), bar, toggle("check_updates", "update_auto")),
+    title("set_about"), card(line(t("about_ai"), t("about_ai_text")), line(t("source_code"), "github.com/joynix28/joynixscribe", el("button", { className: "btn", textContent: t("open"), onclick: () => invoke("open_url", { url: "https://github.com/joynix28/joynixscribe" }) })), el("div", { className: "row" }, el("button", { className: "btn", textContent: t("history_clear"), onclick: async () => history(await invoke("history_clear")) }), el("button", { className: "btn", textContent: t("stop"), onclick: () => invoke("quit_app") }))));
 }
 
-async function stepMic(body) {
-  const draft = wizard.draft;
-  body.appendChild(el("p", "",
-    "Choisis ton micro et lance le test : parle, la jauge doit bouger. " +
-    "Sous Windows, le premier test déclenche la demande d'autorisation du système — accepte-la."));
-  const wrap = el("div", "wizard-field");
-  wrap.appendChild(el("label", "", "Périphérique d'entrée"));
-  const select = document.createElement("select");
-  wrap.appendChild(select);
-  body.appendChild(wrap);
-
-  const gaugeWrap = el("div", "wizard-field");
-  const gauge = el("span", "gauge");
-  const fill = el("span", "gauge-fill");
-  gauge.appendChild(fill);
-  gaugeWrap.appendChild(gauge);
-  body.appendChild(gaugeWrap);
-
-  const errorBox = el("p", "error");
-  errorBox.hidden = true;
-  const row = el("div", "row");
-  const testBtn = el("button", "btn btn-small", "Tester le micro");
-  testBtn.type = "button";
-  const settingsBtn = el("button", "btn btn-small", "Ouvrir les réglages micro du système");
-  settingsBtn.type = "button";
-  settingsBtn.hidden = true;
-  settingsBtn.addEventListener("click", () =>
-    invoke("open_mic_settings").catch((e) => { errorBox.textContent = String(e); errorBox.hidden = false; }));
-  testBtn.addEventListener("click", async () => {
-    errorBox.hidden = true;
-    const started = await toggleMicTest(testBtn, fill, select.value, (e) => {
-      errorBox.textContent = String(e);
-      errorBox.hidden = false;
-      settingsBtn.hidden = false;
-    });
-    if (started) testBtn.textContent = "Arrêter le test";
-  });
-  const inline = el("span", "inline");
-  inline.append(testBtn, settingsBtn);
-  row.append(el("span", "", "Niveau en direct"), inline);
-  body.append(row, errorBox);
-
-  const devices = await refreshMicList(select, draft.mic_device).catch(() => []);
-  if (devices.length === 0) {
-    errorBox.textContent = "Aucun microphone détecté. Branche un micro, puis reviens à cette étape.";
-    errorBox.hidden = false;
-    settingsBtn.hidden = false;
-  }
-  select.addEventListener("change", () => { draft.mic_device = select.value; });
+async function bind(spec, enabled) {
+  try { await invoke("set_hotkey", { spec, enabled }); settings = await invoke("load_settings"); } catch (e) { toast(explain(e)); }
+  dress(); draw();
+}
+/** Attend une combinaison : une touche seule ne suffit pas, elle deviendrait inutilisable ailleurs. */
+function capture(button) {
+  button.textContent = "…";
+  const listenKey = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+    window.removeEventListener("keydown", listenKey, true);
+    const mods = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super"].filter(Boolean);
+    const name = e.code.replace(/^Key|^Digit/, "");
+    if (e.key === "Escape" || (!mods.length && !/^F\d+$/.test(name))) return draw();
+    bind([...mods, name].join("+"), true);
+  };
+  window.addEventListener("keydown", listenKey, true);
 }
 
-function stepHotkey(body) {
-  const draft = wizard.draft;
-  body.appendChild(el("p", "",
-    "Le raccourci global démarre et arrête la dictée depuis n'importe quelle application, sans ouvrir JoynixScribe."));
-  if (appInfo?.session === "wayland") {
-    body.appendChild(el("p", "",
-      "Session Wayland détectée : le raccourci global peut ne pas être capté quand une application Wayland a le focus (limite du protocole). La bulle flottante restera le moyen fiable de dicter."));
-  }
-  const row = el("div", "row");
-  const capture = el("button", "btn btn-small hotkey-capture",
-    draft.hotkey_enabled ? draft.hotkey.replace("Space", "Espace").split("+").join(" + ") : "Désactivé");
-  capture.type = "button";
-  capture.addEventListener("click", () => {
-    captureHotkey(capture, (spec) => {
-      draft.hotkey = spec;
-      draft.hotkey_enabled = true;
-      renderWizardStep();
-    });
-  });
-  row.append(el("span", "", "Raccourci démarrer / arrêter"), capture);
-  body.appendChild(row);
-
-  const toggleRow = el("label", "row");
-  const toggle = document.createElement("input");
-  toggle.type = "checkbox";
-  toggle.className = "switch";
-  toggle.checked = draft.hotkey_enabled;
-  toggle.addEventListener("change", () => {
-    draft.hotkey_enabled = toggle.checked;
-    renderWizardStep();
-  });
-  toggleRow.append(el("span", "", "Raccourci activé"), toggle);
-  body.appendChild(toggleRow);
+// ── Pages ──────────────────────────────────────────────────────────────────
+let current = "home";
+function draw() { ({ engines: drawEngines, text: drawText, settings: drawSettings })[current]?.(); }
+function page(name) {
+  current = name;
+  document.querySelectorAll("main > section").forEach((s) => { s.hidden = s.id !== name; });
+  document.querySelectorAll("nav button").forEach((b) => (b.dataset.page === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  draw();
 }
+document.querySelectorAll("nav button").forEach((b) => { b.onclick = () => page(b.dataset.page); });
+$("orb").onclick = () => toggleDictation("internal");
+$("copy").onclick = async () => { await invoke("copy_text", { text: $("transcript").value }); $("note").textContent = t("copied"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dictation.phase === "recording") cancel(); });
+listen("toggle-dictation", () => toggleDictation("external"));
+listen("bubble-enabled-changed", (e) => { settings.bubble_enabled = e.payload; if (current === "settings") draw(); });
+listen("update-progress", (e) => { if (drawSettings.bar) drawSettings.bar.value = e.payload; });
 
-function stepBubble(body) {
-  const draft = wizard.draft;
-  const bubbleRow = el("label", "row");
-  const bubbleToggle = document.createElement("input");
-  bubbleToggle.type = "checkbox";
-  bubbleToggle.className = "switch";
-  bubbleToggle.checked = draft.bubble_enabled;
-  bubbleToggle.addEventListener("change", () => { draft.bubble_enabled = bubbleToggle.checked; });
-  const bubbleText = el("span", "", "Bulle flottante");
-  bubbleText.appendChild(el("small", "", "Petite pilule toujours visible : clic pour dicter, glisser pour déplacer. Elle ne vole pas le focus."));
-  bubbleRow.append(bubbleText, bubbleToggle);
-  body.appendChild(bubbleRow);
-
-  const insertRow = el("label", "row");
-  const insertToggle = document.createElement("input");
-  insertToggle.type = "checkbox";
-  insertToggle.className = "switch";
-  insertToggle.checked = draft.insert_enabled;
-  insertToggle.addEventListener("change", () => { draft.insert_enabled = insertToggle.checked; });
-  const insertText = el("span", "", "Insérer le texte automatiquement");
-  insertText.appendChild(el("small", "", "Après une dictée au raccourci ou à la bulle, dans l'application active."));
-  insertRow.append(insertText, insertToggle);
-  body.appendChild(insertRow);
-
-  const wrap = el("div", "wizard-field");
-  wrap.appendChild(el("label", "", "Mode d'insertion"));
-  const select = document.createElement("select");
-  select.innerHTML = '<option value="type">Taper dans l\'app active</option><option value="clipboard">Copier (Ctrl+V ensuite)</option>';
-  select.value = draft.insert_mode;
-  select.addEventListener("change", () => { draft.insert_mode = select.value; });
-  wrap.appendChild(select);
-  body.appendChild(wrap);
-  if (appInfo?.session === "wayland") {
-    body.appendChild(el("p", "",
-      "Sous Wayland, la frappe directe exige wtype ou ydotool ; sinon le texte sera copié et l'application te le dira."));
-  }
-}
-
-function stepTest(body) {
-  body.appendChild(el("p", "",
-    "Dernier test : clique le bouton, dis une phrase, reclique pour arrêter. Le texte doit apparaître ci-dessous."));
-  const area = el("div", "wizard-test-area");
-  const btn = el("button", "btn btn-primary", "Dicter un test");
-  btn.type = "button";
-  const out = document.createElement("textarea");
-  out.rows = 4;
-  out.readOnly = true;
-  out.placeholder = "Ton texte de test…";
-  const note = el("p", "muted");
-  btn.addEventListener("click", async () => {
-    if (dictation.phase === "recording") {
-      btn.disabled = true;
-      await stopDictation();
-      btn.disabled = false;
-      btn.textContent = "Dicter un test";
-      note.textContent = out.value.trim()
-        ? "Parfait, la dictée fonctionne."
-        : "Rien n'a été transcrit : vérifie le micro et la clé, puis réessaie.";
-      return;
-    }
-    // Sauvegarder le brouillon pour que le moteur utilise ces réglages.
-    settings = { ...settings, ...wizard.draft };
-    try {
-      await startDictation("internal", (text) => { out.value = text; });
-      btn.textContent = "Arrêter";
-      note.textContent = "Je t'écoute…";
-    } catch (e) {
-      note.textContent = String(e);
-    }
-  });
-  area.append(btn, out, note);
-  body.appendChild(area);
-}
-
-function stepDone(body) {
-  const draft = wizard.draft;
-  const hk = draft.hotkey_enabled
-    ? draft.hotkey.replace("Space", "Espace").split("+").join(" + ")
-    : "désactivé";
-  body.append(
-    el("p", "", "Tout est prêt."),
-    el("p", "", `Fournisseur : ${draft.provider}. Raccourci : ${hk}. Bulle flottante : ${draft.bubble_enabled ? "activée" : "désactivée"}.`),
-    el("p", "", "Place ton curseur dans n'importe quelle application, lance la dictée, parle, arrête : le texte s'insère là où tu écrivais."),
-  );
-}
-
-$("wizard-back").addEventListener("click", async () => {
-  if (wizard.step > 0) {
-    wizard.step -= 1;
-    await renderWizardStep();
-  }
-});
-
-$("wizard-next").addEventListener("click", async () => {
-  const draft = wizard.draft;
-  // Validation par étape.
-  if (wizard.step === 1 && draft.provider !== "Aperture") {
-    const keyField = { Gemini: "gemini_key", Groq: "groq_key", Cloudflare: "cf_key" }[draft.provider];
-    if (!draft[keyField].trim()) {
-      wizardError(`Colle ta clé ${draft.provider}, ou choisis Aperture (sans clé).`);
-      return;
-    }
-  }
-  if (wizard.step === 3) {
-    // Appliquer le raccourci tout de suite : conflit détecté ici, pas plus tard.
-    settings = { ...settings, ...draft };
-    try {
-      await applyHotkey(draft.hotkey, draft.hotkey_enabled);
-    } catch (e) {
-      wizardError(e);
-      return;
-    }
-  }
-  if (wizard.step === WIZARD_STEPS.length - 1) {
-    settings = { ...settings, ...draft, onboarding_done: true };
-    try {
-      await saveSettings("Configuration terminée.");
-      await invoke("set_bubble_enabled", { enabled: settings.bubble_enabled });
-      fillSettingsForm();
-      await refreshMicList($("set-mic"), settings.mic_device).catch(() => {});
-      await closeWizard();
-      showView("home");
-      setStatus("Prêt. À toi de dicter.");
-    } catch (e) {
-      wizardError(e);
-    }
-    return;
-  }
-  wizard.step += 1;
-  await renderWizardStep();
-});
-
-// ── Initialisation ─────────────────────────────────────────────────────────
-
-async function init() {
-  appInfo = await invoke("app_info");
-  els.version.textContent = `v${appInfo.version}`;
-  $("data-dir").textContent = appInfo.data_dir;
-  if (appInfo.session === "wayland") {
-    $("hotkey-note").textContent =
-      "Session Wayland : le raccourci global peut ne pas être capté (limite du protocole). La bulle et le tray restent fiables.";
-    $("insert-session-note").textContent =
-      "Session Wayland : frappe directe via wtype/ydotool si présents, sinon copie presse-papiers annoncée.";
-  } else if (appInfo.session === "windows") {
-    $("insert-session-note").textContent =
-      "Le texte est tapé dans la fenêtre où tu travaillais. Si le micro est refusé, Windows le signale dans les réglages de confidentialité.";
-  }
-
-  settings = await invoke("load_settings");
-  fillSettingsForm();
-  await refreshMicList($("set-mic"), settings.mic_device).catch(() => {});
-  renderHistory(await invoke("history_list"));
-
-  await listen("toggle-dictation", (event) => {
-    toggleDictation("external").catch(() => {});
-    void event;
-  });
-  await listen("bubble-enabled-changed", (event) => {
-    settings.bubble_enabled = Boolean(event.payload);
-    $("set-bubble").checked = settings.bubble_enabled;
-    updateHint();
-  });
-
-  if (!settings.onboarding_done) {
-    await openWizard(false);
-  } else {
-    setStatus("Prêt");
-  }
-  emitBubbleState();
-}
-
-init().catch((e) => setStatus(`Erreur de démarrage : ${e}`, "error"));
+(async () => {
+  [settings, info] = await Promise.all([invoke("load_settings"), invoke("app_info")]);
+  if (!settings.onboarding_done) await set({ onboarding_done: true });
+  dress();
+  history(await invoke("history_list"));
+  tellBubble();
+  if (!Object.values(settings.keys).some(Boolean)) { opened.add("groq"); page("engines"); toast(t("no_key")); }
+  if (settings.check_updates) { found = await invoke("update_check").catch(() => null); if (found) toast(t("update_found", found.version)); }
+})();

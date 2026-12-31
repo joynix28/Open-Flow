@@ -23,6 +23,7 @@ pub struct AppInfo {
     pub version: String,
     /// "windows" | "wayland" | "x11" | "linux"
     pub session: String,
+    pub os: String,
     pub data_dir: String,
     pub hotkey_ok: bool,
     pub hotkey_display: String,
@@ -34,6 +35,7 @@ pub fn app_info(state: State<AppState>) -> AppInfo {
     AppInfo {
         version: env!("CARGO_PKG_VERSION").to_string(),
         session: insert::session_type().to_string(),
+        os: std::env::consts::OS.to_string(),
         data_dir: store::data_dir().display().to_string(),
         hotkey_ok: crate::HOTKEY_OK.load(Ordering::Relaxed),
         hotkey_display: hotkey::display(&settings.hotkey),
@@ -47,9 +49,6 @@ pub fn normalize(settings: &mut Settings) {
     if settings.usage_day != today {
         settings.usage_day = today;
         settings.used_today = 0;
-    }
-    if settings.provider.trim().is_empty() {
-        settings.provider = "Gemini".into();
     }
     // Ancien champ synchronisé (retour arrière 3.0 sans casse).
     settings.auto_type = settings.insert_enabled && settings.insert_mode == "type";
@@ -221,10 +220,7 @@ pub fn record_start(state: State<AppState>) -> Result<(), String> {
     let mut settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
     normalize(&mut settings);
     if settings.daily_limit > 0 && settings.used_today >= settings.daily_limit {
-        return Err(format!(
-            "Limite journalière atteinte ({} dictées). Modifie-la dans les réglages.",
-            settings.daily_limit
-        ));
+        return Err("error_daily|".into());
     }
     let mut capture = state.capture.lock().map_err(|e| e.to_string())?;
     capture.start(&settings.mic_device)
@@ -309,7 +305,7 @@ pub fn record_stop(state: State<AppState>) -> Result<Stopped, String> {
     let committed = capture.committed();
     let samples = capture.stop();
     if committed == 0 && samples.len() < (rate as usize / 5) {
-        return Err("Enregistrement trop court : parle au moins une seconde.".into());
+        return Err("error_short|".into());
     }
     let total_seconds = samples.len() as f32 / rate as f32;
     let tail = samples.get(committed.min(samples.len())..).unwrap_or(&[]);
@@ -350,8 +346,8 @@ pub async fn transcribe(
 /// Teste une clé (brouillon de l'assistant/réglages) sans consommer de
 /// transcription.
 #[tauri::command]
-pub async fn test_key(settings: Settings) -> Result<String, String> {
-    providers::test_key(&settings).await
+pub async fn test_key(settings: Settings, engine: String) -> Result<(), String> {
+    providers::test_key(&settings, &engine).await
 }
 
 #[tauri::command]
@@ -460,6 +456,20 @@ pub fn bubble_hide(app: tauri::AppHandle) {
 #[tauri::command]
 pub fn dictation_state(app: tauri::AppHandle, payload: serde_json::Value) {
     let _ = app.emit_to("bubble", "dictation-state", payload);
+}
+
+// ── Mises à jour ───────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub async fn update_check() -> Result<Option<crate::updates::Found>, String> {
+    crate::updates::check().await
+}
+
+#[tauri::command]
+pub async fn update_install(app: tauri::AppHandle, found: crate::updates::Found) -> Result<(), String> {
+    crate::updates::install(&app, found).await?;
+    app.exit(0);
+    Ok(())
 }
 
 // ── Système ────────────────────────────────────────────────────────────────

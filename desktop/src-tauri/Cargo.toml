@@ -1,9 +1,9 @@
 [package]
-name = "joynixscribe-desktop"
-version = "3.1.1"
+name = "open-flow"
+version = "4.0.0-beta.1"
 edition = "2021"
-description = "Dictée vocale IA pour Windows et Linux"
-authors = ["Joynix"]
+description = "Dictée vocale par IA pour Windows, macOS et Linux"
+authors = ["joynix28"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -14,8 +14,11 @@ tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 cpal = "0.15"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart"] }
-hound = "3.5"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart", "stream"] }
+openflow-core = { path = "../../core" }
+futures-util = "0.3"
+tokio = { version = "1", features = ["time"] }
+sha2 = "0.10"
 base64 = "0.22"
 arboard = "3"
 enigo = "0.2"
@@ -25,6 +28,7 @@ windows-sys = { version = "0.59", features = [
   "Win32_Foundation",
   "Win32_UI_WindowsAndMessaging",
   "Win32_System_Threading",
+  "Win32_Globalization",
 ] }
 
 [features]
@@ -32,7 +36,7 @@ default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
 [profile.release]
-opt-level = "s"
+opt-level = 3
 lto = true
 strip = true
 codegen-units = 1

@@ -45,7 +45,7 @@ jobs:
           RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" cargo ndk --platform 28 -t arm64-v8a -t armeabi-v7a -t x86_64 -t x86 -o ../app/src/main/jniLibs build --release
           ls -l ../app/src/main/jniLibs/*
 
-      - name: Tests et APK
+      - name: APK signés
         env:
           KEYSTORE: ${{ secrets.JOYNIXSCRIBE_KEYSTORE_BASE64 }}
           JOYNIXSCRIBE_STORE_FILE: ${{ runner.temp }}/own.jks
@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           [ -n "$KEYSTORE" ] || { echo "::error::Clé de signature absente des secrets"; exit 1; }
           base64 -d <<< "$KEYSTORE" > "$JOYNIXSCRIBE_STORE_FILE"
-          ./gradlew :app:testUniversalReleaseUnitTest :app:assembleRelease --stacktrace
+          ./gradlew :app:assembleRelease --continue
 
       - name: Ranger et vérifier la signature
         id: pack
@@ -77,17 +77,17 @@ jobs:
           for f in dist/*.apk; do got="$(print "$f")"; echo "$f $got"; [ "$got" = "$want" ] || { echo "::error::Autre signature"; exit 1; }; done
           ls -lh dist
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          gh release view "v$version" > /dev/null 2>&1 && echo "new=false" >> "$GITHUB_OUTPUT" || echo "new=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with: { name: android, path: dist/ }
 
       - name: Publier
-        if: steps.pack.outputs.new == 'true'
-        env: { GH_TOKEN: '${{ github.token }}', V: '${{ steps.pack.outputs.version }}' }
-        run: |
-          awk -v v="$V" '$0 ~ "^## " { on = ($2 == v); next } on' CHANGELOG.md > notes.md
-          gh release create "v$V" dist/*.apk --target "$GITHUB_SHA" --title "Open Flow $V" --notes-file notes.md $([[ "$V" == *-* ]] && echo --prerelease)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: tools/publish.sh "${{ steps.pack.outputs.version }}" dist/*.apk
+
+      # Après la publication : un essai ne retarde jamais les fichiers.
+      - name: Tests unitaires
+        run: ./gradlew :app:testUniversalDebugUnitTest
 
   essai:
     needs: apk

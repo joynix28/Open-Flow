@@ -4,6 +4,27 @@
 
 use crate::store;
 
+/// Le système parle-t-il français ? Pour le menu de la zone de notification.
+pub fn french() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        // Identifiant principal de langue : 0x0c = français.
+        unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() & 0x3ff == 0x0c }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("defaults")
+            .args(["read", "-g", "AppleLocale"])
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).starts_with("fr"))
+            .unwrap_or(false)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|v| std::env::var(v).ok().filter(|s| !s.is_empty())).is_some_and(|l| l.starts_with("fr"))
+    }
+}
+
 pub fn open_url(url: &str) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("Lien non autorisé.".into());
@@ -124,11 +145,11 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
                     "add",
                     r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
                     "/v",
-                    "JoynixScribe",
+                    "Open Flow",
                     "/t",
                     "REG_SZ",
                     "/d",
-                    &format!("\"{exe}\""),
+                    &format!("\"{exe}\" --hidden"),
                     "/f",
                 ])
                 .status()
@@ -142,7 +163,7 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
                     "delete",
                     r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
                     "/v",
-                    "JoynixScribe",
+                    "Open Flow",
                     "/f",
                 ])
                 .status();
@@ -160,17 +181,17 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
             })
             .ok_or("Dossier de configuration introuvable (HOME non défini).")?;
         let dir = config_home.join("autostart");
-        let file = dir.join("joynixscribe.desktop");
+        let file = dir.join("open-flow.desktop");
         if enabled {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;
             std::fs::create_dir_all(&dir).map_err(|e| format!("Autostart : {e}"))?;
             let content = format!(
                 "[Desktop Entry]\n\
                  Type=Application\n\
-                 Name=JoynixScribe\n\
-                 Comment=Dictée vocale IA\n\
-                 Exec=\"{}\"\n\
-                 Icon=joynixscribe\n\
+                 Name=Open Flow\n\
+                 Comment=Open Flow\n\
+                 Exec=\"{}\" --hidden\n\
+                 Icon=open-flow\n\
                  Terminal=false\n\
                  Categories=Utility;\n\
                  X-GNOME-Autostart-enabled=true\n",

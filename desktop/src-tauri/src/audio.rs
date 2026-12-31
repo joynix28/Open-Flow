@@ -79,7 +79,7 @@ fn human_error(context: &str, err: &dyn std::fmt::Display) -> String {
         || lower.contains("0x80070005")
     {
         return format!(
-            "Accès au micro refusé par le système. Autorise JoynixScribe dans \
+            "Accès au micro refusé par le système. Autorise Open Flow dans \
              les réglages de confidentialité du micro, puis réessaie. ({raw})"
         );
     }
@@ -166,7 +166,7 @@ impl Capture {
         let (tx, rx) = mpsc::channel::<Result<(), String>>();
 
         let handle = std::thread::Builder::new()
-            .name("joynixscribe-capture".into())
+            .name("open-flow-capture".into())
             .spawn(move || match build_stream(&wanted, samples, level) {
                 Ok((stream, device_rate)) => {
                     if let Err(e) = stream.play() {
@@ -378,25 +378,24 @@ fn build_stream(
     Ok((stream, device_rate))
 }
 
-/// Encode en WAV PCM 16 bits mono, le format accepté par tous les
-/// fournisseurs.
+/// WAV prêt à transcrire : ramené à 16 kHz (trois fois moins d'octets à envoyer
+/// qu'à 48 kHz, sans perte pour la parole), puis préparé par le noyau partagé.
 pub fn encode_wav(samples: &[f32], rate: u32) -> Vec<u8> {
-    let mut cursor = std::io::Cursor::new(Vec::new());
-    let spec = hound::WavSpec {
-        channels: 1,
-        sample_rate: rate.max(8_000),
-        bits_per_sample: 16,
-        sample_format: hound::SampleFormat::Int,
-    };
-    let Ok(mut writer) = hound::WavWriter::new(&mut cursor, spec) else {
-        return Vec::new();
-    };
-    for &s in samples {
-        let v = (s.clamp(-1.0, 1.0) * 32767.0) as i16;
-        let _ = writer.write_sample(v);
-    }
-    let _ = writer.finalize();
-    cursor.into_inner()
+    const OUT: u32 = 16_000;
+    let rate = rate.max(8_000);
+    let n = (samples.len() as u64 * OUT as u64 / rate as u64) as usize;
+    let step = rate as f64 / OUT as f64;
+    let pcm: Vec<i16> = (0..n)
+        .map(|i| {
+            // Moyenne de la fenêtre couverte : évite le repliement des aigus.
+            let from = (i as f64 * step) as usize;
+            let to = (((i + 1) as f64 * step).ceil() as usize).clamp(from + 1, samples.len().max(from + 1));
+            let window = &samples[from.min(samples.len())..to.min(samples.len())];
+            let mean = window.iter().sum::<f32>() / window.len().max(1) as f32;
+            (mean.clamp(-1.0, 1.0) * 32767.0) as i16
+        })
+        .collect();
+    openflow_core::prepare(&pcm, OUT)
 }
 
 #[cfg(test)]
@@ -411,11 +410,12 @@ mod tests {
     }
 
     #[test]
-    fn wav_entete_valide() {
-        let wav = encode_wav(&[0.0, 0.5, -0.5, 1.0], 16_000);
-        assert_eq!(&wav[0..4], b"RIFF");
-        assert_eq!(&wav[8..12], b"WAVE");
-        assert_eq!(wav.len(), 44 + 4 * 2);
+    fn wav_ramene_a_16_khz() {
+        let one_second: Vec<f32> = (0..48_000).map(|i| (i as f32 * 0.05).sin() * 0.5).collect();
+        let wav = encode_wav(&one_second, 48_000);
+        assert_eq!(&wav[..4], b"RIFF");
+        assert_eq!(u32::from_le_bytes(wav[24..28].try_into().unwrap()), 16_000);
+        assert_eq!(wav.len(), 44 + 32_000);
     }
 
     #[test]

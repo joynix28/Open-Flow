@@ -1,0 +1,86 @@
+name: Ordinateurs
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'core/**', 'tools/i18n/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, target: x86_64-pc-windows-msvc, bundles: nsis }
+          - { os: windows-latest, name: windows-x86, target: i686-pc-windows-msvc, bundles: nsis }
+          - { os: windows-latest, name: windows-arm64, target: aarch64-pc-windows-msvc, bundles: nsis }
+          - { os: macos-latest, name: macos-universal, target: universal-apple-darwin, bundles: dmg }
+          - { os: macos-latest, name: macos-apple-silicon, target: aarch64-apple-darwin, bundles: dmg }
+          - { os: macos-latest, name: macos-intel, target: x86_64-apple-darwin, bundles: dmg }
+          - { os: ubuntu-22.04, name: linux-x64, target: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
+          - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu, bundles: 'deb,appimage' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop/src-tauri, key: '${{ matrix.name }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: startsWith(matrix.name, 'linux')
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libxdo-dev libxkbcommon-dev patchelf xdg-utils
+      - name: Tests
+        if: matrix.name == 'linux-x64' || matrix.name == 'windows-x64'
+        run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
+      - name: Construire
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@^2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Ranger
+        run: |
+          set -euo pipefail
+          v="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          mkdir -p dist
+          find desktop/src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) | while read -r f; do
+            cp "$f" "dist/OpenFlow-$v-${{ matrix.name }}.${f##*.}"
+          done
+          ls -lh dist
+          echo "V=$v" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: dist/ }
+      - name: Publier
+        run: tools/publish.sh "$V" dist/*
+
+  windows-universal:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'windows-*', path: in, merge-multiple: true }
+      - name: Réunir les trois
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+          v="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          p="$PWD/in/OpenFlow-$v-windows"
+          cd desktop
+          makensis -DOUT="$OLDPWD/OpenFlow-$v-windows-universal.exe" -DX64="$p-x64.exe" -DX86="$p-x86.exe" -DARM64="$p-arm64.exe" universal.nsi
+          cd .. && tools/publish.sh "$v" "OpenFlow-$v-windows-universal.exe"

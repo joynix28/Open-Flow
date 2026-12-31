@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! JoynixScribe desktop 3.1 (Windows + Linux) — Tauri v2.
+//! Open Flow pour Windows, macOS et Linux — Tauri v2.
 //!
 //! Architecture :
 //! - `main`   : fenêtre principale, pilote la dictée (un seul moteur) ;
@@ -25,6 +25,7 @@ mod providers;
 mod settings;
 mod store;
 mod system;
+mod updates;
 
 use audio::Capture;
 use settings::Settings;
@@ -196,19 +197,25 @@ fn main() {
             }
             insert::track_foreground_window();
 
+            // La fenêtre n'apparaît que si l'on ne démarre pas avec le système.
+            if !std::env::args().any(|a| a == "--hidden") {
+                show_main(app.handle());
+            }
+
             // Tray : Afficher / Dicter / Bulle / Quitter.
-            let show = MenuItem::with_id(app, "show", "Afficher JoynixScribe", true, None::<&str>)?;
+            let fr = system::french();
+            let show = MenuItem::with_id(app, "show", if fr { "Ouvrir Open Flow" } else { "Open Open Flow" }, true, None::<&str>)?;
             let record =
-                MenuItem::with_id(app, "record", "Démarrer / arrêter la dictée", true, None::<&str>)?;
+                MenuItem::with_id(app, "record", if fr { "Dicter" } else { "Dictate" }, true, None::<&str>)?;
             let bubble_item =
-                MenuItem::with_id(app, "bubble", "Afficher / masquer la bulle", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
+                MenuItem::with_id(app, "bubble", if fr { "Pastille" } else { "Bubble" }, true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", if fr { "Quitter" } else { "Quit" }, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &record, &bubble_item, &quit])?;
 
             let mut tray = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip("JoynixScribe")
+                .tooltip("Open Flow")
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "show" => show_main(app),
                     "record" => toggle_dictation(app),
@@ -268,9 +275,11 @@ fn main() {
             commands::open_mic_settings,
             commands::open_data_folder,
             commands::set_autostart,
+            commands::update_check,
+            commands::update_install,
             commands::hide_main,
             commands::quit_app,
         ])
         .run(tauri::generate_context!())
-        .expect("Impossible de démarrer JoynixScribe");
+        .expect("Impossible de démarrer Open Flow");
 }
