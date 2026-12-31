@@ -1,0 +1,305 @@
+app_name	Open Flow
+accessibility_label	Open Flow, schreibt diktierten Text
+accessibility_description	Schreibt dein Diktat an den Cursor der geöffneten App. Findet das aktive Feld und den Namen der App. Auf Wunsch achtet es auf die Leiser-Taste, damit die Blase nicht auf Screenshots erscheint. Nichts wird gespeichert.
+ime_label	Open Flow Diktiertastatur
+notification_channel_service	Diktat
+notification_channel_results	Ergebnisse und Updates
+tab_home	Diktieren
+tab_providers	Dienste
+tab_styles	Stile
+tab_settings	Einstellungen
+home_subtitle	Sprich. Schon steht es da.
+home_hint	Zum Sprechen tippen
+to_finish	Noch zu tun
+bubble	Schwebende Blase
+bubble_why	Über jeder App diktieren
+no_key	Kostenlosen Schlüssel hinzufügen
+no_key_why	Groq oder Gemini: schneller und genauer als die Reserve ohne Schlüssel.
+styles	Stile
+history_empty	Deine Diktate erscheinen hier.
+history_clear	Verlauf löschen
+quick_dictate	Diktieren
+quick_bubble	Blase
+quick_show	Blase zeigen
+quick_hide	Blase verbergen
+quick_service	Open Flow
+quick_copy	Letztes Diktat kopieren
+quick_style	Stil
+quick_language	Sprache
+quick_provider	Dienst
+quick_gesture	Geste
+quick_live	Live schreiben
+quick_keyboard	Diktiertastatur
+quick_capture	Screenshot ohne Blase
+quick_open	Öffnen
+state_ready	Bereit
+state_listening	Ich höre zu
+state_writing	Ich schreibe…
+on	An
+off	Aus
+finish	Fertig
+cancel	Abbrechen
+stop	Beenden
+close	Schließen
+retry	Nochmal
+back	Zurück
+copy	Kopieren
+copied	Kopiert
+add	Hinzufügen
+edit	Bearbeiten
+delete	Löschen
+save	Speichern
+open	Öffnen
+allow	Erlauben
+download	Herunterladen
+up	Nach oben
+down	Nach unten
+name	Name
+notif_recording	Tippe auf Fertig, wenn du fertig bist.
+notif_visible	Die Blase ist zu sehen.
+notif_hidden	Die Blase ist verborgen. Diktiere von hier.
+note_written	Am Cursor geschrieben
+note_live	Beim Sprechen geschrieben
+note_copied	Kein Feld offen: Text kopiert
+note_partial	Feld geschlossen: Rest kopiert
+note_secure	Geschütztes Feld: Text kopiert
+note_missing	%d Teil(e) nicht erkannt
+error_title	Das hat nicht geklappt
+error_no_provider	Kein Dienst bereit. Füge unter Dienste einen Schlüssel hinzu.
+error_silence	Ich habe niemanden gehört.
+error_short	Zu kurz. Sprich mindestens eine Sekunde.
+error_key	%s lehnt deinen Schlüssel ab. Prüfe ihn unter Dienste.
+error_quota	Kontingent bei %s erreicht. Versuch es später oder füge einen Dienst hinzu.
+error_timeout	%s braucht zu lange.
+error_network	Keine Internetverbindung.
+error_provider	%1$s: %2$s
+error_mic_permission	Erlaube das Mikrofon zum Diktieren.
+error_mic_busy	Mikrofon belegt. Schließe die App, die es nutzt.
+need_accessibility	Braucht Bedienungshilfen
+need_overlay	Erlaube die Anzeige über anderen Apps.
+providers_subtitle	Der erste antwortet, die nächsten springen ein.
+relay	Staffel
+relay_relay	Nacheinander
+relay_relay_hint	Der nächste startet nur, wenn der vorige scheitert. Schont das Kontingent.
+relay_hedge	Ohne Warten
+relay_hedge_hint	Ist der erste langsam, startet auch der zweite. Der erste Text gewinnt.
+relay_race	Rennen
+relay_race_hint	Die ersten zwei starten zusammen. Am schnellsten, braucht am meisten Kontingent.
+patience	Wartezeit bis zum nächsten
+priority	Priorität
+provider_system	Spracherkennung des Telefons
+provider_local	Whisper auf dem Telefon
+provider_custom	Dein Server
+provider_ready	Bereit
+provider_needs_key	Schlüssel fehlt
+provider_not_set	Nicht eingerichtet
+provider_free	Kostenlos
+keys_count	%d Schlüssel
+about_aperture	Ohne Schlüssel und Konto. Weniger genau: als Reserve gedacht.
+about_system	Ohne Schlüssel, mit der Spracherkennung des Telefons. Ab Android 13.
+about_local	Nichts verlässt das Telefon, nichts ist begrenzt. Kann langsam sein, vor allem das große Modell.
+about_custom	Jeder OpenAI-kompatible Server: whisper.cpp, LocalAI, faster-whisper. Adresse mit https.
+model	Modell
+local_base	Klein und schnell
+local_small	Ausgewogen
+local_turbo	Am genauesten
+local_impossible	Braucht ein 64-Bit-Telefon und die universelle oder Android-12-APK.
+key_paste	Schlüssel einfügen
+key_get	Schlüssel holen
+key_added	Schlüssel hinzugefügt
+key_works	Der Schlüssel funktioniert
+key_test	Schlüssel testen
+key_resting	Pausiert nach einer Ablehnung
+key_today	%d Diktat(e) heute
+key_short	Dieser Schlüssel ist zu kurz.
+key_cloudflare	Gib accountId, einen senkrechten Strich und dann das Token ein.
+key_many	Höchstens neun Schlüssel pro Dienst.
+key_known	Diesen Schlüssel gibt es schon.
+styles_subtitle	Was aus deiner Stimme wird, wenn sie Text ist.
+style_new	Neuer Stil
+instructions	Anweisung an die KI
+style_apps	Apps, in denen er gilt
+dictionary	Wörterbuch
+dictionary_why	Namen und Wörter, die die KI falsch schreibt.
+word	Gehörtes Wort
+word_becomes	Geschrieben als
+set_look	Aussehen
+set_look_text	Design, Farben, Glas, Bewegung
+set_bubble_text	Form, Geste, Screenshots
+set_voice	Stimme und Mikrofon
+set_voice_text	Mikrofon, Sprache, Live-Text
+set_text	Text
+set_text_text	Zeichensetzung, Formatierung
+set_keyboard_text	Überall diktieren, auch ohne Blase
+set_background	Hintergrund
+set_background_text	Start, Akku, Beenden durch das System
+set_link	Systemverbindung
+set_link_text	Shizuku oder eingebaute Verbindung
+set_widgets	Widgets
+set_widgets_text	21 Widgets und 2 Kacheln
+set_updates	Updates
+set_updates_text	Suchen und installieren
+set_about	Über
+set_about_text	Sicherung, Quellcode
+theme	Design
+theme_system	Automatisch
+theme_dark	Dunkel
+theme_light	Hell
+palette	Farben
+palette_dynamic	Hintergrundbild
+palette_persimmon	Glut
+palette_violet	Violett
+palette_ocean	Ozean
+palette_forest	Wald
+palette_gold	Gold
+palette_graphite	Graphit
+glass	Flüssiges Glas
+glass_off	Aus
+glass_soft	Sanft
+glass_clear	Klar
+glass_why	In der Navigationsleiste. Aus im Energiesparmodus.
+glass_old	Braucht Android 12 oder neuer.
+motion	Bewegung
+motion_expressive	Lebhaft
+motion_calm	Ruhig
+motion_none	Keine
+haptics	Vibration
+app_language	Sprache der App
+color	Farbe
+shape	Form
+shape_circle	Kreis
+shape_squircle	Weiches Quadrat
+shape_drop	Tropfen
+icon	Symbol
+icon_mic	Mikrofon
+icon_spark	Funke
+icon_wave	Welle
+icon_dot	Punkt
+size	Größe
+opacity	Deckkraft
+bubble_visible	Blase anzeigen
+bubble_visible_why	Auch verborgen bleiben Benachrichtigung, Widgets und Tastatur aktiv.
+gesture_tap	Tippen, dann tippen
+gesture_hold	Zum Sprechen halten
+bubble_snap	Am Rand andocken
+bubble_capture	Nicht auf Screenshots
+bubble_capture_why	Verschwindet beim Druck auf Leiser. Für Gesten nimm das Widget Screenshot ohne Blase.
+bubble_reinforced	Verstärkte Blase
+bubble_reinforced_why	Bleibt in Apps sichtbar, die schwebende Fenster ausblenden. Schreibt nie in Passwörter.
+microphones	Mikrofone
+microphones_why	Die Liste folgt dem, was du anschließt.
+input_builtin	Eingebaut
+input_wired	Kabel-Headset
+input_bluetooth	Bluetooth
+input_usb	USB
+input_line	Line-in
+mic_mode	Tonverarbeitung
+mic_mode_why	Probier eine andere, wenn die KI dich schlecht versteht.
+mic_standard	Stimme
+mic_recorder	Rekorder
+mic_raw	Roh
+language_spoken	Gesprochene Sprache
+language_auto	Automatisch
+live_why	Der Text erscheint beim Sprechen, Satz für Satz.
+gemini_live_why	Noch direkter, wenn Gemini der erste Dienst ist.
+max_duration	Höchstdauer
+punctuation	Zeichensetzung
+capitals	Automatische Großschreibung
+spaces	Automatische Leerzeichen
+spoken_commands	Sprachbefehle
+spoken_commands_why	Nur Französisch: „virgule“, „à la ligne“…
+french_typography	Französische Typografie
+formatting	Mit KI formatieren
+formatting_why	Wendet nach der Erkennung den gewählten Stil an.
+app_context	Der KI sagen, wo ich schreibe
+app_context_why	Nur der Name der App wird gesendet.
+app_styles	Stile je App
+app_styles_why	Wählt selbst den Stil der geöffneten App.
+insert	In Felder schreiben
+insert_why	Automatisch versucht Tastatur, dann Bedienungshilfen, dann Kopieren.
+insert_auto	Automatisch
+insert_keyboard	Tastatur
+insert_field	Direkt
+insert_paste	Einfügen
+keyboard_enable	Tastatur aktivieren
+keyboard_choose	Tastatur wählen
+keyboard_why	Der sicherste Weg, auch in Apps, die Blasen ablehnen.
+keyboard_secure	Passwort: Diktat aus
+keyboard_switch	Tastatur wechseln
+keyboard_space	Leerzeichen
+keyboard_delete	Löschen
+keyboard_enter	Eingabe
+start_on_boot	Mit dem Telefon starten
+start_on_boot_why	Die Blase kommt nach einem Neustart zurück.
+keep_alive	Wiederkommen, wenn das System sie schließt
+keep_alive_why	Android startet sie neu, sobald es kann.
+battery_why	Verhindert, dass das System Open Flow schließt.
+notifications_why	Zum Diktieren und Verbergen der Blase aus der Leiste.
+admin	Geräteadministrator
+admin_why	Verhindert erzwungenes Beenden. Legt keine Regeln fest. Vor dem Deinstallieren ausschalten.
+autostart	Autostart
+autostart_why	HyperOS, ColorOS, HarmonyOS… haben eine eigene Einstellung.
+perm_mic	Mikrofon
+perm_mic_why	Um dich zu hören, nur beim Diktieren.
+perm_overlay	Über anderen Apps
+perm_overlay_why	Um die Blase zu zeigen.
+perm_accessibility	Bedienungshilfen
+perm_accessibility_why	Um am Cursor zu schreiben, ohne die Tastatur zu wechseln.
+perm_notifications	Benachrichtigungen
+perm_battery	Akku uneingeschränkt
+link_why	Freiwillig. Erteilt Hintergrundrechte auf einmal, gibt eingeschränkte Einstellungen frei und wechselt die Tastatur mit einem Tippen.
+link_own	Ohne Shizuku
+link_done	Fertig. Alles ist erlaubt.
+link_failed	Verbindung fehlgeschlagen. Prüfe WLAN und Debugging über WLAN.
+shizuku_missing	Shizuku ist nicht installiert.
+shizuku_get	Shizuku holen
+shizuku_off	Shizuku ist installiert, läuft aber nicht.
+shizuku_ask	Shizuku wartet auf deine Zustimmung.
+shizuku_ready	Shizuku ist bereit.
+set_up	Alles einrichten
+own_step1	Schalte in den Entwickleroptionen Debugging über WLAN ein.
+own_step2	Tippe auf Gerät über Kopplungscode koppeln.
+own_step3	Gib die sechs Ziffern in der Benachrichtigung von Open Flow ein.
+own_start	Starten
+pair_waiting	Warte auf den Kopplungscode…
+pair_code	Gib hier die sechs Ziffern ein.
+pair_enter	Code eingeben
+pair_working	Verbinde…
+pair_refused	Code abgelehnt. Öffne das Kopplungsfenster erneut.
+widgets_why	Tippe auf +, um ein Widget auf den Startbildschirm zu legen. Alle ändern die Größe und folgen dem Design.
+widget_pin_failed	Dein Startbildschirm erlaubt das nicht. Halte ihn gedrückt und wähle Widgets.
+widget_last	Letztes Diktat
+widget_history	Verlauf
+widget_day	Heute
+widget_day_text	%1$d Diktate\n%2$d Wörter
+widget_health	Berechtigungen
+w_pill	Diktieren, breit
+w_bubble_pill	Blase, breit
+w_bar	Befehlsleiste
+w_tune	Einstellungsleiste
+update_look	Nach Updates suchen
+update_auto	Täglich suchen
+update_found	Version %s verfügbar
+update_tap	Zum Installieren tippen.
+update_install	Installieren
+update_fetching	Wird geladen…
+update_installing	Wird installiert…
+update_latest	Du hast die neueste Version.
+update_failed	Das Update wurde nicht abgeschlossen.
+export	Meine Einstellungen sichern
+export_why	Einstellungen, Stile und Wörterbuch. Nie die Schlüssel.
+import_settings	Meine Einstellungen laden
+import_done	Einstellungen geladen
+import_failed	Diese Datei stammt nicht von Open Flow.
+source_code	Quellcode
+about_ai	Mit einer KI gemacht, ganz offen
+about_ai_text	Claude schrieb den Code mit joynix28, der entscheidet, testet und für alles einsteht.
+on_hello	Deine Stimme wird Text, in all deinen Apps.
+on_perms	Berechtigungen
+on_perms_text	Nur das Mikrofon ist nötig. Du kannst es in den Einstellungen ändern.
+on_key	Ein kostenloser Dienst
+on_key_text	Erstelle einen kostenlosen Schlüssel und füge ihn hier ein. Ohne ihn hilft eine weniger genaue Reserve.
+on_gesture	Deine Geste
+on_gesture_text	Wie willst du mit der Blase sprechen?
+on_next	Weiter
+on_done	Los geht’s

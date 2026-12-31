@@ -1,0 +1,305 @@
+app_name	Open Flow
+accessibility_label	Open Flow, escreve o texto ditado
+accessibility_description	Escreve o ditado no cursor, na aplicação aberta. Localiza o campo ativo e o nome da aplicação. Se pedir, vigia a tecla de baixar volume para tirar a bolha das capturas. Nada é guardado.
+ime_label	Teclado de ditado Open Flow
+notification_channel_service	Ditado
+notification_channel_results	Resultados e atualizações
+tab_home	Ditar
+tab_providers	Motores
+tab_styles	Estilos
+tab_settings	Definições
+home_subtitle	Fale. Já está escrito.
+home_hint	Toque para falar
+to_finish	Por concluir
+bubble	Bolha flutuante
+bubble_why	Ditar por cima de qualquer aplicação
+no_key	Adicione uma chave gratuita
+no_key_why	Groq ou Gemini: mais rápido e preciso do que as reservas sem chave.
+styles	Estilos
+history_empty	Os seus ditados aparecerão aqui.
+history_clear	Apagar o histórico
+quick_dictate	Ditar
+quick_bubble	Bolha
+quick_show	Mostrar a bolha
+quick_hide	Ocultar a bolha
+quick_service	Open Flow
+quick_copy	Copiar o último ditado
+quick_style	Estilo
+quick_language	Idioma
+quick_provider	Motor
+quick_gesture	Gesto
+quick_live	Escrever em direto
+quick_keyboard	Teclado de ditado
+quick_capture	Captura sem bolha
+quick_open	Abrir
+state_ready	Pronto para ouvir
+state_listening	A ouvir
+state_writing	A escrever…
+on	Ligado
+off	Desligado
+finish	Concluir
+cancel	Cancelar
+stop	Parar
+close	Fechar
+retry	Tentar de novo
+back	Voltar
+copy	Copiar
+copied	Copiado
+add	Adicionar
+edit	Editar
+delete	Eliminar
+save	Guardar
+open	Abrir
+allow	Permitir
+download	Transferir
+up	Subir
+down	Descer
+name	Nome
+notif_recording	Toque em Concluir quando acabar.
+notif_visible	A bolha está no ecrã.
+notif_hidden	A bolha está oculta. Dite a partir daqui.
+note_written	Escrito no cursor
+note_live	Escrito enquanto falava
+note_copied	Nenhum campo aberto: texto copiado
+note_partial	O campo fechou: o final foi copiado
+note_secure	Campo protegido: texto copiado
+note_missing	%d parte(s) por transcrever
+error_title	Não funcionou
+error_no_provider	Nenhum motor pronto. Adicione uma chave em Motores.
+error_silence	Não ouvi ninguém falar.
+error_short	Demasiado curto. Fale pelo menos um segundo.
+error_key	%s recusa a sua chave. Verifique-a em Motores.
+error_quota	Quota esgotada em %s. Tente mais tarde ou adicione outro motor.
+error_timeout	%s demora demasiado a responder.
+error_network	Sem ligação à Internet.
+error_provider	%1$s: %2$s
+error_mic_permission	Permita o microfone para ditar.
+error_mic_busy	Microfone indisponível. Feche a aplicação que o usa.
+need_accessibility	Requer acessibilidade
+need_overlay	Permita a apresentação sobre outras aplicações.
+providers_subtitle	O primeiro responde, os seguintes assumem.
+relay	Revezamento
+relay_relay	Um de cada vez
+relay_relay_hint	O seguinte só começa se o anterior falhar. Gasta menos quota.
+relay_hedge	Sem esperar
+relay_hedge_hint	Se o primeiro demorar, o segundo parte também. Ganha o primeiro texto.
+relay_race	Corrida
+relay_race_hint	Os dois primeiros partem juntos. O mais rápido, mas gasta mais quota.
+patience	Espera antes de passar
+priority	Prioridade
+provider_system	Reconhecimento do telemóvel
+provider_local	Whisper no telemóvel
+provider_custom	O seu servidor
+provider_ready	Pronto
+provider_needs_key	Falta a chave
+provider_not_set	Por configurar
+provider_free	Grátis
+keys_count	%d chave(s)
+about_aperture	Sem chave nem conta. Menos preciso: deixe-o de reserva.
+about_system	Sem chave, com o reconhecimento de voz do telemóvel. Android 13 ou posterior.
+about_local	Nada sai do telemóvel e não há limites. Pode ser lento, sobretudo com o modelo grande.
+about_custom	Qualquer servidor compatível com OpenAI: whisper.cpp, LocalAI, faster-whisper. Endereço https.
+model	Modelo
+local_base	Leve e rápido
+local_small	Equilibrado
+local_turbo	O mais preciso
+local_impossible	Requer um telemóvel de 64 bits e o APK universal ou Android 12+.
+key_paste	Cole a sua chave
+key_get	Obter uma chave
+key_added	Chave adicionada
+key_works	A chave funciona
+key_test	Testar a chave
+key_resting	Em pausa após uma recusa
+key_today	%d ditado(s) hoje
+key_short	Esta chave é demasiado curta.
+key_cloudflare	Escreva accountId, uma barra vertical e o token.
+key_many	No máximo nove chaves por motor.
+key_known	Esta chave já existe.
+styles_subtitle	No que a sua voz se torna ao ser escrita.
+style_new	Novo estilo
+instructions	Instruções para a IA
+style_apps	Aplicações onde usar
+dictionary	Dicionário
+dictionary_why	Nomes próprios e palavras que a IA escreve mal.
+word	Palavra ouvida
+word_becomes	Escreve-se
+set_look	Aspeto
+set_look_text	Tema, cores, vidro, animações
+set_bubble_text	Forma, gesto, capturas
+set_voice	Voz e microfone
+set_voice_text	Microfone, idioma, escrita em direto
+set_text	Texto
+set_text_text	Pontuação, formatação
+set_keyboard_text	Ditar em todo o lado, mesmo sem bolha
+set_background	Segundo plano
+set_background_text	Arranque, bateria, encerramentos
+set_link	Ligação ao sistema
+set_link_text	Shizuku ou ligação integrada
+set_widgets	Widgets
+set_widgets_text	21 widgets e 2 mosaicos
+set_updates	Atualizações
+set_updates_text	Procurar e instalar
+set_about	Acerca de
+set_about_text	Cópia de segurança, código-fonte
+theme	Tema
+theme_system	Automático
+theme_dark	Escuro
+theme_light	Claro
+palette	Cores
+palette_dynamic	Imagem de fundo
+palette_persimmon	Brasa
+palette_violet	Violeta
+palette_ocean	Oceano
+palette_forest	Floresta
+palette_gold	Ouro
+palette_graphite	Grafite
+glass	Vidro líquido
+glass_off	Nenhum
+glass_soft	Suave
+glass_clear	Límpido
+glass_why	Na barra de navegação. Desliga-se na poupança de bateria.
+glass_old	Requer Android 12 ou posterior.
+motion	Animações
+motion_expressive	Vivas
+motion_calm	Calmas
+motion_none	Nenhuma
+haptics	Vibração
+app_language	Idioma da aplicação
+color	Cor
+shape	Forma
+shape_circle	Círculo
+shape_squircle	Quadrado suave
+shape_drop	Gota
+icon	Ícone
+icon_mic	Microfone
+icon_spark	Faísca
+icon_wave	Onda
+icon_dot	Ponto
+size	Tamanho
+opacity	Opacidade
+bubble_visible	Bolha no ecrã
+bubble_visible_why	Oculta, a notificação, os widgets e o teclado continuam ativos.
+gesture_tap	Tocar e voltar a tocar
+gesture_hold	Manter para falar
+bubble_snap	Encostar à margem
+bubble_capture	Fora das capturas
+bubble_capture_why	Desaparece ao premir baixar volume. Para capturas por gesto, use o widget Captura sem bolha.
+bubble_reinforced	Bolha reforçada
+bubble_reinforced_why	Continua visível em aplicações que ocultam janelas flutuantes. Nunca escreve em palavras-passe.
+microphones	Microfones
+microphones_why	A lista segue o que ligar.
+input_builtin	Integrado
+input_wired	Auricular com fio
+input_bluetooth	Bluetooth
+input_usb	USB
+input_line	Entrada de linha
+mic_mode	Tratamento do som
+mic_mode_why	Experimente outro se a IA o entender mal.
+mic_standard	Voz
+mic_recorder	Gravador
+mic_raw	Bruto
+language_spoken	Idioma falado
+language_auto	Automático
+live_why	O texto aparece enquanto fala, frase a frase.
+gemini_live_why	Ainda mais imediato se o Gemini for o primeiro motor.
+max_duration	Duração máxima
+punctuation	Pontuação
+capitals	Maiúsculas automáticas
+spaces	Espaços automáticos
+spoken_commands	Comandos falados
+spoken_commands_why	Só em francês: «virgule», «à la ligne»…
+french_typography	Tipografia francesa
+formatting	Formatar com uma IA
+formatting_why	Aplica o estilo escolhido após a transcrição.
+app_context	Dizer à IA onde escrevo
+app_context_why	Só é enviado o nome da aplicação.
+app_styles	Estilos por aplicação
+app_styles_why	Escolhe sozinho o estilo ligado à aplicação aberta.
+insert	Escrever nos campos
+insert_why	Automático tenta o teclado, depois a acessibilidade e depois copiar.
+insert_auto	Automático
+insert_keyboard	Teclado
+insert_field	Direto
+insert_paste	Colar
+keyboard_enable	Ativar o teclado
+keyboard_choose	Escolher o teclado
+keyboard_why	A via mais segura, mesmo em aplicações que recusam bolhas.
+keyboard_secure	Palavra-passe: ditado desligado
+keyboard_switch	Mudar de teclado
+keyboard_space	Espaço
+keyboard_delete	Apagar
+keyboard_enter	Enter
+start_on_boot	Iniciar com o telemóvel
+start_on_boot_why	A bolha volta após reiniciar.
+keep_alive	Voltar se o sistema a fechar
+keep_alive_why	O Android reinicia-a logo que puder.
+battery_why	Evita que o sistema feche o Open Flow.
+notifications_why	Para ditar e ocultar a bolha a partir do painel.
+admin	Administrador do telemóvel
+admin_why	Impede encerramentos forçados. Não impõe regras ao telemóvel. Desative antes de desinstalar.
+autostart	Arranque automático
+autostart_why	HyperOS, ColorOS, HarmonyOS… têm a sua própria definição.
+perm_mic	Microfone
+perm_mic_why	Para o ouvir, só durante um ditado.
+perm_overlay	Por cima das aplicações
+perm_overlay_why	Para colocar a bolha.
+perm_accessibility	Acessibilidade
+perm_accessibility_why	Para escrever no cursor sem mudar de teclado.
+perm_notifications	Notificações
+perm_battery	Bateria sem restrições
+link_why	Opcional. Dá de uma vez as permissões de segundo plano, desbloqueia definições restritas e permite mudar de teclado com um toque.
+link_own	Sem Shizuku
+link_done	Feito. Tudo está permitido.
+link_failed	A ligação falhou. Verifique o Wi-Fi e a depuração sem fios.
+shizuku_missing	O Shizuku não está instalado.
+shizuku_get	Obter o Shizuku
+shizuku_off	O Shizuku está instalado, mas parado.
+shizuku_ask	O Shizuku aguarda a sua autorização.
+shizuku_ready	O Shizuku está pronto.
+set_up	Configurar tudo
+own_step1	Nas opções de programador, ative a depuração sem fios.
+own_step2	Toque em Sincronizar com código.
+own_step3	Escreva os seis dígitos na notificação do Open Flow.
+own_start	Começar
+pair_waiting	À espera do código da depuração sem fios…
+pair_code	Escreva aqui os seis dígitos.
+pair_enter	Escrever o código
+pair_working	A ligar…
+pair_refused	Código recusado. Volte a abrir a janela de sincronização.
+widgets_why	Toque em + para pôr um widget no ecrã inicial. Todos mudam de tamanho e seguem o tema.
+widget_pin_failed	O seu ecrã inicial não o permite. Prima longamente e escolha Widgets.
+widget_last	Último ditado
+widget_history	Histórico
+widget_day	Hoje
+widget_day_text	%1$d ditados\n%2$d palavras
+widget_health	Estado das permissões
+w_pill	Ditar, largo
+w_bubble_pill	Bolha, larga
+w_bar	Barra de comandos
+w_tune	Barra de definições
+update_look	Procurar atualizações
+update_auto	Procurar todos os dias
+update_found	Versão %s disponível
+update_tap	Toque para instalar.
+update_install	Instalar
+update_fetching	A transferir…
+update_installing	A instalar…
+update_latest	Tem a versão mais recente.
+update_failed	A atualização não foi concluída.
+export	Guardar as minhas definições
+export_why	Definições, estilos e dicionário. Nunca as chaves.
+import_settings	Recuperar as minhas definições
+import_done	Definições recuperadas
+import_failed	Este ficheiro não é do Open Flow.
+source_code	Código-fonte
+about_ai	Feito com uma IA, sem o esconder
+about_ai_text	O Claude escreveu o código com joynix28, que decide, testa e responde por tudo.
+on_hello	A sua voz torna-se texto em todas as aplicações.
+on_perms	Permissões
+on_perms_text	Só o microfone é obrigatório. Pode mudar nas definições.
+on_key	Um motor gratuito
+on_key_text	Crie uma chave gratuita e cole-a aqui. Sem chave, entra uma reserva menos precisa.
+on_gesture	O seu gesto
+on_gesture_text	Como quer falar com a bolha?
+on_next	Continuar
+on_done	Começar

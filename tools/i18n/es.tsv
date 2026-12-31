@@ -1,0 +1,305 @@
+app_name	Open Flow
+accessibility_label	Open Flow, escribe el texto dictado
+accessibility_description	Escribe tu dictado en el cursor, en la aplicación abierta. Localiza el campo activo y el nombre de la aplicación. Si lo pides, vigila la tecla de bajar volumen para quitar la burbuja de las capturas. No se guarda nada.
+ime_label	Teclado de dictado Open Flow
+notification_channel_service	Dictado
+notification_channel_results	Resultados y actualizaciones
+tab_home	Dictar
+tab_providers	Motores
+tab_styles	Estilos
+tab_settings	Ajustes
+home_subtitle	Habla. Ya está escrito.
+home_hint	Toca para hablar
+to_finish	Por terminar
+bubble	Burbuja flotante
+bubble_why	Dictar encima de cualquier aplicación
+no_key	Añade una clave gratuita
+no_key_why	Groq o Gemini: más rápido y preciso que los de reserva sin clave.
+styles	Estilos
+history_empty	Tus dictados aparecerán aquí.
+history_clear	Borrar el historial
+quick_dictate	Dictar
+quick_bubble	Burbuja
+quick_show	Mostrar la burbuja
+quick_hide	Ocultar la burbuja
+quick_service	Open Flow
+quick_copy	Copiar el último dictado
+quick_style	Estilo
+quick_language	Idioma
+quick_provider	Motor
+quick_gesture	Gesto
+quick_live	Escribir en directo
+quick_keyboard	Teclado de dictado
+quick_capture	Captura sin burbuja
+quick_open	Abrir
+state_ready	Listo para escuchar
+state_listening	Te escucho
+state_writing	Escribiendo…
+on	Activado
+off	Desactivado
+finish	Terminar
+cancel	Cancelar
+stop	Detener
+close	Cerrar
+retry	Reintentar
+back	Atrás
+copy	Copiar
+copied	Copiado
+add	Añadir
+edit	Editar
+delete	Eliminar
+save	Guardar
+open	Abrir
+allow	Permitir
+download	Descargar
+up	Subir
+down	Bajar
+name	Nombre
+notif_recording	Toca Terminar cuando acabes.
+notif_visible	La burbuja está en pantalla.
+notif_hidden	La burbuja está oculta. Dicta desde aquí.
+note_written	Escrito en el cursor
+note_live	Escrito mientras hablabas
+note_copied	Ningún campo abierto: texto copiado
+note_partial	El campo se cerró: el final está copiado
+note_secure	Campo protegido: texto copiado
+note_missing	%d parte(s) sin transcribir
+error_title	No ha funcionado
+error_no_provider	Ningún motor listo. Añade una clave en Motores.
+error_silence	No he oído a nadie hablar.
+error_short	Demasiado corto. Habla al menos un segundo.
+error_key	%s rechaza tu clave. Revísala en Motores.
+error_quota	Cuota agotada en %s. Prueba más tarde o añade otro motor.
+error_timeout	%s tarda demasiado en responder.
+error_network	Sin conexión a Internet.
+error_provider	%1$s: %2$s
+error_mic_permission	Permite el micrófono para dictar.
+error_mic_busy	Micrófono no disponible. Cierra la aplicación que lo usa.
+need_accessibility	Requiere accesibilidad
+need_overlay	Permite mostrar sobre otras aplicaciones.
+providers_subtitle	El primero responde, los demás toman el relevo.
+relay	Relevo
+relay_relay	Por turnos
+relay_relay_hint	El siguiente empieza solo si el anterior falla. Gasta menos cuota.
+relay_hedge	Sin esperar
+relay_hedge_hint	Si el primero tarda, sale también el segundo. Gana el primer texto.
+relay_race	Carrera
+relay_race_hint	Los dos primeros salen juntos. Lo más rápido, pero gasta más cuota.
+patience	Espera antes del relevo
+priority	Prioridad
+provider_system	Reconocimiento del teléfono
+provider_local	Whisper en el teléfono
+provider_custom	Tu servidor
+provider_ready	Listo
+provider_needs_key	Falta la clave
+provider_not_set	Sin configurar
+provider_free	Gratis
+keys_count	%d clave(s)
+about_aperture	Sin clave ni cuenta. Menos preciso: déjalo de reserva.
+about_system	Sin clave, con el reconocimiento de voz del teléfono. Android 13 o posterior.
+about_local	Nada sale del teléfono y no hay límites. Puede ser lento, sobre todo con el modelo grande.
+about_custom	Cualquier servidor compatible con OpenAI: whisper.cpp, LocalAI, faster-whisper. Dirección https.
+model	Modelo
+local_base	Ligero y rápido
+local_small	Equilibrado
+local_turbo	El más preciso
+local_impossible	Requiere un teléfono de 64 bits y el APK universal o Android 12+.
+key_paste	Pega tu clave
+key_get	Obtener una clave
+key_added	Clave añadida
+key_works	La clave funciona
+key_test	Probar la clave
+key_resting	En pausa tras un rechazo
+key_today	%d dictado(s) hoy
+key_short	Esta clave es demasiado corta.
+key_cloudflare	Escribe accountId, una barra vertical y el token.
+key_many	Nueve claves por motor como máximo.
+key_known	Esta clave ya está.
+styles_subtitle	En qué se convierte tu voz al escribirse.
+style_new	Nuevo estilo
+instructions	Instrucciones para la IA
+style_apps	Aplicaciones donde usarlo
+dictionary	Diccionario
+dictionary_why	Nombres propios y palabras que la IA escribe mal.
+word	Palabra oída
+word_becomes	Se escribe
+set_look	Apariencia
+set_look_text	Tema, colores, cristal, animaciones
+set_bubble_text	Forma, gesto, capturas
+set_voice	Voz y micrófono
+set_voice_text	Micrófono, idioma, escritura en directo
+set_text	Texto
+set_text_text	Puntuación, formato
+set_keyboard_text	Dictar en todas partes, incluso sin burbuja
+set_background	Segundo plano
+set_background_text	Inicio, batería, cierres
+set_link	Enlace con el sistema
+set_link_text	Shizuku o enlace integrado
+set_widgets	Widgets
+set_widgets_text	21 widgets y 2 mosaicos
+set_updates	Actualizaciones
+set_updates_text	Buscar e instalar
+set_about	Acerca de
+set_about_text	Copia de seguridad, código fuente
+theme	Tema
+theme_system	Automático
+theme_dark	Oscuro
+theme_light	Claro
+palette	Colores
+palette_dynamic	Fondo de pantalla
+palette_persimmon	Brasa
+palette_violet	Violeta
+palette_ocean	Océano
+palette_forest	Bosque
+palette_gold	Oro
+palette_graphite	Grafito
+glass	Cristal líquido
+glass_off	Ninguno
+glass_soft	Suave
+glass_clear	Nítido
+glass_why	En la barra de navegación. Se apaga al ahorrar batería.
+glass_old	Requiere Android 12 o posterior.
+motion	Animaciones
+motion_expressive	Vivas
+motion_calm	Tranquilas
+motion_none	Ninguna
+haptics	Vibración
+app_language	Idioma de la aplicación
+color	Color
+shape	Forma
+shape_circle	Círculo
+shape_squircle	Cuadrado suave
+shape_drop	Gota
+icon	Icono
+icon_mic	Micrófono
+icon_spark	Chispa
+icon_wave	Onda
+icon_dot	Punto
+size	Tamaño
+opacity	Opacidad
+bubble_visible	Burbuja en pantalla
+bubble_visible_why	Oculta, siguen activos la notificación, los widgets y el teclado.
+gesture_tap	Tocar y volver a tocar
+gesture_hold	Mantener para hablar
+bubble_snap	Pegar al borde
+bubble_capture	Fuera de las capturas
+bubble_capture_why	Se borra al pulsar bajar volumen. Para capturas con gestos, usa el widget Captura sin burbuja.
+bubble_reinforced	Burbuja reforzada
+bubble_reinforced_why	Sigue visible en aplicaciones que ocultan ventanas flotantes. Nunca escribe en contraseñas.
+microphones	Micrófonos
+microphones_why	La lista sigue lo que conectas.
+input_builtin	Integrado
+input_wired	Auriculares con cable
+input_bluetooth	Bluetooth
+input_usb	USB
+input_line	Entrada de línea
+mic_mode	Tratamiento del sonido
+mic_mode_why	Prueba otro si la IA te entiende mal.
+mic_standard	Voz
+mic_recorder	Grabadora
+mic_raw	Sin tratar
+language_spoken	Idioma hablado
+language_auto	Automático
+live_why	El texto aparece mientras hablas, frase a frase.
+gemini_live_why	Aún más inmediato si Gemini es el primer motor.
+max_duration	Duración máxima
+punctuation	Puntuación
+capitals	Mayúsculas automáticas
+spaces	Espacios automáticos
+spoken_commands	Órdenes habladas
+spoken_commands_why	Solo en francés: «virgule», «à la ligne»…
+french_typography	Tipografía francesa
+formatting	Dar formato con una IA
+formatting_why	Aplica el estilo elegido tras la transcripción.
+app_context	Decir a la IA dónde escribo
+app_context_why	Solo se envía el nombre de la aplicación.
+app_styles	Estilos por aplicación
+app_styles_why	Elige solo el estilo ligado a la aplicación abierta.
+insert	Escribir en los campos
+insert_why	Automático prueba el teclado, luego la accesibilidad y luego copiar.
+insert_auto	Automático
+insert_keyboard	Teclado
+insert_field	Directo
+insert_paste	Pegar
+keyboard_enable	Activar el teclado
+keyboard_choose	Elegir el teclado
+keyboard_why	La vía más segura, incluso en aplicaciones que rechazan burbujas.
+keyboard_secure	Contraseña: dictado desactivado
+keyboard_switch	Cambiar de teclado
+keyboard_space	Espacio
+keyboard_delete	Borrar
+keyboard_enter	Intro
+start_on_boot	Iniciar con el teléfono
+start_on_boot_why	La burbuja vuelve tras reiniciar.
+keep_alive	Volver si el sistema la cierra
+keep_alive_why	Android la reinicia en cuanto puede.
+battery_why	Evita que el sistema cierre Open Flow.
+notifications_why	Para dictar y ocultar la burbuja desde el panel.
+admin	Administrador del teléfono
+admin_why	Impide los cierres forzados. No impone reglas al teléfono. Desactívalo antes de desinstalar.
+autostart	Inicio automático
+autostart_why	HyperOS, ColorOS, HarmonyOS… tienen su propio ajuste.
+perm_mic	Micrófono
+perm_mic_why	Para oírte, solo durante un dictado.
+perm_overlay	Encima de otras aplicaciones
+perm_overlay_why	Para colocar la burbuja.
+perm_accessibility	Accesibilidad
+perm_accessibility_why	Para escribir en el cursor sin cambiar de teclado.
+perm_notifications	Notificaciones
+perm_battery	Batería sin restricciones
+link_why	Opcional. Da de una vez los permisos de segundo plano, desbloquea los ajustes restringidos y permite cambiar de teclado con un toque.
+link_own	Sin Shizuku
+link_done	Hecho. Todo está permitido.
+link_failed	El enlace ha fallado. Revisa el Wi-Fi y la depuración inalámbrica.
+shizuku_missing	Shizuku no está instalado.
+shizuku_get	Obtener Shizuku
+shizuku_off	Shizuku está instalado, pero parado.
+shizuku_ask	Shizuku espera tu permiso.
+shizuku_ready	Shizuku está listo.
+set_up	Configurar todo
+own_step1	En las opciones de desarrollador, activa la depuración inalámbrica.
+own_step2	Toca Vincular con código.
+own_step3	Escribe los seis dígitos en la notificación de Open Flow.
+own_start	Empezar
+pair_waiting	Espero el código de la depuración inalámbrica…
+pair_code	Escribe aquí los seis dígitos.
+pair_enter	Escribir el código
+pair_working	Conectando…
+pair_refused	Código rechazado. Vuelve a abrir la ventana de vinculación.
+widgets_why	Toca + para poner un widget en la pantalla de inicio. Todos cambian de tamaño y siguen el tema.
+widget_pin_failed	Tu pantalla de inicio no lo permite. Mantenla pulsada y elige Widgets.
+widget_last	Último dictado
+widget_history	Historial
+widget_day	Hoy
+widget_day_text	%1$d dictados\n%2$d palabras
+widget_health	Estado de los permisos
+w_pill	Dictar, ancho
+w_bubble_pill	Burbuja, ancho
+w_bar	Barra de órdenes
+w_tune	Barra de ajustes
+update_look	Buscar actualizaciones
+update_auto	Buscar cada día
+update_found	Versión %s disponible
+update_tap	Toca para instalarla.
+update_install	Instalar
+update_fetching	Descargando…
+update_installing	Instalando…
+update_latest	Tienes la última versión.
+update_failed	La actualización no se ha completado.
+export	Guardar mis ajustes
+export_why	Ajustes, estilos y diccionario. Nunca las claves.
+import_settings	Recuperar mis ajustes
+import_done	Ajustes recuperados
+import_failed	Este archivo no es de Open Flow.
+source_code	Código fuente
+about_ai	Hecho con una IA, sin esconderlo
+about_ai_text	Claude escribió el código con joynix28, que decide, prueba y responde de todo.
+on_hello	Tu voz se convierte en texto en todas tus aplicaciones.
+on_perms	Permisos
+on_perms_text	Solo el micrófono es obligatorio. Podrás cambiarlo en los ajustes.
+on_key	Un motor gratuito
+on_key_text	Crea una clave gratuita y pégala aquí. Sin clave, entra una reserva menos precisa.
+on_gesture	Tu gesto
+on_gesture_text	¿Cómo quieres hablar a la burbuja?
+on_next	Continuar
+on_done	Empezar

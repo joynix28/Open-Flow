@@ -117,3 +117,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.api }}', path: shots/ }
+      # Une branche à part, réécrite à chaque fois : les écrans se regardent sans rien télécharger.
+      - name: Montrer les écrans
+        if: always()
+        run: |
+          cd shots && git init -q -b captures && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Écrans, Android API ${{ matrix.api }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "captures:captures-${{ matrix.api }}"

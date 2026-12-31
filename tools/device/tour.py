@@ -46,15 +46,20 @@ def alive(where):
     if PKG in log: print(log[-6000:]); fail("plantage : " + where)
 def page(name): sh(f"am start -n {PKG}/.MainActivity --es page {name}"); time.sleep(2); shot(f"set-{name}"); alive(name)
 
+def frame():
+    """Place de la fenêtre flottante, lue chez Android lui-même : elle n'est pas dans l'arbre de l'application ouverte."""
+    for block in sh("dumpsys window windows").split("Window #")[1:]:
+        if PKG in block and "APPLICATION_OVERLAY" in block:
+            m = re.search(r"(?:mFrame|\bframe)=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", block)
+            if m: return tuple(map(int, m.groups()))
 def bubble():
-    """Largeur de la fenêtre flottante, lue chez Android lui-même."""
-    w = sh("dumpsys window windows")
-    for block in w.split("Window #")[1:]:
-        if PKG in block.split("\n")[0] and "APPLICATION_OVERLAY" in block:
-            m = re.search(r"Requested w=(\d+)", block)
-            if m: return int(m[1])
+    f = frame()
+    return f and f[2] - f[0]
+adb("wait-for-device")
+DP = int(re.findall(r"\d+", sh("wm density"))[-1]) / 160
+def touch(x, y): sh(f"input tap {int(x)} {int(y)}")
 
-adb("wait-for-device"); adb("logcat", "-c"); adb("logcat", "-b", "crash", "-c")
+adb("logcat", "-c"); adb("logcat", "-b", "crash", "-c")
 sh("settings put system screen_off_timeout 1800000"); sh("cmd uimode night no")
 print(adb("install", "-r", APK, check=True))
 sdk = int(sh("getprop ro.build.version.sdk"))
@@ -77,10 +82,12 @@ before = bubble(); print("pastille :", before)
 if before is None: shot("echec"); print(sh("dumpsys window windows | grep -i flowscribe")); fail("pas de pastille")
 sh("input keyevent HOME"); time.sleep(2); shot("07-pastille")
 for n in range(3):
-    if not tap("Dictate"): fail("pastille introuvable")
+    x0, y0, x1, y1 = frame(); touch((x0 + x1) / 2, (y0 + y1) / 2)
     time.sleep(1.5); during = bubble(); shot(f"08-ecoute-{n + 1}")
     if not during or during <= before: fail(f"le panneau ne s'ouvre pas : {during}")
-    tap("Cancel"); time.sleep(1); after = bubble()
+    # Annuler : moitié droite de la dernière rangée du panneau.
+    x0, y0, x1, y1 = frame(); touch(x0 + (x1 - x0) * 0.75, y1 - 46 * DP)
+    time.sleep(1); after = bubble()
     print(f"essai {n + 1} : {before} -> {during} -> {after}")
     if after != before: shot("echec"); fail("la pastille est restée grande")
 shot("09-apres-annulation")
@@ -91,4 +98,12 @@ tap("Dictate"); shot("11-sombre-dicter"); page("look")
 # Le clavier de dictée, dans le premier champ venu.
 sh(f"ime enable {PKG}/.service.JoynixKeyboardService"); sh(f"ime set {PKG}/.service.JoynixKeyboardService")
 tap("Styles"); tap("Styles", must=False); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(2); shot("12-clavier"); alive("clavier")
+sh("input keyevent BACK"); sh("input keyevent BACK")
+
+# Une langue latine, une langue écrite de droite à gauche.
+if sdk >= 33:
+    sh("cmd uimode night no")
+    for lang in ("fr-FR", "ar"):
+        sh(f"cmd locale set-app-locales {PKG} --locales {lang}"); sh(f"am force-stop {PKG}"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3)
+        shot(f"13-{lang[:2]}"); page("bubble"); shot(f"14-{lang[:2]}"); alive(lang)
 print("Tout va bien.")
