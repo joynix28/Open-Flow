@@ -135,7 +135,7 @@
     <string name="set_background_text">Startup, battery, app closures</string>
     <string name="set_link">System link</string>
     <string name="set_widgets">Widgets</string>
-    <string name="set_widgets_text">21 widgets and 2 tiles</string>
+    <string name="set_widgets_text">23 widgets and 2 tiles</string>
     <string name="set_updates">Updates</string>
     <string name="set_updates_text">Find and install</string>
     <string name="set_about">About</string>

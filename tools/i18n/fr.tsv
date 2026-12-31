@@ -132,7 +132,7 @@ set_background	Arrière-plan
 set_background_text	Démarrage, batterie, fermetures
 set_link	Liaison système
 set_widgets	Widgets
-set_widgets_text	21 widgets et 2 tuiles
+set_widgets_text	23 widgets et 2 tuiles
 set_updates	Mises à jour
 set_updates_text	Chercher et installer
 set_about	À propos

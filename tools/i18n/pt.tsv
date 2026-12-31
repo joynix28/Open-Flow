@@ -132,7 +132,7 @@ set_background	Segundo plano
 set_background_text	Arranque, bateria, encerramentos
 set_link	Ligação ao sistema
 set_widgets	Widgets
-set_widgets_text	21 widgets e 2 mosaicos
+set_widgets_text	23 widgets e 2 mosaicos
 set_updates	Atualizações
 set_updates_text	Procurar e instalar
 set_about	Acerca de

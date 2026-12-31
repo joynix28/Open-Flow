@@ -132,7 +132,7 @@ set_background	Background
 set_background_text	Startup, battery, app closures
 set_link	System link
 set_widgets	Widgets
-set_widgets_text	21 widgets and 2 tiles
+set_widgets_text	23 widgets and 2 tiles
 set_updates	Updates
 set_updates_text	Find and install
 set_about	About

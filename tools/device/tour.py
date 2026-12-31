@@ -71,6 +71,7 @@ shot("01-bienvenue")
 for i in range(6): tap("Continue"); time.sleep(1); shot(f"02-guide-{i + 2}"); alive("guide")
 tap("Let’s go", "Let's go"); time.sleep(1); alive("premier lancement"); shot("03-dicter")
 tap("Engines"); shot("04-moteurs"); tap("Styles"); shot("05-styles"); tap("Settings"); shot("06-reglages")
+sh("settings put global sysui_demo_allowed 1"); [sh(f"am broadcast -a com.android.systemui.demo -e command {c}") for c in ("enter", "clock -e hhmm 0930", "notifications -e visible false", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4")]
 for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
 # Le doigt posé sur la barre et tiré : la goutte doit suivre.
 W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
@@ -118,7 +119,7 @@ for n in range(3):
 shot("09-apres-annulation")
 
 sh("cmd uimode night yes"); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(3); shot("10-sombre-reglages")
-tap("Dictate"); shot("11-sombre-dicter"); page("look")
+page("look")
 
 # La liaison système : lancée comme le ferait le Téléphone, elle doit se présenter à l'application.
 if sdk >= 31:
@@ -130,7 +131,28 @@ if sdk >= 31:
 
 # Le clavier de dictée, dans le premier champ venu.
 sh(f"ime enable {PKG}/.service.JoynixKeyboardService"); sh(f"ime set {PKG}/.service.JoynixKeyboardService")
-tap("Styles"); tap("Styles", must=False); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(2); shot("12-clavier"); alive("clavier")
+sh("settings put secure show_ime_with_hard_keyboard 1")
+tap("Styles"); time.sleep(1); tap("New style"); time.sleep(1.5); tap("Name"); time.sleep(3); shot("12-clavier"); alive("clavier")
+# De vraies touches, dans un vrai champ : majuscule d'elle-même, lettres, espace, chiffre, effacement.
+def keys():
+    """Place de chaque touche, d'après la fenêtre du clavier : elle n'est pas dans l'arbre de l'application."""
+    for block in sh("dumpsys window windows").split("Window #")[1:]:
+        if "InputMethod" in block.splitlines()[0]:
+            m = re.search(r"mGivenContentInsets=\[\d+,(\d+)\]", block)
+            return int(m.group(1)) if m else None
+print("clavier, haut du contenu :", keys())
+from PIL import Image
+bar = lambda n: Image.open(OUT / f"{n}.png").convert("RGB")
+def press(row, x):
+    # Les rangées se comptent depuis le bas : hauteur 50 dp, écart 6 dp, marge 7 dp, puis la barre de gestes.
+    inset = 24 if sdk >= 31 else 48
+    touch(W * x, H - (inset + 7 + 25 + row * 56) * DP); time.sleep(0.35)
+press(2, 0.595); press(3, 0.75); press(0, 0.5); press(4, 0.05); press(4, 0.15); press(1, 0.93)   # H, I, espace, 1, 2, effacer
+time.sleep(1); shot("12-frappe"); x = dump(); said = re.findall(r'class="android.widget.EditText"[^>]*|text="([^"]*)"[^>]*class="android.widget.EditText"', x)
+texts = [t for t in re.findall(r'text="([^"]*)"', x) if t]
+print("champ :", [t for t in texts if t.lower().startswith("h")])
+if "Hi 1" not in texts: print("textes :", texts[:30]); fail("le clavier n'a pas écrit « Hi 1 »")
+sh("input keyevent BACK"); time.sleep(1)
 sh("input keyevent BACK"); sh("input keyevent BACK")
 
 # Une langue latine, une langue écrite de droite à gauche.
@@ -138,5 +160,10 @@ if sdk >= 33:
     sh("cmd uimode night no")
     for lang in ("fr-FR", "ar"):
         sh(f"cmd locale set-app-locales {PKG} --locales {lang}"); sh(f"am force-stop {PKG}"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3)
-        shot(f"13-{lang[:2]}"); page("bubble"); shot(f"14-{lang[:2]}"); alive(lang)
+        n = lang[:2]; shot(f"{n}-accueil")
+        for p in ("bubble",) if n == "ar" else ("look", "bubble", "keyboard", "languages", "link", "guarded", "widgets"): page(p); (OUT / f"set-{p}.png").rename(OUT / f"{n}-{p}.png")
+        if n == "fr":
+            tap("Moteurs"); time.sleep(1); shot("fr-moteurs"); tap("Groq Whisper"); time.sleep(1); shot("fr-groq")
+            for t, k in (("yes", "nuit"),): sh(f"cmd uimode night {t}"); time.sleep(2); shot(f"fr-moteurs-{k}"); page("look"); (OUT / "set-look.png").rename(OUT / f"fr-look-{k}.png"); sh("cmd uimode night no")
+        alive(lang)
 print("Tout va bien.")
