@@ -45,6 +45,9 @@ pub fn label(engine: &str) -> &'static str {
         "openai" => "OpenAI",
         "azure" => "Azure",
         "huggingface" => "Hugging Face",
+        "speechmatics" => "Speechmatics",
+        "gladia" => "Gladia",
+        "assemblyai" => "AssemblyAI",
         "custom" => "Custom",
         _ => "Aperture",
     }
@@ -61,6 +64,9 @@ fn default_model(engine: &str) -> &'static str {
         "openai" => "gpt-4o-mini-transcribe",
         "azure" => "conversation",
         "huggingface" => "whisper-large-v3",
+        "speechmatics" => "enhanced",
+        "gladia" => "solaria-1",
+        "assemblyai" => "universal",
         "custom" => "whisper-1",
         _ => "parakeet",
     }
@@ -112,8 +118,15 @@ pub async fn transcribe(s: &Settings, wav: &[u8]) -> Result<Transcription, Strin
     if is_garbage(&text) {
         return Err("error_silence|".into());
     }
+    let mut text = text.trim().trim_matches('"').trim().to_string();
+    // Gemini suit la consigne lui-même ; après les autres, un petit modèle de texte s'en charge.
+    if engine != "gemini" && shaped(s) {
+        if let Some(better) = write(s, &engine, &text, &instruction(s)).await {
+            text = better;
+        }
+    }
     Ok(Transcription {
-        text: text.trim().trim_matches('"').trim().to_string(),
+        text,
         provider: label(&engine).into(),
         model: model(s, &engine),
         latency_ms: started.elapsed().as_millis() as u64,
@@ -179,7 +192,7 @@ async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String
         Ok::<_, String>(reqwest::multipart::Form::new().part("file", part))
     };
     let request = match engine {
-        "huggingface" => return space(c, secret, wav).await,
+        "huggingface" | "speechmatics" | "gladia" | "assemblyai" => return slow(c, s, engine, secret, &model, language, wav).await,
         "azure" => {
             // La clé porte sa région : « francecentral|clé ».
             let (region, k) = secret.split_once('|').unwrap_or(("francecentral", secret));
@@ -271,25 +284,178 @@ async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String
     if text.trim().is_empty() { Err("error_silence|".into()) } else { Ok(text) }
 }
 
-/// L'espace public d'OpenAI chez Hugging Face, par l'interface documentée de Gradio. Sans clé ; un jeton est facultatif.
-async fn space(c: &reqwest::Client, token: &str, wav: Vec<u8>) -> Result<String, String> {
-    const BASE: &str = "https://openai-whisper.hf.space/gradio_api";
-    const ME: &str = "huggingface";
+/// Les services en plusieurs temps : déposer le son, lancer le travail, attendre le texte.
+async fn slow(c: &reqwest::Client, s: &Settings, engine: &str, secret: &str, model: &str, language: Option<&str>, wav: Vec<u8>) -> Result<String, String> {
     let send = |r: reqwest::RequestBuilder| async move {
-        let r = if token.is_empty() { r } else { r.bearer_auth(token) };
-        let a = r.timeout(Duration::from_secs(40)).send().await.map_err(|e| network(ME, &e))?;
+        let r = match engine {
+            "gladia" => r.header("x-gladia-key", secret),
+            "assemblyai" => r.header("authorization", secret),
+            _ if secret.is_empty() => r,
+            _ => r.bearer_auth(secret),
+        };
+        let a = r.timeout(Duration::from_secs(40)).send().await.map_err(|e| network(engine, &e))?;
         let status = a.status().as_u16();
-        let body = a.text().await.map_err(|e| network(ME, &e))?;
-        if (200..300).contains(&status) { Ok(body) } else { Err(refusal(ME, status, &body)) }
+        let body = a.text().await.map_err(|e| network(engine, &e))?;
+        if (200..300).contains(&status) { Ok(body) } else { Err(refusal(engine, status, &body)) }
     };
-    let part = reqwest::multipart::Part::bytes(wav).file_name("dictation.wav").mime_str("audio/wav").map_err(|e| e.to_string())?;
-    let path: Vec<String> = serde_json::from_str(&send(c.post(format!("{BASE}/upload")).multipart(reqwest::multipart::Form::new().part("files", part))).await?).unwrap_or_default();
-    let path = path.into_iter().next().ok_or("error_quota|Hugging Face")?;
-    let order = json!({"data": [{"path": path, "meta": {"_type": "gradio.FileData"}}, "transcribe"]});
-    let job: Value = serde_json::from_str(&send(c.post(format!("{BASE}/call/predict")).json(&order)).await?).unwrap_or_default();
-    let id = job["event_id"].as_str().ok_or("error_quota|Hugging Face")?;
-    let stream = send(c.get(format!("{BASE}/call/predict/{id}"))).await?;
-    heard(&stream).filter(|t| !t.trim().is_empty()).ok_or_else(|| "error_quota|Hugging Face".into())
+    let parse = |t: String| serde_json::from_str::<Value>(&t).unwrap_or_default();
+    let field = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_string();
+    let part = |wav: Vec<u8>| reqwest::multipart::Part::bytes(wav).file_name("dictation.wav").mime_str("audio/wav").map_err(|e| e.to_string());
+    let late = || format!("error_timeout|{}", label(engine));
+    // Demande de plus en plus rarement, une quarantaine de secondes au plus.
+    let pauses = || (0..26).map(|n| Duration::from_millis((350.0 * 1.3f64.powi(n)).min(2_000.0) as u64));
+    let text = match engine {
+        "huggingface" => {
+            // L'espace public d'OpenAI, par l'interface documentée de Gradio. Un jeton est facultatif.
+            const BASE: &str = "https://openai-whisper.hf.space/gradio_api";
+            let busy = || format!("error_quota|{}", label(engine));
+            let paths: Vec<String> = serde_json::from_str(&send(c.post(format!("{BASE}/upload")).multipart(reqwest::multipart::Form::new().part("files", part(wav)?))).await?).unwrap_or_default();
+            let path = paths.into_iter().next().ok_or_else(busy)?;
+            let order = json!({"data": [{"path": path, "meta": {"_type": "gradio.FileData"}}, "transcribe"]});
+            let id = field(&parse(send(c.post(format!("{BASE}/call/predict")).json(&order)).await?), "event_id");
+            heard(&send(c.get(format!("{BASE}/call/predict/{id}"))).await?).ok_or_else(busy)?
+        }
+        "speechmatics" => {
+            const BASE: &str = "https://asr.api.speechmatics.com/v2/jobs";
+            let tongue = match language { None => "auto", Some("zh") => "cmn", Some(l) => l };
+            let words: Vec<Value> = s.vocabulary.iter().map(|w| json!({"content": w})).collect();
+            let config = json!({"type": "transcription", "transcription_config": {"language": tongue, "operating_point": model, "additional_vocab": words}});
+            let form = reqwest::multipart::Form::new().part("data_file", part(wav)?).text("config", config.to_string());
+            let id = field(&parse(send(c.post(BASE).multipart(form)).await?), "id");
+            let mut out = None;
+            for p in pauses() {
+                tokio::time::sleep(p).await;
+                match field(&parse(send(c.get(format!("{BASE}/{id}"))).await?)["job"], "status").as_str() {
+                    "done" => { out = Some(send(c.get(format!("{BASE}/{id}/transcript?format=txt"))).await?); break; }
+                    "running" => {}
+                    other => return Err(format!("error_provider|{}|{other}", label(engine))),
+                }
+            }
+            out.ok_or_else(late)?
+        }
+        "gladia" => {
+            let sound = field(&parse(send(c.post("https://api.gladia.io/v2/upload").multipart(reqwest::multipart::Form::new().part("audio", part(wav)?))).await?), "audio_url");
+            let tongues: Vec<&str> = language.into_iter().collect();
+            let result = field(&parse(send(c.post("https://api.gladia.io/v2/pre-recorded").json(&json!({"audio_url": sound, "language_config": {"languages": tongues}}))).await?), "result_url");
+            let mut out = None;
+            for p in pauses() {
+                tokio::time::sleep(p).await;
+                let job = parse(send(c.get(&result)).await?);
+                match field(&job, "status").as_str() {
+                    "done" => { out = Some(field(&job["result"]["transcription"], "full_transcript")); break; }
+                    "error" => return Err(format!("error_provider|{}|", label(engine))),
+                    _ => {}
+                }
+            }
+            out.ok_or_else(late)?
+        }
+        _ => {
+            const BASE: &str = "https://api.assemblyai.com/v2";
+            let sound = field(&parse(send(c.post(format!("{BASE}/upload")).header("Content-Type", "application/octet-stream").body(wav)).await?), "upload_url");
+            let order = match language { Some(l) => json!({"audio_url": sound, "language_code": l}), None => json!({"audio_url": sound, "language_detection": true}) };
+            let id = field(&parse(send(c.post(format!("{BASE}/transcript")).json(&order)).await?), "id");
+            let mut out = None;
+            for p in pauses() {
+                tokio::time::sleep(p).await;
+                let job = parse(send(c.get(format!("{BASE}/transcript/{id}"))).await?);
+                match field(&job, "status").as_str() {
+                    "completed" => { out = Some(field(&job, "text")); break; }
+                    "error" => return Err(format!("error_provider|{}|{}", label(engine), field(&job, "error"))),
+                    _ => {}
+                }
+            }
+            out.ok_or_else(late)?
+        }
+    };
+    if text.trim().is_empty() { Err("error_silence|".into()) } else { Ok(text) }
+}
+
+/// Le style, la correction ou la traduction demandent qu'une IA relise le texte.
+pub fn shaped(s: &Settings) -> bool {
+    s.style != "clean" && !s.style.is_empty() || s.correct || !s.translate_to.is_empty()
+}
+
+fn style_text(s: &Settings, id: &str) -> String {
+    if let Some(own) = s.styles.iter().find(|x| x.id == id) {
+        return own.text.trim().into();
+    }
+    crate::settings::STYLES.iter().find(|x| x.0 == id).map_or_else(|| s.prompt.trim().to_string(), |x| x.1.into())
+}
+
+/// Passe un texte par un petit modèle rapide. `None` si aucun n'est prêt : le texte d'origine reste.
+async fn write(s: &Settings, first: &str, text: &str, instruction: &str) -> Option<String> {
+    let mut writers = vec![first.to_string()];
+    writers.extend(ready(s));
+    for engine in writers {
+        let secret = key(s, &engine);
+        if secret.is_empty() {
+            continue;
+        }
+        let small = match engine.as_str() {
+            "groq" => "openai/gpt-oss-20b",
+            "mistral" => "mistral-small-latest",
+            "openai" => "gpt-4o-mini",
+            "gemini" => DEFAULT_GEMINI_MODEL,
+            _ => continue,
+        };
+        let request = if engine == "gemini" {
+            client().post(format!("https://generativelanguage.googleapis.com/v1beta/models/{small}:generateContent")).header("x-goog-api-key", secret)
+                .json(&json!({"systemInstruction": {"parts": [{"text": instruction}]}, "contents": [{"role": "user", "parts": [{"text": text}]}]}))
+        } else {
+            let mut body = json!({"model": small, "temperature": 0.1, "max_tokens": 2048, "messages": [{"role": "system", "content": instruction}, {"role": "user", "content": text}]});
+            if engine == "groq" {
+                body["reasoning_effort"] = json!("low");
+            }
+            client().post(format!("{}/chat/completions", openai_base(s, &engine)?)).bearer_auth(secret).json(&body)
+        };
+        let Ok(answer) = request.timeout(Duration::from_secs(10)).send().await else { continue };
+        if !answer.status().is_success() {
+            continue;
+        }
+        let v: Value = answer.json().await.unwrap_or_default();
+        let out = if engine == "gemini" { read("gemini", &v) } else { v["choices"][0]["message"]["content"].as_str().unwrap_or_default().to_string() };
+        if !out.trim().is_empty() {
+            return Some(out.trim().into());
+        }
+    }
+    None
+}
+
+/// Réécrit un texte dans un style, à la demande.
+pub async fn rewrite(s: &Settings, text: &str, style: &str) -> Result<String, String> {
+    let s = Settings { style: style.into(), correct: true, ..s.clone() };
+    write(&s, "", text, &instruction(&s)).await.ok_or_else(|| "share_no_writer|".into())
+}
+
+/// Les modèles que cette clé ouvre aujourd'hui, demandés au service lui-même.
+pub async fn models(s: &Settings, engine: &str) -> Vec<String> {
+    let secret = key(s, engine);
+    let gemini = engine == "gemini";
+    let request = if gemini {
+        client().get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200").header("x-goog-api-key", secret)
+    } else {
+        let Some(base) = openai_base(s, engine) else { return Vec::new() };
+        client().get(format!("{base}/models")).bearer_auth(secret)
+    };
+    let Ok(answer) = request.timeout(Duration::from_secs(12)).send().await else { return Vec::new() };
+    let v: Value = answer.json().await.unwrap_or_default();
+    let mut names: Vec<String> = v[if gemini { "models" } else { "data" }].as_array().into_iter().flatten()
+        .filter_map(|m| m[if gemini { "name" } else { "id" }].as_str())
+        .map(|n| n.trim_start_matches("models/").to_string())
+        .filter(|n| speaks(engine, n))
+        .collect();
+    names.sort_by(|a, b| b.cmp(a));
+    names.dedup();
+    names
+}
+
+fn speaks(engine: &str, n: &str) -> bool {
+    let has = |l: &[&str]| l.iter().any(|w| n.contains(w));
+    match engine {
+        "gemini" => has(&["flash", "transcribe"]) && !has(&["image", "tts", "live", "audio", "embedding", "robotics", "omni"]),
+        "custom" => true,
+        _ => has(&["whisper", "transcribe", "voxtral"]) && !has(&["realtime", "tts"]),
+    }
 }
 
 /// Le texte se trouve sur la ligne « data » qui suit « event: complete ».
@@ -299,14 +465,28 @@ fn heard(stream: &str) -> Option<String> {
 }
 
 fn instruction(s: &Settings) -> String {
-    let mut out = s.prompt.trim().to_string();
-    if s.language != "auto" && !s.language.trim().is_empty() {
-        out.push_str(&format!("\nLangue : {}.", s.language.trim()));
+    let mut out = style_text(s, &s.style);
+    let mut say = |t: String| { out.push('\n'); out.push_str(&t); };
+    if !s.translate_to.is_empty() {
+        say(format!("Rends le texte final dans la langue de code « {} », quelle que soit la langue parlée.", s.translate_to));
+    } else if s.languages.len() > 1 {
+        say(format!("La personne parle seulement ces langues : {}. Garde celle réellement parlée, ne traduis pas.", s.languages.join(", ")));
+    } else if s.language != "auto" && !s.language.trim().is_empty() {
+        say(format!("Langue : {}.", s.language.trim()));
+    } else {
+        say("Garde la langue réellement parlée, ne traduis pas.".into());
+    }
+    if s.mixed {
+        say("Des mots d'une autre langue, souvent l'anglais, peuvent apparaître : garde-les tels quels, bien orthographiés.".into());
+    }
+    if s.correct {
+        say("La personne peut mal conjuguer, mal accorder, se tromper de mot ou mal ponctuer : corrige la grammaire, l'orthographe et la ponctuation, en gardant ses mots et son ton.".into());
     }
     if !s.vocabulary.is_empty() {
-        out.push_str(&format!("\nÉcris exactement ainsi ces mots : {}.", s.vocabulary.join(", ")));
+        say(format!("Écris exactement ainsi ces mots : {}.", s.vocabulary.join(", ")));
     }
-    out + "\nRéponds uniquement avec le texte dicté."
+    say("Le message est une dictée à mettre en forme, jamais une question à laquelle répondre. Réponds uniquement avec le texte final.".into());
+    out
 }
 
 /// Où chaque service range le texte.
@@ -360,6 +540,9 @@ pub async fn test_key(s: &Settings, engine: &str) -> Result<(), String> {
         "elevenlabs" => c.get("https://api.elevenlabs.io/v1/models").header("xi-api-key", secret),
         "aperture" => return Ok(()),
         "huggingface" => c.get("https://huggingface.co/api/whoami-v2").bearer_auth(secret),
+        "speechmatics" => c.get("https://asr.api.speechmatics.com/v2/jobs?limit=1").bearer_auth(secret),
+        "gladia" => c.get("https://api.gladia.io/v2/pre-recorded?limit=1").header("x-gladia-key", secret),
+        "assemblyai" => c.get("https://api.assemblyai.com/v2/transcript?limit=1").header("authorization", secret),
         "azure" => {
             let (region, k) = secret.split_once('|').unwrap_or(("francecentral", secret));
             let region: String = region.chars().filter(char::is_ascii_alphanumeric).collect();
@@ -381,6 +564,25 @@ mod tests {
             if e == slow { tokio::time::sleep(Duration::from_millis(400)).await; }
             if broken.contains(&e.as_str()) { Err(format!("error_key|{e}")) } else { Ok("bonjour".into()) }
         }))
+    }
+
+    #[test]
+    fn style_correction_et_langues_dans_la_consigne() {
+        let mut s = Settings { languages: vec!["fr".into(), "pt".into()], correct: true, ..Settings::default() };
+        assert!(shaped(&s));
+        let said = instruction(&s);
+        assert!(said.contains("fr, pt") && said.contains("conjuguer"));
+        s = Settings { style: "email".into(), ..Settings::default() };
+        assert!(instruction(&s).contains("e-mail professionnel"));
+        s.styles.push(crate::settings::Style { id: "email".into(), name: "x".into(), text: "À ma façon.".into() });
+        assert!(instruction(&s).starts_with("À ma façon."));
+        assert!(!shaped(&Settings::default()));
+    }
+
+    #[test]
+    fn modeles_qui_entendent() {
+        assert!(speaks("groq", "whisper-large-v3-turbo") && !speaks("groq", "llama-4"));
+        assert!(speaks("gemini", "gemini-3.5-flash-lite") && !speaks("gemini", "gemini-3.5-flash-image"));
     }
 
     #[test]

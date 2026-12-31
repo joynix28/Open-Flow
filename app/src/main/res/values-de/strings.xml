@@ -455,4 +455,14 @@
     <string name="on_keyboard">Das Diktierfeld</string>
     <string name="on_keyboard_text">Ein großer Knopf zum Sprechen und genug, um den Satz zu beenden. Geht überall, sogar in einer Banking-App.</string>
     <string name="phone_old">An der Signatur erkannt, aber diese Version kann Open Flow ihre Verbindung noch nicht leihen. Sie braucht ein Update.</string>
+    <string name="bubble_capture_why_pc">Du siehst sie weiter, aber Screenshots und Bildschirmfreigabe zeigen sie nicht.</string>
+    <string name="hotkey">Tastenkürzel</string>
+    <string name="on_hotkey">Ein Kürzel, überall</string>
+    <string name="on_hotkey_text">In jedem Programm: dieses Kürzel zum Sprechen, dasselbe zum Beenden. Der Text erscheint am Cursor. Klicke, um ein anderes zu wählen.</string>
+    <string name="guide_text_pc">Fünf kurze Lektionen.</string>
+    <string name="quit">Open Flow beenden</string>
+    <string name="drop_text">Lege hier eine Ton- oder Videodatei ab oder klicke: Sie wird zu Text.</string>
+    <string name="rewrite_text">Füge einen Text auf der Seite Stile ein: Er kommt im gewählten Stil heraus.</string>
+    <string name="open">Öffnen</string>
+    <string name="order_title">Reihenfolge</string>
 </resources>

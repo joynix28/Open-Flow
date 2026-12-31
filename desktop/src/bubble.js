@@ -8,6 +8,7 @@ $("bars").append(...levels.map(() => document.createElement("i")));
 listen("dictation-state", ({ payload: p }) => {
   document.documentElement.dataset.palette = p.palette;
   document.documentElement.dataset.theme = p.theme;
+  if (p.palette === "custom") document.documentElement.style.setProperty("--h", p.hue); else document.documentElement.style.removeProperty("--h");
   const live = p.phase === "recording";
   $("pill").classList.toggle("live", live);
   $("glyph").setAttribute("href", `icons.svg#${live ? "stop" : "mic"}`);

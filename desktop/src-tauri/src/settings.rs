@@ -18,8 +18,25 @@ pub const DEFAULT_PROMPT: &str = "Transcris fidèlement la dictée. Corrige la p
                                   majuscules, ne résume pas, n'ajoute aucun commentaire.";
 
 /// Du plus rapide des gratuits au secours sans clé.
-pub const ENGINES: [&str; 11] =
-    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "azure", "custom", "huggingface", "aperture"];
+pub const ENGINES: [&str; 14] =
+    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "azure", "speechmatics", "gladia", "assemblyai", "custom", "huggingface", "aperture"];
+
+/// Un style écrit par l'utilisateur, ou un style d'origine qu'il a modifié.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Style {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+}
+
+/// Les styles d'origine, les mêmes que sur Android. « clean » suit le champ `prompt`.
+pub const STYLES: [(&str, &str); 4] = [
+    ("email", "Transforme la dictée en e-mail professionnel : formule d'appel si elle convient, corps concis en paragraphes, formule de politesse courte. Corrige l'oral et les répétitions. Ni objet ni signature."),
+    ("notes", "Transforme la dictée en notes : des puces « • », une idée par ligne. Garde les chiffres, noms, dates et actions. Ni introduction ni conclusion."),
+    ("message", "Transforme la dictée en message court et naturel pour une messagerie. Garde le ton de la personne. Pas de formule d'appel."),
+    ("code", "Garde strictement les termes techniques, noms de variables, commandes, chemins et identifiants. Ne traduis pas les termes anglais. Rends la ponctuation de code dictée. Pas de bloc Markdown."),
+];
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -35,12 +52,36 @@ pub struct Settings {
     /// Noms propres et mots que l'IA écrit mal.
     pub vocabulary: Vec<String>,
 
+    // ── Langues et mise en forme ─────────────────────────────────────────
+    /// Les langues parlées ; vide = toutes. Une seule : elle est aussi dans `language`.
+    pub languages: Vec<String>,
+    /// Des mots d'une autre langue se glissent dans la phrase.
+    pub mixed: bool,
+    /// Répare grammaire et ponctuation, sans changer le sens.
+    pub correct: bool,
+    /// Langue du texte rendu ; vide = celle parlée.
+    pub translate_to: String,
+    pub style: String,
+    pub styles: Vec<Style>,
+    /// S'arrête seul après ce silence, en secondes ; 0 = jamais.
+    pub auto_stop: u32,
+    pub always_copy: bool,
+    /// La pastille reste hors des captures et du partage d'écran.
+    pub hide_on_capture: bool,
+
     // ── Apparence ────────────────────────────────────────────────────────
     /// Langue de l'interface ; vide = celle du système.
     pub ui_language: String,
     pub palette: String,
     pub glass: bool,
     pub motion: bool,
+    pub ambient: bool,
+    /// Teinte de la palette « custom ».
+    pub hue: f32,
+    pub round: u32,
+    pub text_scale: f32,
+    /// Dernier guide vu : un guide plus récent se montre une fois.
+    pub guide: u32,
     pub check_updates: bool,
 
     // ── Champs des versions 2 et 3, relus une fois puis repris ci-dessus ──
@@ -109,10 +150,24 @@ impl Default for Settings {
             relay: "hedge".into(),
             custom_url: String::new(),
             vocabulary: Vec::new(),
+            languages: Vec::new(),
+            mixed: true,
+            correct: false,
+            translate_to: String::new(),
+            style: "clean".into(),
+            styles: Vec::new(),
+            auto_stop: 0,
+            always_copy: false,
+            hide_on_capture: true,
             ui_language: String::new(),
             palette: "persimmon".into(),
             glass: true,
             motion: true,
+            ambient: true,
+            hue: 245.0,
+            round: 24,
+            text_scale: 1.0,
+            guide: 0,
             check_updates: true,
             provider: "Gemini".into(),
             gemini_key: String::new(),
@@ -195,9 +250,11 @@ pub fn migrate(settings: &mut Settings, file_existed: bool) -> bool {
             settings.order.insert(0, first);
         }
     }
+    // Un nouveau moteur se place avant le secours, sans déranger l'ordre choisi.
     for e in ENGINES {
         if !settings.order.iter().any(|o| o == e) {
-            settings.order.push(e.into());
+            let at = if settings.order.last().map(String::as_str) == Some("aperture") { settings.order.len() - 1 } else { settings.order.len() };
+            settings.order.insert(at, e.into());
             changed = true;
         }
     }
@@ -242,6 +299,15 @@ pub fn migrate(settings: &mut Settings, file_existed: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nouveau_moteur_avant_le_secours() {
+        let mut s = Settings { order: vec!["gemini".into(), "groq".into(), "aperture".into()], ..Settings::default() };
+        assert!(migrate(&mut s, false));
+        assert_eq!(s.order[..2], ["gemini".to_string(), "groq".to_string()]);
+        assert_eq!(s.order.last().map(String::as_str), Some("aperture"));
+        assert_eq!(s.order.len(), ENGINES.len());
+    }
 
     #[test]
     fn ancien_fichier_2x_se_relit_sans_perte() {

@@ -452,3 +452,13 @@ key_styles	Language and styles on top
 on_keyboard	The dictation pad
 on_keyboard_text	One big button to speak, and just enough to finish the sentence. Works anywhere, even in a banking app.
 phone_old	Recognised by its signature, but this version cannot lend its link to Open Flow yet. It needs an update.
+bubble_capture_why_pc	You still see it, but screenshots and screen sharing do not show it.
+hotkey	Keyboard shortcut
+on_hotkey	One shortcut, everywhere
+on_hotkey_text	In any program: this shortcut to speak, the same to finish. The text is written at the cursor. Click to choose another.
+guide_text_pc	Five short lessons.
+quit	Quit Open Flow
+drop_text	Drop a sound or video file here, or click: it becomes text.
+rewrite_text	Paste a text on the Styles page: it comes out in the chosen style.
+open	Open
+order_title	Order

@@ -9,9 +9,11 @@
 <body>
   <nav id="nav" aria-label="Open Flow">
     <div class="brand"><img src="icon.svg" alt="" width="36" height="36" /><b>Open Flow</b></div>
+    <span id="drop" aria-hidden="true"></span>
     <button data-page="home" aria-current="page"><svg><use href="icons.svg#mic" /></svg><span data-t="tab_home"></span></button>
     <button data-page="engines"><svg><use href="icons.svg#hub" /></svg><span data-t="tab_providers"></span></button>
-    <button data-page="text"><svg><use href="icons.svg#text" /></svg><span data-t="set_text"></span></button>
+    <button data-page="text"><svg><use href="icons.svg#text" /></svg><span data-t="tab_styles"></span></button>
+    <button data-page="history"><svg><use href="icons.svg#clock" /></svg><span data-t="widget_history"></span></button>
     <button data-page="settings"><svg><use href="icons.svg#tune" /></svg><span data-t="tab_settings"></span></button>
   </nav>
   <main>
@@ -21,13 +23,16 @@
       <p id="hint" class="soft"></p>
       <div id="result" class="card" hidden>
         <textarea id="transcript" rows="5" spellcheck="false"></textarea>
-        <div class="row"><button id="copy" class="btn main" data-t="copy"></button><span id="note" class="soft" role="status"></span></div>
+        <div class="row"><button id="copy" class="btn main" data-t="copy"></button><button id="redo" class="btn" data-t="share_rewrite"></button><span id="note" class="soft" role="status"></span></div>
       </div>
+      <button id="file" class="card drop"><svg><use href="icons.svg#open" /></svg><span class="grow"><b data-t="share_audio"></b><small data-t="drop_text"></small></span></button>
+      <input id="picker" type="file" accept="audio/*,video/*" hidden />
       <h2 data-t="widget_history"></h2>
-      <div id="history" class="card list"></div>
+      <div id="recent" class="card list"></div>
     </section>
     <section id="engines" hidden></section>
     <section id="text" hidden></section>
+    <section id="history" hidden></section>
     <section id="settings" hidden></section>
   </main>
   <div id="toast" role="alert" hidden></div>

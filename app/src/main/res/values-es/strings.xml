@@ -455,4 +455,14 @@
     <string name="on_keyboard">El panel de dictado</string>
     <string name="on_keyboard_text">Un botón grande para hablar y lo justo para terminar la frase. Funciona en todas partes, incluso en una app bancaria.</string>
     <string name="phone_old">Reconocido por su firma, pero esta versión aún no sabe prestar su enlace a Open Flow. Necesita una actualización.</string>
+    <string name="bubble_capture_why_pc">Tú la sigues viendo, pero las capturas y la pantalla compartida no la muestran.</string>
+    <string name="hotkey">Atajo de teclado</string>
+    <string name="on_hotkey">Un atajo, en todas partes</string>
+    <string name="on_hotkey_text">En cualquier programa: este atajo para hablar, el mismo para terminar. El texto se escribe en el cursor. Haz clic para elegir otro.</string>
+    <string name="guide_text_pc">Cinco lecciones cortas.</string>
+    <string name="quit">Salir de Open Flow</string>
+    <string name="drop_text">Suelta aquí un archivo de sonido o vídeo, o haz clic: se vuelve texto.</string>
+    <string name="rewrite_text">Pega un texto en la página Estilos: sale en el estilo elegido.</string>
+    <string name="open">Abrir</string>
+    <string name="order_title">Orden</string>
 </resources>

@@ -452,3 +452,13 @@ key_styles	Sprache und Stile oben
 on_keyboard	Das Diktierfeld
 on_keyboard_text	Ein großer Knopf zum Sprechen und genug, um den Satz zu beenden. Geht überall, sogar in einer Banking-App.
 phone_old	An der Signatur erkannt, aber diese Version kann Open Flow ihre Verbindung noch nicht leihen. Sie braucht ein Update.
+bubble_capture_why_pc	Du siehst sie weiter, aber Screenshots und Bildschirmfreigabe zeigen sie nicht.
+hotkey	Tastenkürzel
+on_hotkey	Ein Kürzel, überall
+on_hotkey_text	In jedem Programm: dieses Kürzel zum Sprechen, dasselbe zum Beenden. Der Text erscheint am Cursor. Klicke, um ein anderes zu wählen.
+guide_text_pc	Fünf kurze Lektionen.
+quit	Open Flow beenden
+drop_text	Lege hier eine Ton- oder Videodatei ab oder klicke: Sie wird zu Text.
+rewrite_text	Füge einen Text auf der Seite Stile ein: Er kommt im gewählten Stil heraus.
+open	Öffnen
+order_title	Reihenfolge

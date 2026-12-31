@@ -1,0 +1,15 @@
+Open Flow, par joynix28
+https://github.com/joynix28/joynixscribe        Licence : voir LICENSE.
+
+Code venu d'ailleurs, inclus dans ce dépôt :
+
+  whisper.cpp et ggml, par Georgi Gerganov et ses contributeurs (MIT), dans hearing/. Voir hearing/NOTICE.
+  La barre en goutte de verre, le verre et hearing/ viennent de Yet Another Dialer, du même auteur
+    (https://github.com/joynix28/yet-another-dialer, GPL-3.0-or-later ; réutilisés ici par leur auteur).
+  Le modèle optique du verre suit QWEA0/Liquid-Glass-Android (MIT).
+
+Bibliothèques, téléchargées à la compilation :
+
+  Android : AndroidX et Jetpack Compose, Kotlin, OkHttp (Apache-2.0) ; Shizuku API (MIT) ; libadb-android
+  (GPL-3.0-or-later OR Apache-2.0) ; HiddenApiBypass (Apache-2.0) ; Conscrypt (Apache-2.0) ; Bouncy Castle (MIT).
+  Ordinateur : Tauri, reqwest, cpal, enigo, arboard et leurs dépendances (MIT ou Apache-2.0).

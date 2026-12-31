@@ -15,6 +15,7 @@ permissions:
 
 env:
   GH_TOKEN: ${{ github.token }}
+  MSG: ${{ github.event.head_commit.message }}
 
 jobs:
   build:

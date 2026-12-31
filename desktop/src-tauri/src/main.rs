@@ -76,6 +76,13 @@ pub fn set_bubble_visible(app: &tauri::AppHandle, visible: bool) {
     }
 }
 
+/// Windows et macOS laissent alors la pastille hors des captures et du partage d'écran ; elle reste visible à l'écran.
+pub fn shield_bubble(app: &tauri::AppHandle, hidden: bool) {
+    if let Some(w) = app.get_webview_window("bubble") {
+        let _ = w.set_content_protected(hidden);
+    }
+}
+
 /// Persiste l'activation de la bulle et synchronise la fenêtre principale.
 pub fn apply_bubble_enabled(app: &tauri::AppHandle, enabled: bool) {
     let state = app.state::<AppState>();
@@ -174,6 +181,7 @@ fn main() {
             commands::normalize(&mut loaded);
             let show_bubble = loaded.bubble_enabled && loaded.onboarding_done;
             let always_on_top = loaded.always_on_top;
+            let hide_on_capture = loaded.hide_on_capture;
             if let Ok(mut guard) = app.state::<AppState>().settings.lock() {
                 *guard = loaded;
             }
@@ -188,6 +196,7 @@ fn main() {
             }
             // Pendant l'assistant de premier lancement, pas de bulle :
             // elle apparaîtra à la fin si l'utilisateur l'a choisie.
+            shield_bubble(app.handle(), hide_on_capture);
             set_bubble_visible(app.handle(), show_bubble);
 
             // Raccourci configurable. Échec (conflit, Wayland natif) non
@@ -266,6 +275,9 @@ fn main() {
             commands::history_clear,
             commands::insert_text,
             commands::copy_text,
+            commands::paste_text,
+            commands::list_models,
+            commands::rewrite,
             commands::set_bubble_enabled,
             commands::bubble_toggle,
             commands::bubble_open_main,

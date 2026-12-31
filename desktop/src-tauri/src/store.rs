@@ -73,6 +73,7 @@ pub struct HistoryEntry {
     pub duration_secs: f32,
     pub created_at: u64,
     pub app_hint: String,
+    pub latency_ms: u64,
 }
 
 impl Default for HistoryEntry {
@@ -85,6 +86,7 @@ impl Default for HistoryEntry {
             duration_secs: 0.0,
             created_at: 0,
             app_hint: String::new(),
+            latency_ms: 0,
         }
     }
 }

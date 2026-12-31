@@ -1,7 +1,16 @@
 # Nouveautés
 
-## 4.0.0-beta.3
+## 4.0.0-beta.4
 
+**Windows, macOS et Linux reçoivent tout ce qu'Android a gagné**
+- Barre en goutte de verre qui suit la souris, lueurs du fond, teinte au choix, arrondi, taille du texte.
+- Quatorze moteurs, rangés en tirant la poignée ou par vitesse mesurée ; « Coller ma clé » ; vos clés vérifiées ; modèles demandés au service.
+- Styles, correction des fautes, plusieurs langues, mots mêlés, traduction, réécriture d'un texte.
+- Un fichier son ou vidéo déposé dans la fenêtre devient du texte.
+- Historique avec recherche, chiffres, vitesse des moteurs, recherche dans les réglages, guide que l'on peut revoir, arrêt après un silence.
+- La pastille reste hors des captures et du partage d'écran (Windows et macOS).
+
+**Android**
 - **Pavé de dictée** : plus de lettres. Un grand bouton vivant, l'onde de votre voix derrière lui, votre ponctuation, espace, effacer, annuler la dictée, entrée, et le retour à votre clavier.
 - **Vos clés** se voient d'abord, dans le guide comme dans les moteurs, chacune vérifiée.
 - L'application Téléphone est reconnue à sa signature dès l'ouverture de la page, et l'on sait si sa version peut prêter sa liaison.

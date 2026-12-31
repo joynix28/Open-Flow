@@ -127,6 +127,10 @@ fn run_with_stdin(program: &str, args: &[&str], text: &str) -> bool {
 
 // ── Presse-papiers ─────────────────────────────────────────────────────────
 
+pub fn read_clipboard() -> String {
+    arboard::Clipboard::new().and_then(|mut c| c.get_text()).unwrap_or_default()
+}
+
 pub fn copy_to_clipboard(text: &str) -> Result<(), String> {
     // arboard : Windows, X11 (et XWayland). Wayland natif sans XWayland :
     // repli sur les outils système s'ils sont installés.

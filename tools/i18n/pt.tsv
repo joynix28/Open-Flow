@@ -452,3 +452,13 @@ key_styles	Idioma e estilos acima
 on_keyboard	O painel de ditado
 on_keyboard_text	Um botão grande para falar e o necessário para terminar a frase. Funciona em todo lugar, até num app de banco.
 phone_old	Reconhecido pela assinatura, mas esta versão ainda não sabe emprestar a ligação ao Open Flow. Precisa de atualização.
+bubble_capture_why_pc	Você continua a vê-la, mas capturas e compartilhamento de tela não a mostram.
+hotkey	Atalho de teclado
+on_hotkey	Um atalho, em todo lugar
+on_hotkey_text	Em qualquer programa: este atalho para falar, o mesmo para terminar. O texto é escrito no cursor. Clique para escolher outro.
+guide_text_pc	Cinco lições curtas.
+quit	Sair do Open Flow
+drop_text	Solte aqui um arquivo de som ou vídeo, ou clique: vira texto.
+rewrite_text	Cole um texto na página Estilos: ele sai no estilo escolhido.
+open	Abrir
+order_title	Ordem

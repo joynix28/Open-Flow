@@ -78,7 +78,8 @@ pub fn save_settings(
     if let Ok(mut guard) = state.settings.lock() {
         *guard = s.clone();
     }
-    crate::set_bubble_visible(&app, s.bubble_enabled);
+    crate::set_bubble_visible(&app, s.bubble_enabled && s.onboarding_done);
+    crate::shield_bubble(&app, s.hide_on_capture);
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.set_always_on_top(s.always_on_top);
     }
@@ -350,6 +351,19 @@ pub async fn test_key(settings: Settings, engine: String) -> Result<(), String> 
     providers::test_key(&settings, &engine).await
 }
 
+/// Les modèles ouverts par la clé de ce moteur.
+#[tauri::command]
+pub async fn list_models(state: State<'_, AppState>, engine: String) -> Result<Vec<String>, String> {
+    let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+    Ok(providers::models(&settings, &engine).await)
+}
+
+#[tauri::command]
+pub async fn rewrite(state: State<'_, AppState>, text: String, style: String) -> Result<String, String> {
+    let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+    providers::rewrite(&settings, &text, &style).await
+}
+
 #[tauri::command]
 pub fn merge(existing: String, segment: String) -> MergeResult {
     merge_segment(&existing, &segment)
@@ -382,6 +396,7 @@ pub fn history_add(
     provider: String,
     model: String,
     duration_secs: f32,
+    latency_ms: Option<u64>,
 ) -> HistoryResult {
     let mut settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
     normalize(&mut settings);
@@ -398,6 +413,7 @@ pub fn history_add(
         duration_secs,
         created_at: store::now_millis(),
         app_hint: String::new(),
+        latency_ms: latency_ms.unwrap_or(0),
     };
     history_result(&state, store::add_history(entry))
 }
@@ -427,6 +443,12 @@ pub fn insert_text(text: String, mode: String) -> Result<InsertResult, String> {
 #[tauri::command]
 pub fn copy_text(text: String) -> Result<(), String> {
     insert::copy_to_clipboard(&text)
+}
+
+/// Lu seulement quand l'utilisateur presse « Coller ma clé ».
+#[tauri::command]
+pub fn paste_text() -> String {
+    insert::read_clipboard()
 }
 
 // ── Bulle flottante ────────────────────────────────────────────────────────

@@ -455,4 +455,14 @@
     <string name="on_keyboard">The dictation pad</string>
     <string name="on_keyboard_text">One big button to speak, and just enough to finish the sentence. Works anywhere, even in a banking app.</string>
     <string name="phone_old">Recognised by its signature, but this version cannot lend its link to Open Flow yet. It needs an update.</string>
+    <string name="bubble_capture_why_pc">You still see it, but screenshots and screen sharing do not show it.</string>
+    <string name="hotkey">Keyboard shortcut</string>
+    <string name="on_hotkey">One shortcut, everywhere</string>
+    <string name="on_hotkey_text">In any program: this shortcut to speak, the same to finish. The text is written at the cursor. Click to choose another.</string>
+    <string name="guide_text_pc">Five short lessons.</string>
+    <string name="quit">Quit Open Flow</string>
+    <string name="drop_text">Drop a sound or video file here, or click: it becomes text.</string>
+    <string name="rewrite_text">Paste a text on the Styles page: it comes out in the chosen style.</string>
+    <string name="open">Open</string>
+    <string name="order_title">Order</string>
 </resources>

@@ -455,4 +455,14 @@
     <string name="on_keyboard">Le pavé de dictée</string>
     <string name="on_keyboard_text">Un grand bouton pour parler, et de quoi finir la phrase. Marche partout, même dans une application bancaire.</string>
     <string name="phone_old">Reconnu à sa signature, mais cette version ne sait pas encore prêter sa liaison à Open Flow. Il lui faut une mise à jour.</string>
+    <string name="bubble_capture_why_pc">Vous la voyez toujours, mais les captures et le partage d’écran ne la montrent pas.</string>
+    <string name="hotkey">Raccourci clavier</string>
+    <string name="on_hotkey">Un raccourci, partout</string>
+    <string name="on_hotkey_text">Dans n’importe quel logiciel : ce raccourci pour parler, le même pour finir. Le texte s’écrit au curseur. Cliquez pour en choisir un autre.</string>
+    <string name="guide_text_pc">Cinq leçons courtes.</string>
+    <string name="quit">Quitter Open Flow</string>
+    <string name="drop_text">Déposez un fichier son ou vidéo ici, ou cliquez : il devient du texte.</string>
+    <string name="rewrite_text">Collez un texte dans la page Styles : il en ressort dans le style choisi.</string>
+    <string name="open">Ouvrir</string>
+    <string name="order_title">Ordre</string>
 </resources>
