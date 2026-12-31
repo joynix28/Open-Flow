@@ -95,7 +95,7 @@ class AudioRecorder(context: Context) {
     val isRecording: Boolean get() = capturing
 
     @SuppressLint("MissingPermission")
-    fun start(scope: CoroutineScope, micMode: MicMode = MicMode.RAW): Boolean {
+    fun start(scope: CoroutineScope, micMode: MicMode = MicMode.RAW, device: String = ""): Boolean {
         if (capturing) return true
         val sampleRate = WavEncoder.SAMPLE_RATE
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -153,6 +153,10 @@ class AudioRecorder(context: Context) {
             disablePreprocessingEffects(recorder.audioSessionId)
         }
 
+        Microphones.find(appContext, device)?.let { mic ->
+            recorder.preferredDevice = mic
+            Microphones.openBluetooth(appContext, mic)
+        }
         val started = runCatching { recorder.startRecording() }.isSuccess
         if (!started) {
             capturing = false
@@ -230,8 +234,7 @@ class AudioRecorder(context: Context) {
         }
         if (copy.size < WavEncoder.SAMPLE_RATE / 2) return null
         val evenSize = copy.size - (copy.size % 2)
-        val trimmed = WavEncoder.trimSilence(copy.copyOf(evenSize))
-        return WavEncoder.encode(trimmed)
+        return NativeAudio.wav(copy.copyOf(evenSize))
     }
 
     suspend fun stop(): Recording? {
@@ -242,6 +245,7 @@ class AudioRecorder(context: Context) {
         readJob = null
         releasePreprocessingEffects()
         runCatching { recorder.release() }
+        Microphones.closeBluetooth(appContext)
         record = null
         _level.value = 0f
 
@@ -251,11 +255,11 @@ class AudioRecorder(context: Context) {
         if (evenSize < WavEncoder.SAMPLE_RATE / 4) return null
         val pcmAudio = copy.copyOf(evenSize)
         val duration = (pcmAudio.size.toLong() * 1000L) / (WavEncoder.SAMPLE_RATE * 2)
-        val trimmed = WavEncoder.trimSilence(pcmAudio)
+        val wav = NativeAudio.wav(pcmAudio)
         return Recording(
-            wav = WavEncoder.encode(trimmed),
+            wav = wav,
             durationMs = max(duration, (System.currentTimeMillis() - startedAt)),
-            pcmBytes = trimmed.size,
+            pcmBytes = wav.size - 44,
         )
     }
 
@@ -270,6 +274,7 @@ class AudioRecorder(context: Context) {
         readJob = null
         releasePreprocessingEffects()
         runCatching { recorder?.release() }
+        Microphones.closeBluetooth(appContext)
         synchronized(lock) { pcmChunks.clear(); pcmTotalBytes = 0; tailSize = 0; tailHead = 0 }
         _level.value = 0f
     }

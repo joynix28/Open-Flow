@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.botillon.flowscribe.MainActivity
+import com.botillon.flowscribe.QuickActivity
 import com.botillon.flowscribe.R
 
 object Notifications {
@@ -25,7 +26,6 @@ object Notifications {
             context.getString(R.string.notification_channel_service),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Maintient la bulle de dictée active."
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
@@ -35,46 +35,35 @@ object Notifications {
             context.getString(R.string.notification_channel_results),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Confirme les transcriptions insérées ou copiées."
             setShowBadge(false)
         }
         manager.createNotificationChannel(service)
         manager.createNotificationChannel(results)
     }
 
-    fun bubble(
-        context: Context,
-        title: String = context.getString(R.string.notification_service_title),
-        text: String = context.getString(R.string.notification_service_text),
-        recording: Boolean = false,
-    ): Notification {
-        val open = PendingIntent.getActivity(
-            context,
-            10,
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val stop = PendingIntent.getService(
-            context,
-            11,
-            Intent(context, FloatingBubbleService::class.java).setAction(FloatingBubbleService.ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(context, CHANNEL_SERVICE)
+    /** Notification permanente : dicter, montrer ou cacher la pastille, arrêter. */
+    fun bubble(ctx: Context, visible: Boolean, recording: Boolean): Notification {
+        val stop = PendingIntent.getService(ctx, 11, Intent(ctx, FloatingBubbleService::class.java).setAction(FloatingBubbleService.ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        fun b(@androidx.annotation.StringRes id: Int) = ctx.getString(id)
+        return NotificationCompat.Builder(ctx, CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_flow)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setContentIntent(open)
-            .setOngoing(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setCategory(if (recording) NotificationCompat.CATEGORY_SERVICE else NotificationCompat.CATEGORY_STATUS)
+            .setContentTitle(b(if (recording) R.string.state_listening else R.string.state_ready))
+            .setContentText(b(if (recording) R.string.notif_recording else if (visible) R.string.notif_visible else R.string.notif_hidden))
+            .setContentIntent(PendingIntent.getActivity(ctx, 10, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .setColor(ctx.getColor(R.color.brand)).setOngoing(true).setSilent(true).setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, context.getString(R.string.notification_stop), stop)
+            .addAction(0, b(if (recording) R.string.finish else R.string.quick_dictate), QuickActivity.intent(ctx, Quick.DICTATE))
+            .addAction(0, b(if (visible) R.string.quick_hide else R.string.quick_show), QuickActivity.intent(ctx, if (visible) Quick.HIDE else Quick.SHOW))
+            .addAction(0, b(R.string.stop), stop)
             .build()
+    }
+
+    fun update(ctx: Context, version: String) {
+        val n = NotificationCompat.Builder(ctx, CHANNEL_RESULTS).setSmallIcon(R.drawable.ic_stat_flow).setColor(ctx.getColor(R.color.brand))
+            .setContentTitle(ctx.getString(R.string.update_found, version)).setContentText(ctx.getString(R.string.update_tap)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(ctx, 13, Intent(ctx, MainActivity::class.java).putExtra("page", "updates"), PendingIntent.FLAG_IMMUTABLE)).build()
+        runCatching { NotificationManagerCompat.from(ctx).notify(1130, n) }
     }
 
     fun result(context: Context, text: String, copied: Boolean) {
@@ -84,7 +73,7 @@ object Notifications {
         }
         val notification = NotificationCompat.Builder(context, CHANNEL_RESULTS)
             .setSmallIcon(R.drawable.ic_stat_flow)
-            .setContentTitle(if (copied) "Texte copié" else "Texte inséré")
+            .setContentTitle(context.getString(if (copied) R.string.copied else R.string.note_written))
             .setContentText(preview)
             .setStyle(NotificationCompat.BigTextStyle().bigText(preview))
             .setAutoCancel(true)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="horizontal" android:padding="5dp">
+    <ImageView android:id="@+id/a" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_w_mic" android:background="@drawable/widget_accent" />
+    <ImageView android:id="@+id/b" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_w_bubble" android:background="@drawable/widget_soft" />
+    <ImageView android:id="@+id/c" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_w_copy" android:background="@drawable/widget_soft" />
+    <ImageView android:id="@+id/d" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="10dp" android:scaleType="centerInside" android:src="@drawable/ic_w_keyboard" android:background="@drawable/widget_soft" />
+</LinearLayout>

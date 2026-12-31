@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_bg">#0B0B12</color>
-    <color name="splash_bg">#0B0B12</color>
-    <color name="ic_launcher_background">#121020</color>
+    <color name="brand">#F2452F</color>
+    <color name="app_bg">#FFF6F4</color>
+    <color name="widget_bg">#FFF6F4</color>
+    <color name="widget_soft">#F3DFDA</color>
+    <color name="widget_accent">#C2341C</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_text">#251310</color>
+    <color name="widget_muted">#6A4F49</color>
 </resources>

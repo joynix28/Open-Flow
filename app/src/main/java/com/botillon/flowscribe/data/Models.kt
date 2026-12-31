@@ -1,70 +1,69 @@
 package com.botillon.flowscribe.data
 
+import androidx.annotation.StringRes
+import com.botillon.flowscribe.R
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
+/** Un moteur de transcription. Tous savent faire la même chose : du son vers du texte. */
 enum class Provider(
     val id: String,
     val label: String,
     val shortLabel: String,
     val keyHint: String,
+    /** Page où l'on crée sa clé : ouverte d'un toucher depuis l'application. */
     val docsUrl: String,
     val defaultModel: String,
     val models: List<String>,
     val requiresKey: Boolean = true,
+    /** Utilisable sans payer : palier gratuit permanent, ou aucun compte. */
+    val free: Boolean = false,
+    val cloud: Boolean = true,
 ) {
     GEMINI(
-        id = "gemini",
-        label = "Google Gemini",
-        shortLabel = "Gemini",
-        keyHint = "AIza…",
-        docsUrl = "https://aistudio.google.com/app/apikey",
-        defaultModel = "gemini-3.5-flash-lite",
-        models = listOf(
-            "gemini-3.5-flash-lite",
-            // Modèle fichier dédié transcription (generateContent).
-            "gemini-transcribe-1",
-            "gemini-3.8-flash",
-            "gemini-3.5-flash",
-            "gemini-2.5-flash-lite",
-            // gemini-2.5-flash retiré : déprécié, routé vers 3.5-flash-lite
-            // depuis le 2026-12-01 (migration dans SettingsStore).
-        ),
+        "gemini", "Google Gemini", "Gemini", "AIza…", "https://aistudio.google.com/app/apikey",
+        "gemini-3.5-flash-lite",
+        listOf("gemini-3.5-flash-lite", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"),
+        free = true,
     ),
     GROQ(
-        id = "groq",
-        label = "Groq Whisper",
-        shortLabel = "Groq",
-        keyHint = "gsk_…",
-        docsUrl = "https://console.groq.com/keys",
-        defaultModel = "whisper-large-v3-turbo",
-        models = listOf("whisper-large-v3-turbo", "whisper-large-v3"),
+        "groq", "Groq Whisper", "Groq", "gsk_…", "https://console.groq.com/keys",
+        "whisper-large-v3-turbo", listOf("whisper-large-v3-turbo", "whisper-large-v3"), free = true,
+    ),
+    MISTRAL(
+        "mistral", "Mistral Voxtral", "Mistral", "…", "https://console.mistral.ai/api-keys",
+        "voxtral-mini-latest", listOf("voxtral-mini-latest"),
     ),
     CLOUDFLARE(
-        id = "cloudflare",
-        label = "Cloudflare Workers AI",
-        shortLabel = "Cloudflare",
-        keyHint = "accountId|token",
-        docsUrl = "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
-        defaultModel = "@cf/openai/whisper-large-v3-turbo",
-        models = listOf(
-            "@cf/openai/whisper-large-v3-turbo",
-            "@cf/openai/whisper",
-            "@cf/deepgram/nova-3",
-            "@cf/xai/grok-stt",
-        ),
+        "cloudflare", "Cloudflare Workers AI", "Cloudflare", "accountId|token", "https://dash.cloudflare.com/profile/api-tokens",
+        "@cf/openai/whisper-large-v3-turbo",
+        listOf("@cf/openai/whisper-large-v3-turbo", "@cf/openai/whisper", "@cf/deepgram/nova-3", "@cf/xai/grok-stt"),
+        free = true,
     ),
+    DEEPGRAM(
+        "deepgram", "Deepgram Nova", "Deepgram", "…", "https://console.deepgram.com/",
+        "nova-3", listOf("nova-3", "nova-2"),
+    ),
+    ELEVENLABS(
+        "elevenlabs", "ElevenLabs Scribe", "ElevenLabs", "sk_…", "https://elevenlabs.io/app/settings/api-keys",
+        "scribe_v2", listOf("scribe_v2", "scribe_v1"), free = true,
+    ),
+    OPENAI(
+        "openai", "OpenAI", "OpenAI", "sk-…", "https://platform.openai.com/api-keys",
+        "gpt-4o-mini-transcribe", listOf("gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"),
+    ),
+    /** N'importe quel serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper… */
+    CUSTOM("custom", "OpenAI API", "Custom", "…", "", "whisper-1", emptyList(), requiresKey = false, free = true),
+    /** Reconnaissance vocale fournie par le téléphone (Google, Samsung, Xiaomi…). */
+    SYSTEM("system", "Android", "Android", "", "", "system", emptyList(), requiresKey = false, free = true, cloud = false),
+    /** Whisper sur le téléphone, sans Internet. */
+    LOCAL("local", "Whisper", "Whisper", "", "", "local", emptyList(), requiresKey = false, free = true, cloud = false),
     APERTURE(
-        id = "aperture",
-        label = "Aperture Sciences",
-        shortLabel = "Aperture",
-        keyHint = "aucune clé",
-        docsUrl = "https://aperture-sciences.com/api/audio/transcribe",
-        defaultModel = "parakeet",
-        models = listOf("parakeet"),
-        requiresKey = false,
+        "aperture", "Aperture Science", "Aperture", "", "https://aperture-sciences.com",
+        "parakeet", listOf("parakeet"), requiresKey = false, free = true,
     );
 
+    /** Gemini suit la consigne lui-même ; les autres ne font qu'écrire ce qu'ils entendent. */
     val isSpeechToText: Boolean get() = this != GEMINI
 
     companion object {
@@ -77,18 +76,8 @@ enum class Provider(
  * ceux déjà stockés dans les réglages des versions précédentes : ne pas les
  * renommer, sinon les préférences existantes retombent sur AUTO.
  */
-enum class InsertMode(val label: String) {
-    /** Clavier JoynixScribe si actif, sinon accessibilité, presse-papiers en dernier recours. */
-    AUTO("Automatique"),
-
-    /** Uniquement le clavier IME JoynixScribe (commitText, le plus instantané). */
-    KEYBOARD("Clavier JoynixScribe"),
-
-    /** Accessibilité, écriture directe dans le champ focalisé. */
-    SET_TEXT("Champ focalisé"),
-
-    /** Accessibilité, collage via le presse-papiers. */
-    PASTE("Collage"),
+enum class InsertMode(@StringRes val label: Int) {
+    AUTO(R.string.insert_auto), KEYBOARD(R.string.insert_keyboard), SET_TEXT(R.string.insert_field), PASTE(R.string.insert_paste)
 }
 
 /**
@@ -98,30 +87,34 @@ enum class InsertMode(val label: String) {
  * Les noms STANDARD / RECORDER / RAW sont stockés tels quels dans les
  * réglages : ne pas les renommer.
  */
-enum class MicMode(val label: String, val description: String) {
-    /** Comportement historique : source reconnaissance vocale, traitement système inclus. */
-    STANDARD(
-        "Standard",
-        "Source reconnaissance vocale (repli micro générique). Le traitement du téléphone (antibruit, écho, gain) reste actif.",
-    ),
-
-    /** Source micro générique, comme l'enregistreur système, effets désactivés. */
-    RECORDER(
-        "Comme l'enregistreur",
-        "Source micro générique, comme l'enregistreur du téléphone, avec antibruit, annulation d'écho et gain automatique désactivés.",
-    ),
-
-    /** Source brute sans aucun traitement, si le téléphone la supporte. */
-    RAW(
-        "Brut, sans antibruit",
-        "Capture brute sans aucun traitement (repli micro générique si non supportée). Volume possiblement plus faible : parle à distance normale, le bruit ambiant est conservé.",
-    ),
+enum class MicMode(@StringRes val label: Int) {
+    STANDARD(R.string.mic_standard), RECORDER(R.string.mic_recorder), RAW(R.string.mic_raw)
 }
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("Système"),
-    DARK("Sombre"),
-    LIGHT("Clair"),
+enum class ThemeMode(@StringRes val label: Int) { SYSTEM(R.string.theme_system), DARK(R.string.theme_dark), LIGHT(R.string.theme_light) }
+
+/** Teinte et saturation d'où toute la palette est calculée (voir ui/theme). */
+enum class Palette(@StringRes val label: Int, val hue: Float, val chroma: Float) {
+    DYNAMIC(R.string.palette_dynamic, 12f, 0.9f),
+    PERSIMMON(R.string.palette_persimmon, 12f, 0.95f),
+    VIOLET(R.string.palette_violet, 258f, 0.8f),
+    OCEAN(R.string.palette_ocean, 212f, 0.85f),
+    FOREST(R.string.palette_forest, 160f, 0.7f),
+    GOLD(R.string.palette_gold, 40f, 0.9f),
+    GRAPHITE(R.string.palette_graphite, 250f, 0.08f),
+}
+
+enum class GlassLevel(@StringRes val label: Int, val veil: Float, val blur: Int) {
+    OFF(R.string.glass_off, 1f, 0), SOFT(R.string.glass_soft, 0.62f, 14), CLEAR(R.string.glass_clear, 0.34f, 7)
+}
+
+enum class MotionLevel(@StringRes val label: Int) { EXPRESSIVE(R.string.motion_expressive), CALM(R.string.motion_calm), NONE(R.string.motion_none) }
+
+/** Comment les fournisseurs se passent le relais. */
+enum class RelayMode(@StringRes val label: Int, @StringRes val hint: Int) {
+    RELAY(R.string.relay_relay, R.string.relay_relay_hint),
+    HEDGE(R.string.relay_hedge, R.string.relay_hedge_hint),
+    RACE(R.string.relay_race, R.string.relay_race_hint),
 }
 
 @Serializable
@@ -205,26 +198,21 @@ data class PromptPreset(
     }
 }
 
-enum class BubbleAccent(val label: String, val base: Long, val deep: Long, val glow: Long) {
-    VIOLET("Violet", 0xFF9E86FF, 0xFF4B2FBF, 0xFF7C5CFF),
-    MINT("Menthe", 0xFF7DE2D1, 0xFF0E7C6B, 0xFF2ED3B7),
-    CORAL("Corail", 0xFFFFA78F, 0xFFC9402B, 0xFFFF6B57),
-    AZURE("Azur", 0xFF8EC5FF, 0xFF1E5FB0, 0xFF3D9BFF),
-    SUNSET("Coucher", 0xFFFFC27A, 0xFFB3561E, 0xFFFF8A3D),
-    GRAPHITE("Graphite", 0xFFC6C2D6, 0xFF3A3848, 0xFF8B86A3),
+enum class BubbleAccent(val base: Long, val deep: Long, val glow: Long) {
+    PERSIMMON(0xFFFF8A65, 0xFFC5341A, 0xFFFF5A36),
+    VIOLET(0xFF9E86FF, 0xFF4B2FBF, 0xFF7C5CFF),
+    MINT(0xFF7DE2D1, 0xFF0E7C6B, 0xFF2ED3B7),
+    CORAL(0xFFFFA78F, 0xFFC9402B, 0xFFFF6B57),
+    AZURE(0xFF8EC5FF, 0xFF1E5FB0, 0xFF3D9BFF),
+    SUNSET(0xFFFFC27A, 0xFFB3561E, 0xFFFF8A3D),
+    GRAPHITE(0xFFC6C2D6, 0xFF3A3848, 0xFF8B86A3),
 }
 
-enum class BubbleIcon(val label: String) {
-    MIC("Micro"),
-    SPARK("Étincelle"),
-    WAVE("Onde"),
-    DOT("Point"),
-}
+enum class BubbleIcon(@StringRes val label: Int) { MIC(R.string.icon_mic), SPARK(R.string.icon_spark), WAVE(R.string.icon_wave), DOT(R.string.icon_dot) }
 
-enum class BubbleGesture(val label: String, val description: String) {
-    TAP("Tap", "Un tap pour démarrer, un tap pour arrêter"),
-    HOLD("Maintenir", "Maintiens la bulle pour parler, relâche pour envoyer"),
-}
+enum class BubbleGesture(@StringRes val label: Int) { TAP(R.string.gesture_tap), HOLD(R.string.gesture_hold) }
+
+enum class BubbleShape(@StringRes val label: Int) { CIRCLE(R.string.shape_circle), SQUIRCLE(R.string.shape_squircle), DROP(R.string.shape_drop) }
 
 @Serializable
 data class DictionaryEntry(
@@ -247,15 +235,18 @@ data class HistoryEntry(
     val injected: Boolean = true,
 )
 
+/** Tous les réglages, enregistrés d'un bloc. Un champ nouveau prend sa valeur par défaut. */
+@Serializable
 data class AppSettings(
-    val primary: Provider = Provider.GEMINI,
-    val fallbackEnabled: Boolean = true,
-    val fallbackTimeoutMs: Long = 3500L,
-    val hedgeEnabled: Boolean = false,
-    val hedgeDelayMs: Long = 650L,
-    val geminiModel: String = Provider.GEMINI.defaultModel,
-    val groqModel: String = Provider.GROQ.defaultModel,
-    val cloudflareModel: String = Provider.CLOUDFLARE.defaultModel,
+    /** Dans l'ordre de priorité. Le premier est le principal, les suivants prennent le relais. */
+    val order: List<Provider> = DEFAULT_ORDER,
+    val disabled: Set<Provider> = emptySet(),
+    val models: Map<Provider, String> = emptyMap(),
+    val customUrl: String = "",
+    val localModel: String = "",
+    val relay: RelayMode = RelayMode.HEDGE,
+    val hedgeDelayMs: Long = 1200L,
+    val dailyKeyRequestLimit: Int = 0,
     val language: String = "auto",
     val activePromptId: String = PromptDefaults.CLEAN_ID,
     val punctuation: Boolean = true,
@@ -264,44 +255,54 @@ data class AppSettings(
     val autoCapitalize: Boolean = true,
     val autoSpace: Boolean = true,
     val insertMode: InsertMode = InsertMode.AUTO,
-    /**
-     * Mode micro. Défaut RAW depuis la 3.0.1 : sur le Xiaomi 15 de test, le
-     * chemin voix (antibruit système) dégradait la dictée alors que
-     * l'enregistreur était propre. Comparaison A/B possible dans Réglages.
-     */
     val micMode: MicMode = MicMode.RAW,
+    /** Type et nom du micro préféré ; vide = le système choisit. */
+    val micDevice: String = "",
     val livePreview: Boolean = false,
     val previewIntervalMs: Long = 4000L,
-    /** Secours sans clé : Aperture Sciences, après échec des fournisseurs à clé. */
-    val apertureFallbackEnabled: Boolean = true,
-    /** Autorise Aperture sur les segments du mode streaming (pseudo-live). */
-    val apertureStreamingEnabled: Boolean = true,
-    val maxDurationSec: Int = 90,
+    val maxDurationSec: Int = 180,
+    val streamingMode: Boolean = false,
+    val geminiLiveEnabled: Boolean = true,
+    /** Style appliqué par une IA après un moteur qui n'écrit que ce qu'il entend. */
+    val formatting: Boolean = true,
+    val sendAppContext: Boolean = true,
+    val appAwarePrompts: Boolean = true,
+
+    val bubbleVisible: Boolean = true,
     val bubbleSizeDp: Int = 60,
     val bubbleOpacity: Float = 1f,
-    val bubbleAccent: BubbleAccent = BubbleAccent.VIOLET,
-    val bubbleIcon: BubbleIcon = BubbleIcon.MIC,
+    val bubbleAccent: BubbleAccent = BubbleAccent.PERSIMMON,
+    val bubbleIcon: BubbleIcon = BubbleIcon.WAVE,
+    val bubbleShape: BubbleShape = BubbleShape.CIRCLE,
     val bubbleGesture: BubbleGesture = BubbleGesture.TAP,
+    val bubbleSnap: Boolean = true,
+    /** S'efface pendant que l'on fait une capture d'écran. */
+    val hideOnCapture: Boolean = true,
+    /** Pastille portée par le service d'accessibilité : reste là où les fenêtres flottantes sont masquées. */
+    val bubbleReinforced: Boolean = false,
+
+    val keepAlive: Boolean = true,
+    val startOnBoot: Boolean = false,
     val haptics: Boolean = true,
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
-    val groqFormatting: Boolean = true,
-    /** Envoie le nom de l'app et du package dans les consignes. */
-    val sendAppContext: Boolean = true,
-    /** Choisit automatiquement un style dont appPackages correspond à l'app active. */
-    val appAwarePrompts: Boolean = true,
-    /** Transcrit au fil de la parole au lieu d'attendre la fin. */
-    val streamingMode: Boolean = false,
-    /**
-     * Streaming Gemini Live (WebSocket, gemini-transcribe-live-1) quand le
-     * mode streaming est actif et que Gemini est le fournisseur principal.
-     * Repli automatique sur le streaming par segments / fichier si Live échoue.
-     */
-    val geminiLiveEnabled: Boolean = true,
-    /** 0 = pas de plafond. Sinon, une clé est ignorée après N requêtes dans la journée. */
-    val dailyKeyRequestLimit: Int = 0,
+    val palette: Palette = Palette.PERSIMMON,
+    val glass: GlassLevel = GlassLevel.SOFT,
+    val motion: MotionLevel = MotionLevel.EXPRESSIVE,
+    val autoCheckUpdates: Boolean = true,
     val onboardingDone: Boolean = false,
-)
+) {
+    /** Les fournisseurs en service, dans l'ordre ; ceux d'une version plus récente que l'ordre enregistré suivent. */
+    val active: List<Provider> get() = (order + Provider.entries.filter { it !in order }).filter { it !in disabled }
+    val primary: Provider get() = active.firstOrNull() ?: Provider.APERTURE
+    fun model(p: Provider): String = models[p]?.takeIf { it.isNotBlank() } ?: p.defaultModel
+
+    companion object {
+        val DEFAULT_ORDER = listOf(
+            Provider.GROQ, Provider.GEMINI, Provider.MISTRAL, Provider.CLOUDFLARE, Provider.DEEPGRAM, Provider.ELEVENLABS,
+            Provider.OPENAI, Provider.CUSTOM, Provider.SYSTEM, Provider.LOCAL, Provider.APERTURE,
+        )
+    }
+}
 
 object PromptDefaults {
     const val CLEAN_ID = "clean"
@@ -327,7 +328,7 @@ object PromptDefaults {
         name = "Email pro",
         description = "Reformule en email professionnel clair, prêt à envoyer.",
         instructions = """
-            Transforme la dictée en email professionnel en français.
+            Transforme la dictée en email professionnel dans la langue parlée.
             Garde le sens, le destinataire implicite et les demandes. Structure : formule d'appel si pertinente,
             corps concis en paragraphes, formule de politesse courte.
             Corrige l'oral, les hésitations et les répétitions. Ton naturel, direct, sans flagornerie.
@@ -341,7 +342,7 @@ object PromptDefaults {
         name = "Notes structurées",
         description = "Transforme un flux parlé en notes courtes à puces.",
         instructions = """
-            Transforme la dictée en notes structurées en français.
+            Transforme la dictée en notes structurées, dans la langue parlée.
             Utilise des puces « • » et des sous-puces « – » si nécessaire. Une idée par ligne.
             Garde les chiffres, noms, dates et actions. Supprime les hésitations et les digressions.
             Pas d'introduction, pas de conclusion. Réponds uniquement avec les notes.

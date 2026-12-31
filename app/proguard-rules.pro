@@ -12,3 +12,15 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn org.joda.time.**
 -dontwarn com.google.crypto.tink.**
+# Liaison système : classes chargées par nom dans un autre processus ou par JNI.
+-keep class io.github.joynix28.hearing.** { *; }
+-keep class io.github.muntashirakon.** { *; }
+-keep class org.conscrypt.** { *; }
+-keep class org.bouncycastle.jcajce.provider.** { *; }
+-keep class org.bouncycastle.jce.provider.** { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn android.sun.**
+-dontwarn sun.security.**
+-dontwarn javax.naming.**

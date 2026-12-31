@@ -6,6 +6,28 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- Accordée seulement par la liaison système, si l'utilisateur la demande. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+
+    <uses-feature android:name="android.hardware.microphone" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
+    <!-- Shizuku et libadb demandent un Android plus récent que 9 : leurs appels sont gardés par la version. -->
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.api,rikka.shizuku.provider,rikka.shizuku.shared,rikka.shizuku.aidl,io.github.muntashirakon.adb" />
+
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    </queries>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -13,7 +35,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
-        android:name=".JoynixScribeApp"
+        android:name=".OpenFlowApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -21,15 +43,15 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.JoynixScribe.Starting"
-        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.OpenFlow.Starting"
+        android:networkSecurityConfig="@xml/network"
         tools:targetApi="35">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.JoynixScribe.Starting"
+            android:theme="@style/Theme.OpenFlow.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -40,8 +62,10 @@
         <service
             android:name=".service.FloatingBubbleService"
             android:exported="false"
-            android:foregroundServiceType="microphone"
-            android:stopWithTask="false" />
+            android:foregroundServiceType="microphone|specialUse"
+            android:stopWithTask="false">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Floating dictation button, waiting for the user" />
+        </service>
 
         <service
             android:name=".service.DictationAccessibilityService"
@@ -56,9 +80,6 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-        <!-- Clavier de dictée : écrit directement dans le champ actif
-             (commitText), voie la plus instantanée. Optionnel : l'app
-             fonctionne aussi via l'accessibilité sans changer de clavier. -->
         <service
             android:name=".service.JoynixKeyboardService"
             android:exported="true"
@@ -72,5 +93,129 @@
                 android:resource="@xml/method" />
         </service>
 
+        <!-- Fenêtre d'un instant : widgets, tuiles et raccourcis. -->
+        <activity
+            android:name=".QuickActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenFlow.Quick" />
+
+        <service android:name=".service.DictateTile" android:exported="true" android:icon="@drawable/ic_w_mic" android:label="@string/quick_dictate" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <service android:name=".service.BubbleTile" android:exported="true" android:icon="@drawable/ic_w_bubble" android:label="@string/quick_bubble" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+
+        <service android:name=".link.PairingService" android:exported="false" android:foregroundServiceType="shortService" />
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <receiver android:name=".system.UpdateReceiver" android:exported="false" />
+        <receiver android:name=".system.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".system.AdminReceiver" android:exported="true" android:label="@string/app_name" android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
+
+        <!-- widgets -->
+        <receiver android:name=".service.DictateWidget" android:exported="false" android:label="@string/quick_dictate">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dictate_widget" />
+        </receiver>
+        <receiver android:name=".service.DictatePillWidget" android:exported="false" android:label="@string/w_pill">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dictate_pill_widget" />
+        </receiver>
+        <receiver android:name=".service.BubbleWidget" android:exported="false" android:label="@string/quick_bubble">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bubble_widget" />
+        </receiver>
+        <receiver android:name=".service.BubblePillWidget" android:exported="false" android:label="@string/w_bubble_pill">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bubble_pill_widget" />
+        </receiver>
+        <receiver android:name=".service.ShowWidget" android:exported="false" android:label="@string/quick_show">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/show_widget" />
+        </receiver>
+        <receiver android:name=".service.HideWidget" android:exported="false" android:label="@string/quick_hide">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hide_widget" />
+        </receiver>
+        <receiver android:name=".service.ServiceWidget" android:exported="false" android:label="@string/quick_service">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/service_widget" />
+        </receiver>
+        <receiver android:name=".service.CopyWidget" android:exported="false" android:label="@string/quick_copy">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/copy_widget" />
+        </receiver>
+        <receiver android:name=".service.StyleWidget" android:exported="false" android:label="@string/quick_style">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/style_widget" />
+        </receiver>
+        <receiver android:name=".service.LanguageWidget" android:exported="false" android:label="@string/quick_language">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/language_widget" />
+        </receiver>
+        <receiver android:name=".service.ProviderWidget" android:exported="false" android:label="@string/quick_provider">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/provider_widget" />
+        </receiver>
+        <receiver android:name=".service.GestureWidget" android:exported="false" android:label="@string/quick_gesture">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/gesture_widget" />
+        </receiver>
+        <receiver android:name=".service.LiveWidget" android:exported="false" android:label="@string/quick_live">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/live_widget" />
+        </receiver>
+        <receiver android:name=".service.KeyboardWidget" android:exported="false" android:label="@string/quick_keyboard">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/keyboard_widget" />
+        </receiver>
+        <receiver android:name=".service.CaptureWidget" android:exported="false" android:label="@string/quick_capture">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/capture_widget" />
+        </receiver>
+        <receiver android:name=".service.BarWidget" android:exported="false" android:label="@string/w_bar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bar_widget" />
+        </receiver>
+        <receiver android:name=".service.TuneWidget" android:exported="false" android:label="@string/w_tune">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tune_widget" />
+        </receiver>
+        <receiver android:name=".service.LastWidget" android:exported="false" android:label="@string/widget_last">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/last_widget" />
+        </receiver>
+        <receiver android:name=".service.HistoryWidget" android:exported="false" android:label="@string/widget_history">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/history_widget" />
+        </receiver>
+        <receiver android:name=".service.DayWidget" android:exported="false" android:label="@string/widget_day">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/day_widget" />
+        </receiver>
+        <receiver android:name=".service.HealthWidget" android:exported="false" android:label="@string/widget_health">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/health_widget" />
+        </receiver>
+        <!-- /widgets -->
     </application>
 </manifest>

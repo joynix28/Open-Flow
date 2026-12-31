@@ -1,0 +1,305 @@
+app_name	Open Flow
+accessibility_label	Open Flow, écriture du texte dicté
+accessibility_description	Écrit votre dictée au curseur, dans l’application ouverte. Repère le champ actif et le nom de l’application. Si vous le demandez, regarde la touche volume bas pour effacer la pastille des captures d’écran. Rien n’est enregistré.
+ime_label	Open Flow, clavier de dictée
+notification_channel_service	Dictée
+notification_channel_results	Résultats et mises à jour
+tab_home	Dicter
+tab_providers	Moteurs
+tab_styles	Styles
+tab_settings	Réglages
+home_subtitle	Parlez, c’est écrit.
+home_hint	Touchez pour parler
+to_finish	À terminer
+bubble	Pastille flottante
+bubble_why	Dicter par-dessus toutes les applications
+no_key	Ajoutez une clé gratuite
+no_key_why	Groq ou Gemini : plus rapide et plus juste que les secours sans clé.
+styles	Styles
+history_empty	Vos dictées apparaîtront ici.
+history_clear	Effacer l’historique
+quick_dictate	Dicter
+quick_bubble	Pastille
+quick_show	Montrer la pastille
+quick_hide	Cacher la pastille
+quick_service	Open Flow
+quick_copy	Copier la dernière dictée
+quick_style	Style
+quick_language	Langue
+quick_provider	Moteur
+quick_gesture	Geste
+quick_live	Écrire en direct
+quick_keyboard	Clavier de dictée
+quick_capture	Capture sans pastille
+quick_open	Ouvrir
+state_ready	Prêt à écouter
+state_listening	Je vous écoute
+state_writing	J’écris…
+on	Activé
+off	Désactivé
+finish	Terminer
+cancel	Annuler
+stop	Arrêter
+close	Fermer
+retry	Réessayer
+back	Retour
+copy	Copier
+copied	Copié
+add	Ajouter
+edit	Modifier
+delete	Supprimer
+save	Enregistrer
+open	Ouvrir
+allow	Autoriser
+download	Télécharger
+up	Monter
+down	Descendre
+name	Nom
+notif_recording	Touchez Terminer quand vous avez fini.
+notif_visible	La pastille est à l’écran.
+notif_hidden	La pastille est cachée. Dictez d’ici.
+note_written	Écrit au curseur
+note_live	Écrit pendant que vous parliez
+note_copied	Aucun champ ouvert : texte copié
+note_partial	Le champ s’est fermé : la fin est copiée
+note_secure	Champ protégé : texte copié
+note_missing	%d passage(s) non transcrit(s)
+error_title	Ça n’a pas marché
+error_no_provider	Aucun moteur prêt. Ajoutez une clé dans Moteurs.
+error_silence	Je n’ai entendu personne parler.
+error_short	Trop court. Parlez au moins une seconde.
+error_key	%s refuse votre clé. Vérifiez-la dans Moteurs.
+error_quota	Quota atteint chez %s. Réessayez plus tard ou ajoutez un autre moteur.
+error_timeout	%s met trop de temps à répondre.
+error_network	Pas de connexion Internet.
+error_provider	%1$s : %2$s
+error_mic_permission	Autorisez le micro pour dicter.
+error_mic_busy	Micro indisponible. Fermez l’application qui l’utilise.
+need_accessibility	Demande l’accessibilité
+need_overlay	Autorisez l’affichage par-dessus les autres applications.
+providers_subtitle	Le premier répond, les suivants prennent le relais.
+relay	Relais
+relay_relay	Chacun son tour
+relay_relay_hint	Le suivant part seulement si le précédent échoue. Le plus économe.
+relay_hedge	Sans attendre
+relay_hedge_hint	Si le premier tarde, le deuxième part aussi. Le premier texte gagne.
+relay_race	Course
+relay_race_hint	Les deux premiers partent ensemble. Le plus rapide, et le plus gourmand en quota.
+patience	Attendre avant le relais
+priority	Priorité
+provider_system	Reconnaissance du téléphone
+provider_local	Whisper sur le téléphone
+provider_custom	Votre serveur
+provider_ready	Prêt
+provider_needs_key	Clé à ajouter
+provider_not_set	À configurer
+provider_free	Gratuit
+keys_count	%d clé(s)
+about_aperture	Sans clé ni compte. Moins précis : gardez-le en secours.
+about_system	Sans clé, avec la reconnaissance vocale installée sur le téléphone. Android 13 ou plus récent.
+about_local	Rien ne quitte le téléphone et rien n’est limité. Peut être lent, surtout avec le grand modèle.
+about_custom	Tout serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper. Adresse en https.
+model	Modèle
+local_base	Léger et rapide
+local_small	Équilibré
+local_turbo	Le plus juste
+local_impossible	Il faut un téléphone 64 bits et l’APK universel ou Android 12+.
+key_paste	Collez votre clé
+key_get	Obtenir une clé
+key_added	Clé ajoutée
+key_works	La clé marche
+key_test	Tester la clé
+key_resting	Au repos après un refus
+key_today	%d dictée(s) aujourd’hui
+key_short	Cette clé est trop courte.
+key_cloudflare	Écrivez accountId, une barre verticale, puis le jeton.
+key_many	Neuf clés au plus par moteur.
+key_known	Cette clé est déjà là.
+styles_subtitle	Ce que devient votre voix une fois écrite.
+style_new	Nouveau style
+instructions	Consigne donnée à l’IA
+style_apps	Applications où l’appliquer
+dictionary	Dictionnaire
+dictionary_why	Noms propres et mots que l’IA écrit mal.
+word	Mot entendu
+word_becomes	S’écrit
+set_look	Apparence
+set_look_text	Thème, couleurs, verre, animations
+set_bubble_text	Forme, geste, captures d’écran
+set_voice	Voix et micro
+set_voice_text	Micro, langue, écriture en direct
+set_text	Texte
+set_text_text	Ponctuation, mise en forme
+set_keyboard_text	Dicter partout, même sans pastille
+set_background	Arrière-plan
+set_background_text	Démarrage, batterie, fermetures
+set_link	Liaison système
+set_link_text	Shizuku ou liaison intégrée
+set_widgets	Widgets
+set_widgets_text	21 widgets et 2 tuiles
+set_updates	Mises à jour
+set_updates_text	Chercher et installer
+set_about	À propos
+set_about_text	Sauvegarde, code source
+theme	Thème
+theme_system	Automatique
+theme_dark	Sombre
+theme_light	Clair
+palette	Couleurs
+palette_dynamic	Fond d’écran
+palette_persimmon	Braise
+palette_violet	Violet
+palette_ocean	Océan
+palette_forest	Forêt
+palette_gold	Or
+palette_graphite	Graphite
+glass	Verre liquide
+glass_off	Aucun
+glass_soft	Doux
+glass_clear	Limpide
+glass_why	Sur la barre de navigation. Coupé en économie d’énergie.
+glass_old	Demande Android 12 ou plus récent.
+motion	Animations
+motion_expressive	Vives
+motion_calm	Calmes
+motion_none	Aucune
+haptics	Vibrations
+app_language	Langue de l’application
+color	Couleur
+shape	Forme
+shape_circle	Rond
+shape_squircle	Carré doux
+shape_drop	Goutte
+icon	Icône
+icon_mic	Micro
+icon_spark	Étincelle
+icon_wave	Onde
+icon_dot	Point
+size	Taille
+opacity	Opacité
+bubble_visible	Pastille à l’écran
+bubble_visible_why	Cachée, elle laisse la notification, les widgets et le clavier actifs.
+gesture_tap	Toucher, puis toucher
+gesture_hold	Maintenir pour parler
+bubble_snap	Ranger contre le bord
+bubble_capture	Absente des captures d’écran
+bubble_capture_why	Elle s’efface dès que vous touchez volume bas. Pour une capture par geste, utilisez le widget Capture sans pastille.
+bubble_reinforced	Pastille renforcée
+bubble_reinforced_why	Reste visible dans les applications qui masquent les fenêtres flottantes. Jamais d’écriture dans un mot de passe.
+microphones	Micros
+microphones_why	La liste suit ce que vous branchez.
+input_builtin	Intégré
+input_wired	Casque filaire
+input_bluetooth	Bluetooth
+input_usb	USB
+input_line	Entrée ligne
+mic_mode	Traitement du son
+mic_mode_why	Essayez-en un autre si l’IA vous comprend mal.
+mic_standard	Voix
+mic_recorder	Enregistreur
+mic_raw	Brut
+language_spoken	Langue parlée
+language_auto	Automatique
+live_why	Le texte s’écrit pendant que vous parlez, phrase par phrase.
+gemini_live_why	Encore plus direct quand Gemini est le premier moteur.
+max_duration	Durée maximale
+punctuation	Ponctuation
+capitals	Majuscules automatiques
+spaces	Espaces automatiques
+spoken_commands	Commandes parlées
+spoken_commands_why	« virgule », « à la ligne »… en français.
+french_typography	Typographie française
+formatting	Mettre en forme avec une IA
+formatting_why	Applique le style choisi après la transcription.
+app_context	Dire à l’IA où j’écris
+app_context_why	Seul le nom de l’application est envoyé.
+app_styles	Styles par application
+app_styles_why	Choisit seul le style lié à l’application ouverte.
+insert	Écrire dans les champs
+insert_why	Automatique essaie le clavier, puis l’accessibilité, puis la copie.
+insert_auto	Automatique
+insert_keyboard	Clavier
+insert_field	Direct
+insert_paste	Collage
+keyboard_enable	Activer le clavier
+keyboard_choose	Choisir le clavier
+keyboard_why	La voie la plus sûre, y compris dans les applications qui refusent les pastilles.
+keyboard_secure	Mot de passe : dictée coupée
+keyboard_switch	Changer de clavier
+keyboard_space	Espace
+keyboard_delete	Effacer
+keyboard_enter	Entrée
+start_on_boot	Démarrer avec le téléphone
+start_on_boot_why	La pastille revient après un redémarrage.
+keep_alive	Revenir si le système la ferme
+keep_alive_why	Android relance la pastille dès qu’il le peut.
+battery_why	Évite que le système ferme Open Flow.
+notifications_why	Pour dicter et cacher la pastille depuis le volet.
+admin	Administrateur du téléphone
+admin_why	Empêche les fermetures forcées. N’impose aucune règle au téléphone. À désactiver avant de désinstaller.
+autostart	Démarrage automatique
+autostart_why	HyperOS, ColorOS, HarmonyOS… ont leur propre réglage.
+perm_mic	Micro
+perm_mic_why	Pour vous entendre, seulement pendant une dictée.
+perm_overlay	Par-dessus les applications
+perm_overlay_why	Pour poser la pastille.
+perm_accessibility	Accessibilité
+perm_accessibility_why	Pour écrire au curseur sans changer de clavier.
+perm_notifications	Notifications
+perm_battery	Batterie sans restriction
+link_why	Facultatif. Pose d’un coup les autorisations d’arrière-plan, débloque les paramètres restreints et permet de changer de clavier d’un toucher.
+link_own	Sans Shizuku
+link_done	C’est fait. Tout est autorisé.
+link_failed	La liaison n’a pas abouti. Vérifiez le Wi-Fi et le débogage sans fil.
+shizuku_missing	Shizuku n’est pas installé.
+shizuku_get	Obtenir Shizuku
+shizuku_off	Shizuku est installé, mais arrêté.
+shizuku_ask	Shizuku attend votre accord.
+shizuku_ready	Shizuku est prêt.
+set_up	Tout régler
+own_step1	Dans les options développeur, activez le débogage sans fil.
+own_step2	Touchez Associer avec un code.
+own_step3	Tapez les six chiffres dans la notification d’Open Flow.
+own_start	Commencer
+pair_waiting	J’attends le code du débogage sans fil…
+pair_code	Tapez ici les six chiffres affichés.
+pair_enter	Taper le code
+pair_working	Liaison en cours…
+pair_refused	Code refusé. Rouvrez la fenêtre d’association.
+widgets_why	Touchez + pour poser un widget sur l’écran d’accueil. Tous changent de taille et suivent le thème.
+widget_pin_failed	Votre écran d’accueil refuse l’ajout direct. Appuyez longuement dessus, puis Widgets.
+widget_last	Dernière dictée
+widget_history	Historique
+widget_day	Aujourd’hui
+widget_day_text	%1$d dictées\n%2$d mots
+widget_health	État des autorisations
+w_pill	Dicter, large
+w_bubble_pill	Pastille, large
+w_bar	Barre de commandes
+w_tune	Barre de réglages
+update_look	Rechercher une mise à jour
+update_auto	Chercher chaque jour
+update_found	Version %s disponible
+update_tap	Touchez pour l’installer.
+update_install	Installer
+update_fetching	Téléchargement…
+update_installing	Installation…
+update_latest	Vous avez la dernière version.
+update_failed	La mise à jour n’a pas abouti.
+export	Enregistrer mes réglages
+export_why	Réglages, styles et dictionnaire. Jamais les clés.
+import_settings	Reprendre mes réglages
+import_done	Réglages repris
+import_failed	Ce fichier ne vient pas d’Open Flow.
+source_code	Code source
+about_ai	Fait avec une IA, et assumé
+about_ai_text	Claude a écrit le code avec joynix28, qui décide, essaie et répond de tout.
+on_hello	Votre voix devient du texte, dans toutes vos applications.
+on_perms	Autorisations
+on_perms_text	Seul le micro est obligatoire. Vous pourrez changer d’avis dans les réglages.
+on_key	Un moteur gratuit
+on_key_text	Créez une clé gratuite, puis collez-la ici. Sans clé, un secours moins précis prend la place.
+on_gesture	Votre geste
+on_gesture_text	Comment voulez-vous parler à la pastille ?
+on_next	Continuer
+on_done	C’est parti

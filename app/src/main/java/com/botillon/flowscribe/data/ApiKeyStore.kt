@@ -1,6 +1,8 @@
 package com.botillon.flowscribe.data
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.botillon.flowscribe.R
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -13,6 +15,8 @@ import kotlinx.serialization.json.Json
  * Stockage des clés API chiffré avec la clé maître du Keystore Android.
  * Jusqu'à 9 clés par fournisseur, rotation LRU et refroidissement automatique.
  */
+class KeyProblem(@StringRes val text: Int) : Exception()
+
 class ApiKeyStore(context: Context) {
 
     private val appContext = context.applicationContext
@@ -42,8 +46,8 @@ class ApiKeyStore(context: Context) {
     fun count(provider: Provider): Int = keys(provider).size
 
     fun usableKeys(provider: Provider, dailyLimit: Int = 0): List<ApiKeyEntry> {
-        if (!provider.requiresKey) {
-            return listOf(ApiKeyEntry(id = "no-key", label = "Sans clé", secret = "no-key"))
+        if (!provider.requiresKey && (provider != Provider.CUSTOM || count(provider) == 0)) {
+            return listOf(ApiKeyEntry(id = "no-key", label = "", secret = "no-key"))
         }
         return keys(provider)
         .filter {
@@ -56,20 +60,20 @@ class ApiKeyStore(context: Context) {
     }
 
     fun add(provider: Provider, label: String, secret: String): Result<ApiKeyEntry> = synchronized(lock) {
-        if (!provider.requiresKey) return Result.failure(IllegalArgumentException("Ce fournisseur ne nécessite aucune clé"))
+        if (!provider.requiresKey && provider != Provider.CUSTOM) return Result.failure(IllegalArgumentException())
         val cleaned = secret.trim()
-        if (cleaned.length < 8) return Result.failure(IllegalArgumentException("Clé trop courte"))
+        if (cleaned.length < 8) return Result.failure(KeyProblem(R.string.key_short))
         if (provider == Provider.CLOUDFLARE &&
             (!cleaned.contains('|') || cleaned.substringBefore('|').isBlank())
         ) {
             return Result.failure(
-                IllegalArgumentException("Format Cloudflare attendu : accountId|token"),
+                KeyProblem(R.string.key_cloudflare),
             )
         }
         val current = read(provider)
-        if (current.size >= MAX_KEYS) return Result.failure(IllegalStateException("Maximum $MAX_KEYS clés pour ${provider.label}"))
-        if (current.any { it.secret == cleaned }) return Result.failure(IllegalStateException("Cette clé existe déjà"))
-        val entry = ApiKeyEntry(label = label.trim().ifBlank { "Clé ${current.size + 1}" }, secret = cleaned)
+        if (current.size >= MAX_KEYS) return Result.failure(KeyProblem(R.string.key_many))
+        if (current.any { it.secret == cleaned }) return Result.failure(KeyProblem(R.string.key_known))
+        val entry = ApiKeyEntry(label = label.trim().ifBlank { "#${current.size + 1}" }, secret = cleaned)
         write(provider, current + entry)
         Result.success(entry)
     }

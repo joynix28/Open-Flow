@@ -14,6 +14,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.botillon.flowscribe.data.InsertMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -23,7 +24,7 @@ import kotlinx.coroutines.withContext
  * premier champ éditable venu, qui était la cause principale des insertions
  * « dans le vide » des versions précédentes.
  *
- * Voie principale recommandée en 3.0.0 : le clavier JoynixScribe
+ * Voie principale recommandée en 3.0.0 : le clavier OpenFlow
  * ([JoynixKeyboardService]). Ce service reste la voie sans changement de
  * clavier, et le repli automatique quand le clavier n'est pas actif.
  */
@@ -42,6 +43,9 @@ class DictationAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putBoolean("accessibility", true).apply()
+        filterKeys()
+        FloatingBubbleService.accessibilityChanged()
         Log.i(TAG, "Service d'accessibilité connecté")
     }
 
@@ -79,7 +83,39 @@ class DictationAccessibilityService : AccessibilityService() {
         pendingClipboardRestore = null
         lastFocusedField = null
         if (instance === this) instance = null
+        FloatingBubbleService.accessibilityChanged()
         super.onDestroy()
+    }
+
+    /** Volume bas est la première moitié d'une capture d'écran : c'est la seule touche regardée, jamais retenue. */
+    override fun onKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            FloatingBubbleService.hideForCapture(1_400L)
+        }
+        return false
+    }
+
+    /** Android ne nous envoie les touches que si l'option est active. */
+    fun filterKeys() {
+        com.botillon.flowscribe.OpenFlowApp.instance.appScope.launch {
+            com.botillon.flowscribe.OpenFlowApp.instance.settingsStore.settings.collect { s ->
+                if (instance !== this@DictationAccessibilityService) throw kotlinx.coroutines.CancellationException()
+                val want = s.hideOnCapture
+                mainHandler.post {
+                    val info = serviceInfo ?: return@post
+                    val flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+                    val next = if (want) info.flags or flag else info.flags and flag.inv()
+                    if (next != info.flags) { info.flags = next; serviceInfo = info }
+                }
+            }
+        }
+    }
+
+    /** Capture d'écran sans la pastille, par la fonction du système. */
+    fun captureCleanly(): Boolean {
+        FloatingBubbleService.hideForCapture(1_800L, always = true)
+        mainHandler.postDelayed({ performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT) }, 350L)
+        return true
     }
 
     /**
@@ -258,7 +294,7 @@ class DictationAccessibilityService : AccessibilityService() {
         pendingClipboardRestore?.let { mainHandler.removeCallbacks(it) }
         pendingClipboardRestore = null
 
-        clipboard.setPrimaryClip(ClipData.newPlainText("JoynixScribe", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Open Flow", text))
         runCatching { node.performAction(AccessibilityNodeInfo.ACTION_FOCUS) }
         var pasted = runCatching { node.performAction(AccessibilityNodeInfo.ACTION_PASTE) }
             .getOrDefault(false)

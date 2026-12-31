@@ -19,12 +19,14 @@ import android.view.Gravity
 import android.view.WindowManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
-import com.botillon.flowscribe.JoynixScribeApp
+import androidx.core.content.ContextCompat
+import com.botillon.flowscribe.OpenFlowApp
 import com.botillon.flowscribe.MainActivity
 import com.botillon.flowscribe.Permissions
+import com.botillon.flowscribe.QuickActivity
+import com.botillon.flowscribe.R
 import com.botillon.flowscribe.ai.EngineInput
 import com.botillon.flowscribe.ai.GeminiLiveClient
-import com.botillon.flowscribe.ai.Http
 import com.botillon.flowscribe.ai.EngineResult
 import com.botillon.flowscribe.ai.TranscriptionEngine
 import com.botillon.flowscribe.audio.AudioRecorder
@@ -52,6 +54,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -68,11 +72,15 @@ class FloatingBubbleService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     // Lazy : applicationContext n'est fiable qu'après onCreate.
     private val recorder by lazy { AudioRecorder(applicationContext) }
-    private val _state = MutableStateFlow(OverlayState())
-    val state: StateFlow<OverlayState> = _state.asStateFlow()
+    private val _state get() = shared
 
     private lateinit var windowManager: WindowManager
     private var overlay: BubbleOverlayView? = null
+    /** Le gestionnaire qui a posé la fenêtre : le nôtre, ou celui du service d'accessibilité. */
+    private var host: WindowManager? = null
+    private var reinforced = false
+    private var hiddenForCapture = false
+    private var stopJob: Job? = null
     private var params: WindowManager.LayoutParams? = null
 
     private lateinit var settingsStore: SettingsStore
@@ -106,6 +114,7 @@ class FloatingBubbleService : Service() {
     private var pendingStart = false
 
     @Volatile private var stopping = false
+    private var retriedMic = false
 
     // Mode streaming par segments (repli Groq / Cloudflare / Aperture…)
     private var committedText = ""
@@ -141,9 +150,10 @@ class FloatingBubbleService : Service() {
     override fun onCreate() {
         super.onCreate()
         setRunning(true)
+        current = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
-        val app = application as JoynixScribeApp
+        val app = application as OpenFlowApp
         settingsStore = app.settingsStore
         keyStore = app.keyStore
         engine = app.engine
@@ -152,63 +162,77 @@ class FloatingBubbleService : Service() {
         savedX = prefs.getInt("x", -1)
         savedY = prefs.getInt("y", -1)
 
+        shared.value = OverlayState()
         Notifications.ensureChannels(this)
-        val foregroundStarted = runCatching {
-            ServiceCompat.startForeground(
-                this,
-                Notifications.SERVICE_ID,
-                Notifications.bubble(this),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-            )
-        }.isSuccess
-
-        if (!foregroundStarted) {
+        if (!toForeground(microphone = true) && !toForeground(microphone = false)) {
             Log.w(TAG, "Impossible de démarrer le service au premier plan")
             stopSelf()
             return
         }
-
-        if (!Settings.canDrawOverlays(this)) {
-            Log.w(TAG, "Permission overlay absente")
-            stopSelf()
-            return
-        }
-
-        attachOverlay()
         observeSettings()
+        // La taille de la fenêtre découle de la phase, et de rien d'autre : aucun chemin ne peut
+        // plus revenir à la pastille en gardant la largeur du panneau.
+        scope.launch { _state.map { it.expanded }.distinctUntilChanged().collect { if (it) expand() else collapse() } }
     }
 
-    private fun attachOverlay() {
-        val view = BubbleOverlayView(this, state, actions())
+    /** Android 14+ refuse le type micro à qui n'est pas visible (démarrage du téléphone) : il est pris à la première dictée. */
+    private fun toForeground(microphone: Boolean): Boolean = runCatching {
+        val type = when {
+            microphone -> ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            Build.VERSION.SDK_INT >= 34 -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            else -> 0
+        }
+        ServiceCompat.startForeground(this, Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording), type)
+        micType = microphone
+    }.isSuccess
+    private var micType = false
+
+    /** Pose, retire ou change de fenêtre selon les réglages et les autorisations du moment. */
+    private fun syncOverlay() {
+        val accessibility = DictationAccessibilityService.instance.takeIf { settings.bubbleReinforced }
+        val possible = accessibility != null || Settings.canDrawOverlays(this)
+        val wanted = settings.bubbleVisible && possible
+        if (overlay != null && (!wanted || reinforced != (accessibility != null))) detachOverlay()
+        if (wanted && overlay == null) attachOverlay(accessibility)
+    }
+
+    private fun detachOverlay() {
+        overlay?.let { v -> runCatching { host?.removeViewImmediate(v.view) }; v.destroy() }
+        overlay = null
+        params = null
+    }
+
+    private fun attachOverlay(accessibility: DictationAccessibilityService?) {
+        reinforced = accessibility != null
+        host = (accessibility ?: this).getSystemService(WINDOW_SERVICE) as WindowManager
+        val view = BubbleOverlayView(accessibility ?: this, _state, actions())
         overlay = view
         val layout = WindowManager.LayoutParams(
-            collapsedSize(),
-            collapsedSize(),
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            collapsedSize(), collapsedSize(),
+            if (reinforced) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            val bounds = screenBounds()
-            if (savedX < 0 || savedY < 0) {
-                x = bounds.width() - collapsedSize() - dp(12)
-                y = (bounds.height() * 0.34f).roundToInt()
-            } else {
-                x = savedX.coerceIn(0, (bounds.width() - collapsedSize()).coerceAtLeast(0))
-                y = savedY.coerceIn(0, (bounds.height() - collapsedSize()).coerceAtLeast(0))
-            }
             windowAnimations = 0
         }
         params = layout
-        runCatching {
-            windowManager.addView(view.view, layout)
-            view.attach()
-        }.onFailure {
-            Log.e(TAG, "Ajout de la bulle impossible", it)
-            stopSelf()
+        place(layout)
+        runCatching { host?.addView(view.view, layout); view.attach() }.onFailure {
+            Log.e(TAG, "Pastille impossible", it)
+            overlay = null
+            params = null
         }
+        if (_state.value.expanded) expand()
+    }
+
+    /** Efface la pastille le temps d'une capture d'écran, puis la remet où elle était. */
+    private fun hideForCapture(ms: Long) {
+        val view = overlay?.view ?: return
+        hiddenForCapture = true
+        view.visibility = android.view.View.INVISIBLE
+        scope.launch { delay(ms); view.visibility = android.view.View.VISIBLE; hiddenForCapture = false }
     }
 
     private fun observeSettings() {
@@ -230,9 +254,9 @@ class FloatingBubbleService : Service() {
                         accessibilityConnected = DictationAccessibilityService.isConnected,
                     )
                 }
-                if (_state.value.phase == BubblePhase.IDLE) {
-                    resize(collapsedSize(), collapsedSize())
-                }
+                syncOverlay()
+                if (!_state.value.expanded) collapse()
+                updateNotification()
                 if (!settingsLoaded) {
                     settingsLoaded = true
                     if (pendingStart) {
@@ -248,7 +272,7 @@ class FloatingBubbleService : Service() {
         onTap = {
             when (_state.value.phase) {
                 BubblePhase.IDLE -> startRecording()
-                BubblePhase.RECORDING -> scope.launch { stopRecording() }
+                BubblePhase.RECORDING -> requestStop()
                 BubblePhase.RESULT, BubblePhase.ERROR, BubblePhase.MENU -> dismiss()
                 BubblePhase.PROCESSING -> Unit
             }
@@ -269,10 +293,10 @@ class FloatingBubbleService : Service() {
         },
         onPressEnd = { released ->
             if (settings.bubbleGesture == BubbleGesture.HOLD && recording) {
-                if (released) scope.launch { stopRecording() } else cancelDictation()
+                if (released) requestStop() else cancelDictation()
             }
         },
-        onStop = { scope.launch { stopRecording() } },
+        onStop = { requestStop() },
         onCancel = { cancelDictation() },
         onDismiss = { dismiss() },
         onCopy = { copyResult() },
@@ -281,12 +305,12 @@ class FloatingBubbleService : Service() {
         onCloseBubble = { stopSelf() },
         onSelectPrompt = { id ->
             scope.launch {
-                settingsStore.setActivePrompt(id)
+                settingsStore.update { copy(activePromptId = id) }
                 _state.update { it.copy(activePromptId = id) }
             }
         },
         onDrag = { dx, dy -> drag(dx, dy) },
-        onDragEnd = { snapToEdge() },
+        onDragEnd = { if (settings.bubbleSnap) snapToEdge() else remember() },
     )
 
     // ---------------------------------------------------------------- recording
@@ -301,12 +325,16 @@ class FloatingBubbleService : Service() {
             return
         }
         if (!Permissions.hasMicrophone(this)) {
-            showError("Autorise le micro dans JoynixScribe pour dicter.")
+            showError(getString(R.string.error_mic_permission))
             return
         }
-        // Pendant que l'utilisateur parle, on préchauffe les connexions
-        // fournisseurs pour gagner le handshake TLS à l'envoi.
-        Http.warmUpProviders()
+        // Sans fenêtre visible, Android rend un micro muet : on passe par une fenêtre d'un instant.
+        if (!micType && !toForeground(microphone = true)) {
+            if (!retriedMic) { retriedMic = true; runCatching { startActivity(QuickActivity.raw(this, Quick.DICTATE)) } } else { retriedMic = false; showError(getString(R.string.error_mic_busy)) }
+            return
+        }
+        retriedMic = false
+        engine.warmUp(settings)
         dismissJob?.cancel()
         val appContext = DictationAccessibilityService.instance?.currentAppContext()
         currentAppName = appContext?.first.orEmpty()
@@ -314,6 +342,7 @@ class FloatingBubbleService : Service() {
         _state.update {
             it.copy(
                 phase = BubblePhase.RECORDING,
+                byKeyboard = JoynixKeyboardService.isActive,
                 elapsedMs = 0,
                 level = 0f,
                 amplitudes = emptyList(),
@@ -331,9 +360,6 @@ class FloatingBubbleService : Service() {
             )
         }
         amplitudes.clear()
-        // En mode « maintenir », la fenêtre reste une bulle : le panneau ne doit
-        // pas casser le geste avant le relâchement du doigt.
-        if (settings.bubbleGesture != BubbleGesture.HOLD) expand()
 
         // Réinitialisation streaming / Live.
         committedText = ""
@@ -366,19 +392,19 @@ class FloatingBubbleService : Service() {
             null
         }
 
-        val started = recorder.start(scope, settings.micMode)
+        val started = recorder.start(scope, settings.micMode, settings.micDevice)
         if (!started) {
             recorder.pcmCallback = null
             live?.close()
             liveClient = null
             liveActive = false
-            showError("Micro indisponible. Vérifie qu'aucune autre app ne l'utilise.")
+            showError(getString(R.string.error_mic_busy))
             return
         }
         recording = true
         setDictationState(true, "")
         haptic(14)
-        updateNotification("Enregistrement en cours", "Appuyez sur ■ pour terminer")
+        updateNotification()
 
         if (settings.streamingMode && !liveActive) {
             streamJob?.cancel()
@@ -402,7 +428,8 @@ class FloatingBubbleService : Service() {
                 // Le panneau du clavier suit le partiel affiché dans la bulle.
                 _partialTextState.value = _state.value.partialText
                 if (recorder.elapsedMs >= settings.maxDurationSec * 1000L) {
-                    stopRecording()
+                    // Jamais directement : l'arrêt annule ce minuteur, et s'annulerait donc lui-même.
+                    requestStop()
                     break
                 }
             }
@@ -527,25 +554,9 @@ class FloatingBubbleService : Service() {
         return client
     }
 
-    private fun choosePrompt(): PromptPreset {
-        if (settings.appAwarePrompts && currentAppPackage.isNotBlank()) {
-            prompts.firstOrNull { it.matchesPackage(currentAppPackage) }?.let { return it }
-        }
-        return prompts.firstOrNull { it.id == settings.activePromptId }
-            ?: prompts.firstOrNull()
-            ?: PromptDefaults.builtIn.first()
-    }
+    private fun choosePrompt(): PromptPreset = TranscriptionEngine.choosePrompt(prompts, settings, currentAppPackage)
 
-    private fun languageCodesFor(language: String): List<String> = when (language) {
-        "fr" -> listOf("fr-FR")
-        "en" -> listOf("en-US")
-        "es" -> listOf("es-ES")
-        "de" -> listOf("de-DE")
-        "it" -> listOf("it-IT")
-        "pt" -> listOf("pt-PT")
-        "nl" -> listOf("nl-NL")
-        else -> emptyList()
-    }
+    private fun languageCodesFor(language: String): List<String> = LIVE_TAGS[language]?.let(::listOf).orEmpty()
 
     /** Partiel Live : bulle + zone de composition du clavier, jamais d'écriture définitive. */
     private fun onLiveInterim(interim: String) {
@@ -697,6 +708,11 @@ class FloatingBubbleService : Service() {
         }
     }
 
+    private fun requestStop() {
+        if (!recording || stopJob?.isActive == true) return
+        stopJob = scope.launch { stopRecording() }
+    }
+
     private suspend fun stopRecording() {
         if (!recording || stopping) return
         stopping = true
@@ -707,8 +723,7 @@ class FloatingBubbleService : Service() {
             timerJob?.cancel()
             previewJob?.cancel()
             _state.update { it.copy(phase = BubblePhase.PROCESSING) }
-            if (settings.bubbleGesture == BubbleGesture.HOLD) expand()
-            updateNotification("Transcription…", "Un seul appel, réponse rapide")
+            updateNotification()
             haptic(18)
 
             val wasLive = liveActive && !liveTakeoverSegments
@@ -753,7 +768,7 @@ class FloatingBubbleService : Service() {
                     _state.update { it.copy(phase = BubblePhase.IDLE, partialText = "") }
                     setDictationState(false, "")
                     updateNotification()
-                    showError("Dictée trop courte, réessaie en parlant un peu plus longtemps.")
+                    showError(getString(R.string.error_short))
                 }
                 else -> transcribe(recordingResult.wav)
             }
@@ -803,10 +818,7 @@ class FloatingBubbleService : Service() {
                 _state.update { it.copy(phase = BubblePhase.IDLE, partialText = "") }
                 setDictationState(false, "")
                 updateNotification()
-                showError(
-                    liveError?.let { "$it. Dictée trop courte pour le repli." }
-                        ?: "Aucune parole détectée, réessaie.",
-                )
+                showError(getString(R.string.error_short))
             }
             return
         }
@@ -828,21 +840,19 @@ class FloatingBubbleService : Service() {
         var copied = false
         when {
             liveUninsertedText.isBlank() -> {
-                note = "Écrit en direct (Gemini Live)"
+                note = getString(R.string.note_live)
             }
             liveInsertedText.isBlank() -> {
                 TextInserter.copyToClipboard(this, fullText)
                 copied = true
-                note = "Aucun champ actif · texte copié"
+                note = getString(R.string.note_copied)
             }
             else -> {
                 TextInserter.copyToClipboard(this, liveUninsertedText)
                 copied = true
-                note = "Début écrit en direct · fin copiée (champ perdu)"
+                note = getString(R.string.note_partial)
             }
         }
-        if (liveError != null) note += " · Live interrompu en cours de route"
-        if (liveStyleSimplified) note += " · Live (style simplifié)"
 
         showStreamResult(
             text = fullText,
@@ -905,7 +915,7 @@ class FloatingBubbleService : Service() {
                 _state.update { it.copy(phase = BubblePhase.IDLE, partialText = "") }
                 setDictationState(false, "")
                 updateNotification()
-                showError("Dictée trop courte, réessaie en parlant un peu plus longtemps.")
+                showError(getString(R.string.error_short))
             }
             return
         }
@@ -915,25 +925,19 @@ class FloatingBubbleService : Service() {
         var note: String
         var copied = false
         when {
-            uninserted.isBlank() -> note = "Écrit au fil de la parole"
+            uninserted.isBlank() -> note = getString(R.string.note_live)
             !insertedAny -> {
                 TextInserter.copyToClipboard(this, fullText)
                 copied = true
-                note = "Aucun champ actif · texte copié"
+                note = getString(R.string.note_copied)
             }
             else -> {
                 TextInserter.copyToClipboard(this, uninserted)
                 copied = true
-                note = "Début écrit · fin copiée (champ perdu)"
+                note = getString(R.string.note_partial)
             }
         }
-        if (liveTakeoverSegments) note += " · Live interrompu, segments en relais"
-        if (liveStyleSimplified && livePrefix.isNotBlank()) {
-            note += " · Live (style simplifié)"
-        }
-        if (streamFailedSegments > 0) {
-            note += " · $streamFailedSegments segment(s) non transcrit(s)"
-        }
+        if (streamFailedSegments > 0) note += " · " + getString(R.string.note_missing, streamFailedSegments)
 
         showStreamResult(
             text = fullText,
@@ -979,12 +983,11 @@ class FloatingBubbleService : Service() {
             )
         }
         setDictationState(false, "")
-        expand()
         haptic(if (copied) 10 else 22)
-        updateNotification("JoynixScribe est prêt", note.take(80))
+        updateNotification()
         if (copied) Notifications.result(this, text, copied = true)
 
-        val app = application as JoynixScribeApp
+        val app = application as OpenFlowApp
         app.appScope.launch {
             runCatching {
                 settingsStore.addHistory(
@@ -1195,12 +1198,11 @@ class FloatingBubbleService : Service() {
                 promptName = data.promptName,
             )
         }
-        expand()
         haptic(if (copied) 10 else 22)
-        updateNotification("JoynixScribe est prêt", "Dernière dictée : ${data.latencyMs / 1000.0} s")
+        updateNotification()
         if (copied) Notifications.result(this, data.text, copied = true)
 
-        val app = application as JoynixScribeApp
+        val app = application as OpenFlowApp
         app.appScope.launch {
             runCatching {
                 settingsStore.addHistory(
@@ -1231,9 +1233,8 @@ class FloatingBubbleService : Service() {
         _state.update {
             it.copy(phase = BubblePhase.ERROR, errorText = message, partialText = "")
         }
-        expand()
         haptic(30)
-        updateNotification("JoynixScribe — erreur", message.take(120))
+        updateNotification()
         dismissJob?.cancel()
         dismissJob = scope.launch {
             delay(7_000L)
@@ -1248,6 +1249,7 @@ class FloatingBubbleService : Service() {
 
     private fun cancelDictation() {
         recording = false
+        stopJob?.cancel()
         pendingStart = false
         timerJob?.cancel()
         previewJob?.cancel()
@@ -1295,7 +1297,6 @@ class FloatingBubbleService : Service() {
                 promptName = "",
             )
         }
-        collapse()
     }
 
     private fun openMenu() {
@@ -1303,21 +1304,20 @@ class FloatingBubbleService : Service() {
         _state.update {
             it.copy(phase = BubblePhase.MENU, accessibilityConnected = DictationAccessibilityService.isConnected)
         }
-        expand()
     }
 
     private fun copyResult() {
         val text = _state.value.resultText
         if (text.isBlank()) return
         copyToClipboard(text)
-        _state.update { it.copy(copied = true, insertionNote = "Texte copié") }
+        _state.update { it.copy(copied = true, insertionNote = getString(R.string.copied)) }
         Notifications.result(this, text, copied = true)
         haptic(10)
     }
 
     private fun copyToClipboard(text: String) = runCatching {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("JoynixScribe", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Open Flow", text))
     }
 
     private fun openApp() {
@@ -1330,43 +1330,38 @@ class FloatingBubbleService : Service() {
     // ---------------------------------------------------------------- window
 
     private fun expand() {
-        if (params == null) return
+        val p = params ?: return
         val bounds = screenBounds()
-        val width = dp(PANEL_WIDTH_DP)
-        val current = params ?: return
-        if (current.width != width) {
-            current.width = width
-            current.height = WindowManager.LayoutParams.WRAP_CONTENT
-        }
-        val anchorX = if (savedX >= 0) savedX else current.x
-        val anchorY = if (savedY >= 0) savedY else current.y
-        val centerX = anchorX + collapsedSize() / 2
-        current.x = (centerX - width / 2).coerceIn(dp(8), (bounds.width() - width - dp(8)).coerceAtLeast(dp(8)))
-        current.y = anchorY.coerceIn(dp(12), (bounds.height() - dp(390)).coerceAtLeast(dp(12)))
+        val width = dp(PANEL_WIDTH_DP).coerceAtMost(bounds.width() - dp(16))
+        val center = p.x + p.width / 2
+        p.width = width
+        p.height = WindowManager.LayoutParams.WRAP_CONTENT
+        p.x = (center - width / 2).coerceIn(dp(8), (bounds.width() - width - dp(8)).coerceAtLeast(dp(8)))
+        p.y = p.y.coerceIn(dp(12), (bounds.height() - dp(390)).coerceAtLeast(dp(12)))
         updateLayout()
     }
 
     private fun collapse() {
-        if (params == null) return
-        val bounds = screenBounds()
-        val current = params ?: return
-        current.width = collapsedSize()
-        current.height = collapsedSize()
-        current.x = savedX.coerceIn(0, (bounds.width() - collapsedSize()).coerceAtLeast(0))
-        current.y = savedY.coerceIn(0, (bounds.height() - collapsedSize()).coerceAtLeast(0))
-        if (savedX < 0 || savedY < 0) {
-            current.x = bounds.width() - collapsedSize() - dp(12)
-            current.y = (bounds.height() * 0.34f).roundToInt()
-        }
+        val p = params ?: return
+        p.width = collapsedSize()
+        p.height = collapsedSize()
+        place(p)
         updateLayout()
     }
 
-    private fun resize(width: Int, height: Int) {
-        val current = params ?: return
-        if (current.width == width && current.height == height) return
-        current.width = width
-        current.height = height
-        updateLayout()
+    /** Remet la pastille à sa place retenue, sans sortir de l'écran (rotation, écran pliable). */
+    private fun place(p: WindowManager.LayoutParams) {
+        val bounds = screenBounds()
+        val size = collapsedSize()
+        val x = if (savedX < 0) bounds.width() - size - dp(12) else savedX
+        val y = if (savedY < 0) (bounds.height() * 0.34f).roundToInt() else savedY
+        p.x = x.coerceIn(0, (bounds.width() - size).coerceAtLeast(0))
+        p.y = y.coerceIn(0, (bounds.height() - size).coerceAtLeast(0))
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!_state.value.expanded) { if (savedX > dp(40)) savedX = -1; collapse() } else expand()
     }
 
     private fun drag(dx: Float, dy: Float) {
@@ -1389,13 +1384,18 @@ class FloatingBubbleService : Service() {
         savedY = current.y
         val startX = current.x
         val animator = android.animation.ValueAnimator.ofInt(startX, savedX).apply {
-            duration = 160L
+            duration = 420L
+            interpolator = android.view.animation.OvershootInterpolator(1.4f)
             addUpdateListener { animation ->
                 current.x = animation.animatedValue as Int
                 updateLayout()
             }
         }
         animator.start()
+        remember()
+    }
+
+    private fun remember() {
         getSharedPreferences("flowscribe_bubble", MODE_PRIVATE)
             .edit()
             .putInt("x", savedX)
@@ -1406,7 +1406,7 @@ class FloatingBubbleService : Service() {
     private fun updateLayout() {
         val view = overlay?.view ?: return
         val current = params ?: return
-        runCatching { windowManager.updateViewLayout(view, current) }
+        runCatching { host?.updateViewLayout(view, current) }
     }
 
     private fun collapsedSize(): Int = dp(settings.bubbleSizeDp + 8)
@@ -1421,16 +1421,8 @@ class FloatingBubbleService : Service() {
 
     // ---------------------------------------------------------------- misc
 
-    private fun updateNotification(
-        title: String = getString(com.botillon.flowscribe.R.string.notification_service_title),
-        text: String = getString(com.botillon.flowscribe.R.string.notification_service_text),
-    ) {
-        runCatching {
-            NotificationManagerCompat.from(this).notify(
-                Notifications.SERVICE_ID,
-                Notifications.bubble(this, title, text, recording),
-            )
-        }
+    private fun updateNotification() {
+        runCatching { NotificationManagerCompat.from(this).notify(Notifications.SERVICE_ID, Notifications.bubble(this, settings.bubbleVisible, recording)) }
     }
 
     private fun haptic(durationMs: Long) {
@@ -1456,22 +1448,25 @@ class FloatingBubbleService : Service() {
         when (intent?.action) {
             // Historique : ferme la bulle (notification, écran d'accueil).
             ACTION_STOP -> stopSelf()
-            // Dictée pilotée par le clavier JoynixScribe.
+            // Dictée pilotée par le clavier OpenFlow.
             ACTION_START_DICTATION -> {
                 if (!recording) startRecording()
             }
             ACTION_STOP_DICTATION -> {
-                if (recording) scope.launch { stopRecording() }
+                requestStop()
             }
             ACTION_TOGGLE_DICTATION -> {
-                if (recording) scope.launch { stopRecording() } else startRecording()
+                if (recording) requestStop() else startRecording()
             }
+            ACTION_CANCEL_DICTATION -> cancelDictation()
         }
-        return START_NOT_STICKY
+        // Relancé par Android si la mémoire manque : la pastille revient d'elle-même.
+        return if (settings.keepAlive && intent?.action != ACTION_STOP) START_STICKY else START_NOT_STICKY
     }
 
     override fun onDestroy() {
         setRunning(false)
+        if (current === this) current = null
         setDictationState(false, "")
         liveClient?.close()
         liveClient = null
@@ -1483,23 +1478,40 @@ class FloatingBubbleService : Service() {
         transcribeJob?.cancel()
         dismissJob?.cancel()
         recorder.cancel()
-        overlay?.let { view ->
-            runCatching { windowManager.removeView(view.view) }
-            view.destroy()
-        }
-        overlay = null
+        detachOverlay()
+        shared.value = OverlayState(settings = settings)
         scope.cancel()
         super.onDestroy()
     }
 
     companion object {
         private const val TAG = "FlowScribeBubble"
-        private const val PANEL_WIDTH_DP = 304
+        private const val PANEL_WIDTH_DP = 312
+        private val LIVE_TAGS = mapOf(
+            "fr" to "fr-FR", "en" to "en-US", "es" to "es-ES", "de" to "de-DE", "it" to "it-IT", "pt" to "pt-PT", "nl" to "nl-NL", "ru" to "ru-RU",
+            "ar" to "ar-EG", "hi" to "hi-IN", "zh" to "cmn-CN", "ja" to "ja-JP", "ko" to "ko-KR", "tr" to "tr-TR", "pl" to "pl-PL", "uk" to "uk-UA",
+        )
+
+        /** L'état de la dictée, suivi par la pastille, l'application, le clavier et les widgets. */
+        private val shared = MutableStateFlow(OverlayState())
+        val live: StateFlow<OverlayState> = shared.asStateFlow()
+        @Volatile private var current: FloatingBubbleService? = null
+
+        fun start(ctx: Context, action: String? = null): Boolean =
+            runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, FloatingBubbleService::class.java).setAction(action)) }.isSuccess
+
+        fun stop(ctx: Context) { runCatching { ctx.stopService(Intent(ctx, FloatingBubbleService::class.java)) } }
+
+        /** L'accessibilité vient de s'allumer ou de s'éteindre : la pastille renforcée en dépend. */
+        fun accessibilityChanged() { current?.let { it.scope.launch { it.syncOverlay() } } }
+
+        fun hideForCapture(ms: Long, always: Boolean = false) { current?.let { it.scope.launch { if (always || it.settings.hideOnCapture) it.hideForCapture(ms) } } }
+        const val ACTION_CANCEL_DICTATION = "com.botillon.flowscribe.CANCEL_DICTATION"
 
         /** Ferme la bulle (action historique, ne pas renommer). */
         const val ACTION_STOP = "com.botillon.flowscribe.STOP_BUBBLE"
 
-        /** Démarre une dictée (clavier JoynixScribe). */
+        /** Démarre une dictée (clavier OpenFlow). */
         const val ACTION_START_DICTATION = "com.botillon.flowscribe.START_DICTATION"
 
         /** Arrête la dictée en cours et insère le texte. */
@@ -1520,7 +1532,7 @@ class FloatingBubbleService : Service() {
         /** Seuil RMS de détection de parole sur les 300 dernières ms. */
         private const val SPEECH_RMS_THRESHOLD = 0.015f
 
-        // État de dictée exposé au panneau du clavier JoynixScribe.
+        // État de dictée exposé au panneau du clavier OpenFlow.
         private val _recordingState = MutableStateFlow(false)
         val recordingState: StateFlow<Boolean> = _recordingState.asStateFlow()
 
@@ -1537,6 +1549,7 @@ class FloatingBubbleService : Service() {
         fun setRunning(value: Boolean) {
             isRunning = value
             _running.value = value
+            OpenFlowApp.instance.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putBoolean("running", value).apply()
         }
     }
 }

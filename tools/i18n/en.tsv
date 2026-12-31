@@ -1,0 +1,305 @@
+app_name	Open Flow
+accessibility_label	Open Flow, dictated text input
+accessibility_description	Types your dictation at the cursor in the app you are using. Finds the active field and the name of the app. If you ask for it, watches the volume down key to keep the bubble out of screenshots. Nothing is stored.
+ime_label	Open Flow dictation keyboard
+notification_channel_service	Dictation
+notification_channel_results	Results and updates
+tab_home	Dictate
+tab_providers	Engines
+tab_styles	Styles
+tab_settings	Settings
+home_subtitle	Speak. It’s written.
+home_hint	Tap to speak
+to_finish	To finish
+bubble	Floating bubble
+bubble_why	Dictate on top of every app
+no_key	Add a free key
+no_key_why	Groq or Gemini: faster and more accurate than the keyless fallbacks.
+styles	Styles
+history_empty	Your dictations will show up here.
+history_clear	Clear history
+quick_dictate	Dictate
+quick_bubble	Bubble
+quick_show	Show bubble
+quick_hide	Hide bubble
+quick_service	Open Flow
+quick_copy	Copy last dictation
+quick_style	Style
+quick_language	Language
+quick_provider	Engine
+quick_gesture	Gesture
+quick_live	Live typing
+quick_keyboard	Dictation keyboard
+quick_capture	Clean screenshot
+quick_open	Open
+state_ready	Ready to listen
+state_listening	Listening
+state_writing	Writing…
+on	On
+off	Off
+finish	Finish
+cancel	Cancel
+stop	Stop
+close	Close
+retry	Try again
+back	Back
+copy	Copy
+copied	Copied
+add	Add
+edit	Edit
+delete	Delete
+save	Save
+open	Open
+allow	Allow
+download	Download
+up	Move up
+down	Move down
+name	Name
+notif_recording	Tap Finish when you are done.
+notif_visible	The bubble is on screen.
+notif_hidden	The bubble is hidden. Dictate from here.
+note_written	Written at the cursor
+note_live	Written while you spoke
+note_copied	No open field: text copied
+note_partial	The field closed: the rest is copied
+note_secure	Protected field: text copied
+note_missing	%d part(s) not transcribed
+error_title	That didn’t work
+error_no_provider	No engine is ready. Add a key in Engines.
+error_silence	I didn’t hear anyone speak.
+error_short	Too short. Speak for at least one second.
+error_key	%s refuses your key. Check it in Engines.
+error_quota	%s quota reached. Try later or add another engine.
+error_timeout	%s is taking too long to answer.
+error_network	No internet connection.
+error_provider	%1$s: %2$s
+error_mic_permission	Allow the microphone to dictate.
+error_mic_busy	Microphone unavailable. Close the app that is using it.
+need_accessibility	Needs accessibility
+need_overlay	Allow display over other apps.
+providers_subtitle	The first one answers, the next ones take over.
+relay	Relay
+relay_relay	One at a time
+relay_relay_hint	The next one starts only if the previous one fails. Uses the least quota.
+relay_hedge	Without waiting
+relay_hedge_hint	If the first is slow, the second starts too. The first text wins.
+relay_race	Race
+relay_race_hint	The first two start together. Fastest, but uses the most quota.
+patience	Wait before relay
+priority	Priority
+provider_system	Phone speech recognition
+provider_local	Whisper on the phone
+provider_custom	Your server
+provider_ready	Ready
+provider_needs_key	Key needed
+provider_not_set	Not set up
+provider_free	Free
+keys_count	%d key(s)
+about_aperture	No key, no account. Less accurate: keep it as a fallback.
+about_system	No key, using the speech recognition installed on the phone. Android 13 or later.
+about_local	Nothing leaves the phone and nothing is limited. Can be slow, especially the large model.
+about_custom	Any OpenAI-compatible server: whisper.cpp, LocalAI, faster-whisper. Address in https.
+model	Model
+local_base	Light and fast
+local_small	Balanced
+local_turbo	Most accurate
+local_impossible	Needs a 64-bit phone and the universal or Android 12+ APK.
+key_paste	Paste your key
+key_get	Get a key
+key_added	Key added
+key_works	The key works
+key_test	Test the key
+key_resting	Resting after a refusal
+key_today	%d dictation(s) today
+key_short	This key is too short.
+key_cloudflare	Type accountId, a vertical bar, then the token.
+key_many	Nine keys per engine at most.
+key_known	This key is already there.
+styles_subtitle	What your voice becomes once written.
+style_new	New style
+instructions	Instructions for the AI
+style_apps	Apps where it applies
+dictionary	Dictionary
+dictionary_why	Names and words the AI gets wrong.
+word	Word heard
+word_becomes	Written as
+set_look	Appearance
+set_look_text	Theme, colours, glass, motion
+set_bubble_text	Shape, gesture, screenshots
+set_voice	Voice and microphone
+set_voice_text	Microphone, language, live typing
+set_text	Text
+set_text_text	Punctuation, formatting
+set_keyboard_text	Dictate anywhere, even without the bubble
+set_background	Background
+set_background_text	Startup, battery, app closures
+set_link	System link
+set_link_text	Shizuku or built-in link
+set_widgets	Widgets
+set_widgets_text	21 widgets and 2 tiles
+set_updates	Updates
+set_updates_text	Find and install
+set_about	About
+set_about_text	Backup, source code
+theme	Theme
+theme_system	Automatic
+theme_dark	Dark
+theme_light	Light
+palette	Colours
+palette_dynamic	Wallpaper
+palette_persimmon	Ember
+palette_violet	Violet
+palette_ocean	Ocean
+palette_forest	Forest
+palette_gold	Gold
+palette_graphite	Graphite
+glass	Liquid glass
+glass_off	None
+glass_soft	Soft
+glass_clear	Clear
+glass_why	On the navigation bar. Off in battery saver.
+glass_old	Needs Android 12 or later.
+motion	Motion
+motion_expressive	Lively
+motion_calm	Calm
+motion_none	None
+haptics	Vibration
+app_language	App language
+color	Colour
+shape	Shape
+shape_circle	Circle
+shape_squircle	Soft square
+shape_drop	Drop
+icon	Icon
+icon_mic	Microphone
+icon_spark	Spark
+icon_wave	Wave
+icon_dot	Dot
+size	Size
+opacity	Opacity
+bubble_visible	Bubble on screen
+bubble_visible_why	When hidden, the notification, widgets and keyboard still work.
+gesture_tap	Tap, then tap
+gesture_hold	Hold to speak
+bubble_snap	Snap to the edge
+bubble_capture	Hidden from screenshots
+bubble_capture_why	It fades as soon as you press volume down. For gesture screenshots, use the Clean screenshot widget.
+bubble_reinforced	Reinforced bubble
+bubble_reinforced_why	Stays visible in apps that hide floating windows. Never types into a password.
+microphones	Microphones
+microphones_why	The list follows what you plug in.
+input_builtin	Built-in
+input_wired	Wired headset
+input_bluetooth	Bluetooth
+input_usb	USB
+input_line	Line in
+mic_mode	Sound processing
+mic_mode_why	Try another one if the AI misunderstands you.
+mic_standard	Voice
+mic_recorder	Recorder
+mic_raw	Raw
+language_spoken	Spoken language
+language_auto	Automatic
+live_why	Text appears while you speak, sentence by sentence.
+gemini_live_why	Even more immediate when Gemini is the first engine.
+max_duration	Maximum length
+punctuation	Punctuation
+capitals	Automatic capitals
+spaces	Automatic spaces
+spoken_commands	Spoken commands
+spoken_commands_why	French only: “virgule”, “à la ligne”…
+french_typography	French typography
+formatting	Format with an AI
+formatting_why	Applies the chosen style after transcription.
+app_context	Tell the AI where I’m writing
+app_context_why	Only the name of the app is sent.
+app_styles	Styles per app
+app_styles_why	Picks the style linked to the open app.
+insert	Writing into fields
+insert_why	Automatic tries the keyboard, then accessibility, then copying.
+insert_auto	Automatic
+insert_keyboard	Keyboard
+insert_field	Direct
+insert_paste	Paste
+keyboard_enable	Enable the keyboard
+keyboard_choose	Choose keyboard
+keyboard_why	The most reliable way, including in apps that refuse bubbles.
+keyboard_secure	Password: dictation off
+keyboard_switch	Switch keyboard
+keyboard_space	Space
+keyboard_delete	Delete
+keyboard_enter	Enter
+start_on_boot	Start with the phone
+start_on_boot_why	The bubble comes back after a restart.
+keep_alive	Come back if the system closes it
+keep_alive_why	Android restarts the bubble as soon as it can.
+battery_why	Keeps the system from closing Open Flow.
+notifications_why	To dictate and hide the bubble from the shade.
+admin	Device admin
+admin_why	Prevents forced closures. Sets no rules on the phone. Turn off before uninstalling.
+autostart	Autostart
+autostart_why	HyperOS, ColorOS, HarmonyOS… have their own setting.
+perm_mic	Microphone
+perm_mic_why	To hear you, only while dictating.
+perm_overlay	Display over apps
+perm_overlay_why	To show the bubble.
+perm_accessibility	Accessibility
+perm_accessibility_why	To type at the cursor without switching keyboard.
+perm_notifications	Notifications
+perm_battery	Unrestricted battery
+link_why	Optional. Grants background permissions in one go, unlocks restricted settings and lets you switch keyboards with one tap.
+link_own	Without Shizuku
+link_done	Done. Everything is allowed.
+link_failed	The link failed. Check Wi-Fi and wireless debugging.
+shizuku_missing	Shizuku is not installed.
+shizuku_get	Get Shizuku
+shizuku_off	Shizuku is installed but stopped.
+shizuku_ask	Shizuku needs your approval.
+shizuku_ready	Shizuku is ready.
+set_up	Set everything up
+own_step1	In developer options, turn on wireless debugging.
+own_step2	Tap Pair device with pairing code.
+own_step3	Type the six digits in the Open Flow notification.
+own_start	Start
+pair_waiting	Waiting for the wireless debugging code…
+pair_code	Type the six digits shown here.
+pair_enter	Enter code
+pair_working	Linking…
+pair_refused	Code refused. Open the pairing window again.
+widgets_why	Tap + to place a widget on the home screen. They all resize and follow the theme.
+widget_pin_failed	Your home screen refuses direct adding. Long-press it, then Widgets.
+widget_last	Last dictation
+widget_history	History
+widget_day	Today
+widget_day_text	%1$d dictations\n%2$d words
+widget_health	Permission check
+w_pill	Dictate, wide
+w_bubble_pill	Bubble, wide
+w_bar	Command bar
+w_tune	Settings bar
+update_look	Check for updates
+update_auto	Check every day
+update_found	Version %s available
+update_tap	Tap to install.
+update_install	Install
+update_fetching	Downloading…
+update_installing	Installing…
+update_latest	You have the latest version.
+update_failed	The update didn’t complete.
+export	Save my settings
+export_why	Settings, styles and dictionary. Never the keys.
+import_settings	Restore my settings
+import_done	Settings restored
+import_failed	This file does not come from Open Flow.
+source_code	Source code
+about_ai	Made with an AI, openly
+about_ai_text	Claude wrote the code with joynix28, who decides, tests and answers for all of it.
+on_hello	Your voice becomes text, in all your apps.
+on_perms	Permissions
+on_perms_text	Only the microphone is required. You can change your mind in the settings.
+on_key	A free engine
+on_key_text	Create a free key, then paste it here. Without a key, a less accurate fallback steps in.
+on_gesture	Your gesture
+on_gesture_text	How do you want to talk to the bubble?
+on_next	Continue
+on_done	Let’s go

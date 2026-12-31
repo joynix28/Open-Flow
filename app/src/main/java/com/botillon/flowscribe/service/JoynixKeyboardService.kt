@@ -1,38 +1,31 @@
 package com.botillon.flowscribe.service
 
-import android.content.Intent
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.StateListDrawable
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.InputType
-import android.text.TextUtils
 import android.util.Log
-import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.botillon.flowscribe.Permissions
+import com.botillon.flowscribe.QuickActivity
+import com.botillon.flowscribe.R
+import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Résultat d'une écriture via le clavier JoynixScribe. */
+/** Résultat d'une écriture via le clavier OpenFlow. */
 enum class ImeResult { SUCCESS, INACTIVE, SECURE_FIELD, FAILED }
 
 /**
- * Clavier de dictée JoynixScribe (IME).
+ * Clavier de dictée OpenFlow (IME).
  *
  * C'est la voie d'écriture la plus fiable et la plus instantanée : le texte
  * est commité directement dans le champ actif via [InputConnection.commitText],
@@ -45,8 +38,6 @@ enum class ImeResult { SUCCESS, INACTIVE, SECURE_FIELD, FAILED }
  * Les champs mot de passe sont refusés.
  */
 class JoynixKeyboardService : InputMethodService() {
-
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     @Volatile
     private var editorBound = false
@@ -63,34 +54,18 @@ class JoynixKeyboardService : InputMethodService() {
     private var composingActive = false
     private var composingPrefix = ""
 
-    private var statusView: TextView? = null
-    private var dictateButton: Button? = null
-    private var recordingNow = false
-    private var partialNow = ""
-
     override fun onCreate() {
         super.onCreate()
         instance = this
-        scope.launch {
-            FloatingBubbleService.recordingState.collect { recording ->
-                recordingNow = recording
-                refreshPanel()
-            }
-        }
-        scope.launch {
-            FloatingBubbleService.partialTextState.collect { partial ->
-                partialNow = partial
-                refreshPanel()
-            }
-        }
-        Log.i(TAG, "Clavier JoynixScribe créé")
+        owner.onCreate(); owner.onStart(); owner.onResume()
+        Log.i(TAG, "Clavier OpenFlow créé")
     }
 
     override fun onDestroy() {
         if (instance === this) instance = null
         editorBound = false
         viewShown = false
-        scope.cancel()
+        owner.onPause(); owner.onStop(); owner.onDestroy()
         super.onDestroy()
     }
 
@@ -132,200 +107,54 @@ class JoynixKeyboardService : InputMethodService() {
 
     // ------------------------------------------------------------- panneau
 
+    private val owner = OverlayLifecycleOwner()
+    private val secure = MutableStateFlow(false)
+
     override fun onCreateInputView(): View {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(COLOR_BACKGROUND)
-                cornerRadii = floatArrayOf(
-                    dp(24).toFloat(), dp(24).toFloat(),
-                    dp(24).toFloat(), dp(24).toFloat(),
-                    0f, 0f, 0f, 0f,
+        // Compose cherche ses propriétaires à la racine de la fenêtre du clavier.
+        window?.window?.decorView?.let { root ->
+            root.setViewTreeLifecycleOwner(owner)
+            root.setViewTreeViewModelStoreOwner(owner)
+            root.setViewTreeSavedStateRegistryOwner(owner)
+        }
+        return ComposeView(this).apply {
+            setContent {
+                KeyboardPanel(
+                    secure = secure.collectAsState().value,
+                    onDictate = ::toggleDictation,
+                    onType = ::type,
+                    onBackspace = ::onBackspaceKey,
+                    onEnter = ::onEnterKey,
+                    onSwitch = ::leave,
                 )
-                setStroke(dp(1), COLOR_BORDER)
             }
-            setPadding(dp(16), dp(14), dp(16), dp(18))
         }
-
-        // En-tête : point menthe, nom, bascule de clavier.
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(COLOR_MINT)
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(9), dp(9)).apply {
-                marginEnd = dp(8)
-            }
-        })
-        header.addView(TextView(this).apply {
-            text = "JoynixScribe"
-            setTextColor(COLOR_TEXT)
-            textSize = 15f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            layoutParams = LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f,
-            )
-        })
-        header.addView(smallButton("Claviers") { showInputMethodPicker() }.apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(38),
-            )
-        })
-        root.addView(header)
-
-        // État / transcription partielle.
-        statusView = TextView(this).apply {
-            setTextColor(COLOR_LILAC)
-            textSize = 14f
-            maxLines = 2
-            ellipsize = TextUtils.TruncateAt.END
-            setPadding(0, dp(10), 0, dp(12))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
-        }
-        root.addView(statusView)
-
-        // Bouton principal Dicter / Arrêter.
-        dictateButton = Button(this).apply {
-            isAllCaps = false
-            textSize = 17f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            stateListAnimator = null
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(58),
-            )
-            setOnClickListener { toggleDictation() }
-        }
-        root.addView(dictateButton)
-
-        // Rangée secondaire : espace, retour arrière, entrée.
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(10), 0, 0)
-        }
-        row.addView(smallButton("Espace") { onSpaceKey() }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(50), 2.2f).apply {
-                marginEnd = dp(8)
-            }
-        })
-        row.addView(smallButton("⌫") { onBackspaceKey() }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(50), 1f).apply {
-                marginEnd = dp(8)
-            }
-            contentDescription = "Retour arrière"
-        })
-        row.addView(smallButton("Entrée") { onEnterKey() }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(50), 1.2f)
-        })
-        root.addView(row)
-
-        refreshPanel()
-        return root
     }
 
-    private fun smallButton(label: String, onClick: () -> Unit): Button =
-        Button(this).apply {
-            text = label
-            isAllCaps = false
-            textSize = 15f
-            setTextColor(COLOR_TEXT)
-            stateListAnimator = null
-            background = StateListDrawable().apply {
-                addState(
-                    intArrayOf(android.R.attr.state_pressed),
-                    roundedRect(COLOR_SURFACE_PRESSED, COLOR_VIOLET),
-                )
-                addState(intArrayOf(), roundedRect(COLOR_SURFACE, COLOR_BORDER))
-            }
-            setOnClickListener { onClick() }
-        }
+    private fun refreshPanel() { secure.value = secureField }
 
-    private fun roundedRect(fill: Int, stroke: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(fill)
-            cornerRadius = dp(14).toFloat()
-            setStroke(dp(1), stroke)
-        }
+    private fun type(text: String) {
+        val connection = currentInputConnection ?: return
+        finishComposingInternal(connection)
+        connection.commitText(text, 1)
+    }
 
-    private fun refreshPanel() {
-        val status = statusView ?: return
-        val button = dictateButton ?: return
-        when {
-            secureField -> {
-                status.text = "Champ sécurisé : la dictée est désactivée ici."
-                button.text = "Dicter"
-                button.isEnabled = false
-                button.background = roundedRect(COLOR_SURFACE, COLOR_BORDER)
-            }
-            recordingNow -> {
-                status.text = partialNow.ifBlank { "Je t'écoute… parle, le texte s'écrit en direct." }
-                button.text = "■  Arrêter"
-                button.isEnabled = true
-                button.background = GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(COLOR_CORAL, COLOR_VIOLET),
-                ).apply { cornerRadius = dp(18).toFloat() }
-            }
-            else -> {
-                status.text = if (FloatingBubbleService.isRunning) {
-                    "Touche Dicter et parle : le texte s'écrit ici, en direct."
-                } else {
-                    "Touche Dicter pour lancer la bulle et parler."
-                }
-                button.text = "●  Dicter"
-                button.isEnabled = true
-                button.background = GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(COLOR_VIOLET, COLOR_VIOLET_LIGHT),
-                ).apply { cornerRadius = dp(18).toFloat() }
-            }
-        }
+    /** Revient au clavier précédent, ou propose la liste. */
+    private fun leave() {
+        val back = if (Build.VERSION.SDK_INT >= 28) switchToPreviousInputMethod() else false
+        if (!back) showInputMethodPicker()
     }
 
     // -------------------------------------------------------------- actions
 
     private fun toggleDictation() {
         if (secureField) {
-            Toast.makeText(this, "Champ sécurisé : dictée désactivée.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.keyboard_secure, Toast.LENGTH_SHORT).show()
             return
         }
-        if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(
-                this,
-                "Autorise les fenêtres flottantes dans JoynixScribe pour dicter.",
-                Toast.LENGTH_LONG,
-            ).show()
-            return
+        if (!Permissions.hasMicrophone(this) || !FloatingBubbleService.start(this, FloatingBubbleService.ACTION_TOGGLE_DICTATION)) {
+            startActivity(QuickActivity.raw(this, Quick.DICTATE))
         }
-        val intent = Intent(this, FloatingBubbleService::class.java)
-            .setAction(FloatingBubbleService.ACTION_TOGGLE_DICTATION)
-        val started = runCatching {
-            if (FloatingBubbleService.isRunning) {
-                startService(intent)
-            } else {
-                ContextCompat.startForegroundService(this, intent)
-            }
-        }.isSuccess
-        if (!started) {
-            Toast.makeText(
-                this,
-                "Ouvre JoynixScribe et lance la bulle, puis réessaie.",
-                Toast.LENGTH_LONG,
-            ).show()
-        }
-    }
-
-    private fun onSpaceKey() {
-        val connection = currentInputConnection ?: return
-        finishComposingInternal(connection)
-        connection.commitText(" ", 1)
     }
 
     private fun onBackspaceKey() {
@@ -437,23 +266,9 @@ class JoynixKeyboardService : InputMethodService() {
         }
     }
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
-
     companion object {
         private const val TAG = "FlowScribeIme"
 
-        // Identité visuelle JoynixScribe (même que la bulle et l'app).
-        private val COLOR_BACKGROUND = Color.parseColor("#0B0B12")
-        private val COLOR_SURFACE = Color.parseColor("#171724")
-        private val COLOR_SURFACE_PRESSED = Color.parseColor("#23233A")
-        private val COLOR_BORDER = Color.parseColor("#2A2A40")
-        private val COLOR_VIOLET = Color.parseColor("#7C5CFF")
-        private val COLOR_VIOLET_LIGHT = Color.parseColor("#9E86FF")
-        private val COLOR_LILAC = Color.parseColor("#C4B5FD")
-        private val COLOR_MINT = Color.parseColor("#7DE2D1")
-        private val COLOR_CORAL = Color.parseColor("#FF6B57")
-        private val COLOR_TEXT = Color.parseColor("#EDEBFF")
 
         @Volatile
         var instance: JoynixKeyboardService? = null

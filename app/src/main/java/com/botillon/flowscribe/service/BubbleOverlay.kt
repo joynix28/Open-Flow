@@ -2,44 +2,27 @@ package com.botillon.flowscribe.service
 
 import android.content.Context
 import android.graphics.Color as AndroidColor
-import android.view.View
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -48,32 +31,41 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -85,18 +77,21 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextAlign
+import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.AppSettings
-import com.botillon.flowscribe.data.BubbleAccent
 import com.botillon.flowscribe.data.BubbleGesture
 import com.botillon.flowscribe.data.BubbleIcon
+import com.botillon.flowscribe.data.BubbleShape
 import com.botillon.flowscribe.data.PromptPreset
-import com.botillon.flowscribe.ui.theme.JoynixScribeTheme
+import com.botillon.flowscribe.ui.components.BigButton
+import com.botillon.flowscribe.ui.components.Chip
+import com.botillon.flowscribe.ui.components.Waves
+import com.botillon.flowscribe.ui.theme.LocalMotion
+import com.botillon.flowscribe.ui.theme.OpenFlowTheme
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
+
+
 
 enum class BubblePhase { IDLE, RECORDING, PROCESSING, RESULT, ERROR, MENU }
 
@@ -123,7 +118,13 @@ data class OverlayState(
     val appName: String = "",
     val appPackage: String = "",
     val promptName: String = "",
-)
+    /** Dictée menée au clavier : tout s'y affiche, la pastille ne s'ouvre pas par-dessus. */
+    val byKeyboard: Boolean = false,
+) {
+    /** Panneau ouvert, ou simple pastille. En mode « maintenir », agrandir la fenêtre ferait perdre le doigt. */
+    val expanded: Boolean
+        get() = phase != BubblePhase.IDLE && (!byKeyboard || phase == BubblePhase.MENU) && !(phase == BubblePhase.RECORDING && settings.bubbleGesture == BubbleGesture.HOLD)
+}
 
 data class OverlayActions(
     val onTap: () -> Unit,
@@ -155,9 +156,7 @@ class BubbleOverlayView(
         setViewTreeViewModelStoreOwner(lifecycleOwner)
         setContent {
             val overlay by state.collectAsState()
-            JoynixScribeTheme(darkTheme = true, dynamicColor = overlay.settings.dynamicColor) {
-                OverlayContent(overlay, actions)
-            }
+            OpenFlowTheme(overlay.settings, dark = true) { OverlayContent(overlay, actions) }
         }
     }
 
@@ -174,7 +173,7 @@ class BubbleOverlayView(
     }
 }
 
-private class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
     private val registry = LifecycleRegistry(this)
     private val store = ViewModelStore()
     private val controller = SavedStateRegistryController.create(this)
@@ -198,594 +197,139 @@ private class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, Saved
     }
 }
 
+/** Chaque visage arrive avec un ressort. Rien ne reste de l'ancien : la fenêtre a déjà changé de taille. */
 @Composable
 private fun OverlayContent(state: OverlayState, actions: OverlayActions) {
-    // En mode « maintenir », la bulle reste visible pendant l'enregistrement :
-    // sinon le relâchement du doigt serait perdu quand le panneau remplace la bulle.
-    val holdRecording = state.settings.bubbleGesture == BubbleGesture.HOLD &&
-        state.phase == BubblePhase.RECORDING
-    val expanded = state.phase != BubblePhase.IDLE && !holdRecording
-    AnimatedContent(
-        targetState = expanded,
-        transitionSpec = {
-            (fadeIn(tween(140)) + scaleIn(tween(160), initialScale = 0.92f))
-                .togetherWith(fadeOut(tween(90)) + scaleOut(tween(90), targetScale = 0.94f))
-        },
-        label = "overlay",
-    ) { isExpanded ->
-        if (isExpanded) {
-            Panel(state, actions)
-        } else {
-            Bubble(state, actions)
+    key(state.expanded) {
+        val motion = LocalMotion.current
+        val enter = remember { Animatable(if (motion.still) 1f else 0.7f) }
+        LaunchedEffect(Unit) { enter.animateTo(1f, motion.spatial()) }
+        Box(Modifier.graphicsLayer { scaleX = enter.value; scaleY = enter.value; alpha = ((enter.value - 0.6f) * 4f).coerceIn(0f, 1f) }) {
+            if (state.expanded) Panel(state, actions) else Bubble(state, actions)
         }
     }
 }
 
+fun BubbleIcon.vector(): ImageVector = when (this) {
+    BubbleIcon.MIC -> Icons.Rounded.Mic
+    BubbleIcon.SPARK -> Icons.Rounded.AutoAwesome
+    BubbleIcon.WAVE -> Icons.Rounded.GraphicEq
+    BubbleIcon.DOT -> Icons.Rounded.FiberManualRecord
+}
+
+fun BubbleShape.shape(size: Dp): Shape = when (this) {
+    BubbleShape.CIRCLE -> CircleShape
+    BubbleShape.SQUIRCLE -> RoundedCornerShape(size * 0.34f)
+    BubbleShape.DROP -> RoundedCornerShape(topStart = size / 2, topEnd = size / 2, bottomEnd = size * 0.14f, bottomStart = size / 2)
+}
+
+/** L'apparence seule : aussi montrée en direct dans les réglages. */
+@Composable
+fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier) {
+    val size = s.bubbleSizeDp.dp
+    val shape = s.bubbleShape.shape(size)
+    val motion = LocalMotion.current
+    // Pendant l'écoute, la pastille respire avec la voix.
+    val swell by animateFloatAsState(if (recording) 0.9f + level.coerceIn(0f, 1f) * 0.2f else 0.94f, motion.fast(), label = "swell")
+    val base = Color(s.bubbleAccent.base)
+    val deep = Color(s.bubbleAccent.deep)
+    val glow = Color(s.bubbleAccent.glow)
+    Box(
+        modifier.size(size).graphicsLayer { scaleX = swell; scaleY = swell; alpha = s.bubbleOpacity }
+            .shadow(if (recording) 18.dp else 8.dp, shape, ambientColor = glow, spotColor = glow).clip(shape)
+            .background(Brush.linearGradient(if (recording) listOf(Color(0xFFFF8A80), Color(0xFFD3203A)) else listOf(base, glow, deep)))
+            // Reflet du haut et liseré : une goutte de verre teinté, lisible sur tout fond.
+            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.34f), 0.45f to Color.Transparent))
+            .border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f))), shape),
+        contentAlignment = Alignment.Center,
+    ) { Icon(if (recording) Icons.Rounded.Stop else s.bubbleIcon.vector(), null, Modifier.size(size * 0.46f), tint = Color.White) }
+}
+
 @Composable
 private fun Bubble(state: OverlayState, actions: OverlayActions) {
-    val size = state.settings.bubbleSizeDp.dp
-    val opacity = state.settings.bubbleOpacity
-    val listening = state.phase == BubblePhase.RECORDING
-    val pulse = if (listening) {
-        val infinite = rememberInfiniteTransition(label = "bubble")
-        val animated by infinite.animateFloat(
-            initialValue = 0.94f,
-            targetValue = 1.06f,
-            animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Reverse),
-            label = "pulse",
-        )
-        animated
-    } else {
-        1f
-    }
-    val accent = state.settings.bubbleAccent
-    val base = Color(accent.base)
-    val deep = Color(accent.deep)
-    val glow = Color(accent.glow)
     val hold = state.settings.bubbleGesture == BubbleGesture.HOLD
-    val idleIcon = when (state.settings.bubbleIcon) {
-        BubbleIcon.MIC -> Icons.Rounded.Mic
-        BubbleIcon.SPARK -> Icons.Rounded.AutoAwesome
-        BubbleIcon.WAVE -> Icons.Rounded.GraphicEq
-        BubbleIcon.DOT -> Icons.Rounded.FiberManualRecord
-    }
-
+    val act by rememberUpdatedState(actions)
+    val label = stringResource(R.string.quick_dictate)
     Box(
-        modifier = Modifier
-            .size(size)
-            .padding(4.dp)
-            .shadow(if (listening) 20.dp else 10.dp, CircleShape, ambientColor = glow, spotColor = glow)
-            .clip(CircleShape)
-            .background(
-                if (listening) {
-                    Brush.radialGradient(
-                        listOf(Color(0xFFFFB199), Color(0xFFE24B4B), Color(0xFF7A1530)),
-                    )
-                } else {
-                    Brush.radialGradient(listOf(base, deep, deep.copy(alpha = 0.92f)))
-                },
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.24f), CircleShape)
-            .alpha(opacity)
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        actions.onDrag(dragAmount.x, dragAmount.y)
-                    },
-                    onDragEnd = { actions.onDragEnd() },
-                    onDragCancel = { actions.onDragEnd() },
-                )
-            }
-            .pointerInput(state.settings.bubbleGesture) {
+        Modifier.size((state.settings.bubbleSizeDp + 8).dp)
+            .semantics { role = Role.Button; contentDescription = label; onClick { act.onTap(); true } }
+            .pointerInput(Unit) { detectDragGestures(onDragEnd = { act.onDragEnd() }, onDragCancel = { act.onDragEnd() }) { change, d -> change.consume(); act.onDrag(d.x, d.y) } }
+            .pointerInput(hold) {
                 detectTapGestures(
-                    onPress = {
-                        if (hold) actions.onPressStart()
-                        val released = tryAwaitRelease()
-                        if (hold) actions.onPressEnd(released)
-                    },
-                    onTap = { if (!hold) actions.onTap() },
-                    onLongPress = { if (!hold) actions.onLongPress() },
+                    onPress = { if (hold) { act.onPressStart(); act.onPressEnd(tryAwaitRelease()) } },
+                    onTap = { if (!hold) act.onTap() },
+                    onDoubleTap = if (hold) { _: Offset -> act.onLongPress() } else null,
+                    onLongPress = { if (!hold) act.onLongPress() },
                 )
             },
         contentAlignment = Alignment.Center,
-    ) {
-        if (listening) {
-            Box(
-                Modifier
-                    .size(size * pulse)
-                    .border(1.5.dp, Color.White.copy(alpha = 0.20f), CircleShape),
-            )
-        }
-        Icon(
-            imageVector = when (state.phase) {
-                BubblePhase.RECORDING -> Icons.Rounded.Stop
-                BubblePhase.PROCESSING -> Icons.Rounded.GraphicEq
-                BubblePhase.RESULT -> Icons.Rounded.Check
-                BubblePhase.ERROR -> Icons.Rounded.ErrorOutline
-                else -> idleIcon
-            },
-            contentDescription = "JoynixScribe",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.42f),
-        )
-    }
+    ) { BubbleFace(state.settings, state.phase == BubblePhase.RECORDING, state.level) }
 }
 
 @Composable
 private fun Panel(state: OverlayState, actions: OverlayActions) {
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = scheme.surfaceContainerHigh.copy(alpha = 0.97f),
-        contentColor = scheme.onSurface,
-        tonalElevation = 0.dp,
-        shadowElevation = 18.dp,
-        modifier = Modifier
-            .width(304.dp)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(26.dp)),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            when (state.phase) {
-                BubblePhase.RECORDING -> RecordingPanel(state, actions)
-                BubblePhase.PROCESSING -> ProcessingPanel(state, actions)
-                BubblePhase.RESULT -> ResultPanel(state, actions)
-                BubblePhase.ERROR -> ErrorPanel(state, actions)
-                BubblePhase.MENU -> MenuPanel(state, actions)
-                BubblePhase.IDLE -> Unit
-            }
-        }
-    }
-}
-
-@Composable
-private fun RecordingPanel(state: OverlayState, actions: OverlayActions) {
-    val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFFF6B6B)),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text("Écoute…", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.weight(1f))
-        Text(
-            formatDuration(state.elapsedMs),
-            style = MaterialTheme.typography.titleSmall,
-            fontFamily = FontFamily.Monospace,
-            color = scheme.primary,
-        )
-        Spacer(Modifier.width(6.dp))
-        MiniAction(Icons.Rounded.Close, "Annuler", actions.onCancel)
-    }
-
-    Spacer(Modifier.height(12.dp))
-    Waveform(state.amplitudes, state.level)
-    Spacer(Modifier.height(12.dp))
-
-    Text(
-        state.partialText.ifBlank { "Parle naturellement. Appuie sur ■ pour terminer." },
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (state.partialText.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
-        maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 38.dp),
-    )
-
-    Spacer(Modifier.height(14.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        PanelButton(
-            text = "Terminer",
-            icon = Icons.Rounded.Check,
-            filled = true,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onStop,
-        )
-        PanelButton(
-            text = "Annuler",
-            icon = Icons.Rounded.Close,
-            filled = false,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onCancel,
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    Text(
-        "La dictée reste sur cet appareil jusqu'à l'envoi à l'IA.",
-        style = MaterialTheme.typography.labelSmall,
-        color = scheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun ProcessingPanel(state: OverlayState, actions: OverlayActions) {
-    val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(18.dp),
-            strokeWidth = 2.dp,
-            color = scheme.primary,
-        )
-        Spacer(Modifier.width(10.dp))
-        Column {
-            Text("Transcription…", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                state.settings.primary.shortLabel + " · " +
-                    if (state.settings.hedgeEnabled) "repli anticipé" else "un seul appel",
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.weight(1f))
-        MiniAction(Icons.Rounded.Close, "Annuler", actions.onCancel)
-    }
-    Spacer(Modifier.height(14.dp))
-    LinearShimmer()
-    Spacer(Modifier.height(10.dp))
-    Text(
-        "Le premier modèle qui répond gagne. Le texte s'insère automatiquement au curseur.",
-        style = MaterialTheme.typography.bodySmall,
-        color = scheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun ResultPanel(state: OverlayState, actions: OverlayActions) {
-    val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(scheme.secondary.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.Check, null, tint = scheme.secondary, modifier = Modifier.size(16.dp))
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                if (state.insertionNote.isBlank()) "Inséré au curseur" else state.insertionNote,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-            )
-            Text(
-                buildString {
-                    append(state.providerLabel)
-                    if (state.latencyMs > 0) append(" · ").append(formatLatency(state.latencyMs))
-                    if (state.model.isNotBlank()) append(" · ").append(state.model)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val usage = usageLabel(state)
-            if (usage.isNotBlank() || state.appName.isNotBlank()) {
-                Text(
-                    buildString {
-                        if (usage.isNotBlank()) append(usage)
-                        if (state.appName.isNotBlank()) {
-                            if (isNotEmpty()) append(" · ")
-                            append(state.appName)
-                        }
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-
-    Spacer(Modifier.height(12.dp))
-    Text(
-        state.resultText,
-        style = MaterialTheme.typography.bodyMedium,
-        maxLines = 6,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .widthIn(max = 272.dp),
-    )
-    Spacer(Modifier.height(14.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton(
-            text = if (state.copied) "Copié" else "Copier",
-            icon = Icons.Rounded.ContentCopy,
-            filled = false,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onCopy,
-        )
-        PanelButton(
-            text = "Fermer",
-            icon = Icons.Rounded.Check,
-            filled = true,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onDismiss,
-        )
-    }
-}
-
-@Composable
-private fun ErrorPanel(state: OverlayState, actions: OverlayActions) {
-    val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.ErrorOutline, null, tint = scheme.error, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(10.dp))
-        Text("Ça n'a pas marché", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.weight(1f))
-        MiniAction(Icons.Rounded.Close, "Fermer", actions.onDismiss)
-    }
-    Spacer(Modifier.height(8.dp))
-    Text(
-        state.errorText.ifBlank { "Erreur inconnue" },
-        style = MaterialTheme.typography.bodySmall,
-        color = scheme.onSurfaceVariant,
-        maxLines = 4,
-        overflow = TextOverflow.Ellipsis,
-    )
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton(
-            text = "Réessayer",
-            icon = Icons.Rounded.Refresh,
-            filled = true,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onRetry,
-        )
-        PanelButton(
-            text = "Fermer",
-            icon = Icons.Rounded.Close,
-            filled = false,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onDismiss,
-        )
-    }
-    if (state.resultText.isNotBlank()) {
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "Audio conservé en mémoire pour un nouvel essai.",
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun MenuPanel(state: OverlayState, actions: OverlayActions) {
-    val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("JoynixScribe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.weight(1f))
-        MiniAction(Icons.Rounded.Close, "Fermer le menu", actions.onDismiss)
-    }
-    Spacer(Modifier.height(4.dp))
-    Text(
-        "Style de sortie",
-        style = MaterialTheme.typography.labelSmall,
-        color = scheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.height(8.dp))
+    val shape = RoundedCornerShape(30.dp)
     Column(
-        modifier = Modifier
-            .heightIn(max = 190.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().padding(4.dp).shadow(14.dp, shape).clip(shape).background(scheme.surfaceContainer)
+            .background(Brush.verticalGradient(0f to scheme.primary.copy(alpha = 0.16f), 0.5f to Color.Transparent))
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.05f))), shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        state.prompts.forEach { prompt ->
-            val active = prompt.id == state.activePromptId
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        if (active) scheme.primary.copy(alpha = 0.16f) else scheme.surfaceContainerHighest.copy(alpha = 0.5f),
-                    )
-                    .clickable { actions.onSelectPrompt(prompt.id) }
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(prompt.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    if (prompt.description.isNotBlank()) {
-                        Text(
-                            prompt.description,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (active) {
-                    Icon(Icons.Rounded.Check, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
-                }
+        when (state.phase) {
+            BubblePhase.RECORDING -> {
+                Head(stringResource(R.string.state_listening), duration(state.elapsedMs), actions.onCancel)
+                Waves(state.amplitudes, Modifier.fillMaxWidth().height(52.dp))
+                if (state.partialText.isNotBlank()) Said(state.partialText, 4)
+                Pair(R.string.finish, Icons.Rounded.Check, actions.onStop, R.string.cancel, Icons.Rounded.Close, actions.onCancel)
             }
+            BubblePhase.PROCESSING -> {
+                Head(stringResource(R.string.state_writing), state.settings.primary.shortLabel, actions.onCancel)
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            BubblePhase.RESULT -> {
+                Head(state.insertionNote.ifBlank { stringResource(R.string.note_written) }, String.format(Locale.getDefault(), "%s · %.1f s", state.providerLabel, state.latencyMs / 1000.0), actions.onDismiss)
+                Said(state.resultText, 6)
+                BigButton(stringResource(if (state.copied) R.string.copied else R.string.copy), Icons.Rounded.ContentCopy, Modifier.fillMaxWidth(), filled = false, onClick = actions.onCopy)
+            }
+            BubblePhase.ERROR -> {
+                Head(stringResource(R.string.error_title), "", actions.onDismiss, Icons.Rounded.ErrorOutline)
+                Said(state.errorText, 5)
+                Pair(R.string.retry, Icons.Rounded.Refresh, actions.onRetry, R.string.close, Icons.Rounded.Close, actions.onDismiss)
+            }
+            BubblePhase.MENU -> {
+                Head(stringResource(R.string.styles), "", actions.onDismiss)
+                Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.prompts.forEach { p -> Chip(p.name, p.id == state.activePromptId) { actions.onSelectPrompt(p.id) } }
+                }
+                Pair(R.string.quick_open, Icons.AutoMirrored.Rounded.OpenInNew, { actions.onDismiss(); actions.onOpenApp() }, R.string.stop, Icons.Rounded.Close, actions.onCloseBubble)
+            }
+            BubblePhase.IDLE -> Unit
         }
     }
-    Spacer(Modifier.height(10.dp))
+}
+
+@Composable
+private fun Head(title: String, detail: String, onClose: () -> Unit, icon: ImageVector? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (icon != null) Icon(icon, null, tint = MaterialTheme.colorScheme.error)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
+            if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
+        IconButton(onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun Said(text: String, lines: Int) = Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = lines, overflow = TextOverflow.Ellipsis)
+
+@Composable
+private fun Pair(first: Int, firstIcon: ImageVector, onFirst: () -> Unit, second: Int, secondIcon: ImageVector, onSecond: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton(
-            text = "Ouvrir l'app",
-            icon = Icons.Rounded.OpenInNew,
-            filled = false,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onOpenApp,
-        )
-        PanelButton(
-            text = "Quitter",
-            icon = Icons.Rounded.Close,
-            filled = false,
-            modifier = Modifier.weight(1f),
-            onClick = actions.onCloseBubble,
-        )
-    }
-    Spacer(Modifier.height(8.dp))
-    val keyboardActive = JoynixKeyboardService.isActive
-    Text(
-        when {
-            keyboardActive -> "Clavier JoynixScribe actif · écriture directe dans le champ"
-            state.accessibilityConnected ->
-                "Accessibilité active · écriture dans le champ focalisé"
-            else -> "Ni clavier ni accessibilité · le texte sera copié"
-        },
-        style = MaterialTheme.typography.labelSmall,
-        color = if (keyboardActive || state.accessibilityConnected) {
-            scheme.onSurfaceVariant
-        } else {
-            scheme.error
-        },
-    )
-}
-
-@Composable
-private fun Waveform(amplitudes: List<Float>, level: Float) {
-    val scheme = MaterialTheme.colorScheme
-    val animatedLevel by animateFloatAsState(level, tween(90), label = "level")
-    val bars = 26
-    val values = buildList {
-        val history = amplitudes.takeLast(bars)
-        repeat(bars - history.size) { add(0.06f) }
-        addAll(history)
-    }
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(scheme.surfaceContainerLowest.copy(alpha = 0.55f))
-            .padding(horizontal = 6.dp, vertical = 8.dp),
-    ) {
-        val barWidth = size.width / (bars * 1.7f)
-        val gap = (size.width - barWidth * bars) / (bars - 1).coerceAtLeast(1)
-        val centerY = size.height / 2f
-        values.forEachIndexed { index, value ->
-            val boosted = (value * 0.75f + animatedLevel * 0.25f).coerceIn(0.04f, 1f)
-            val barHeight = size.height * boosted
-            val x = index * (barWidth + gap)
-            drawLine(
-                brush = Brush.verticalGradient(
-                    listOf(scheme.secondary, scheme.primary, scheme.tertiary),
-                ),
-                start = Offset(x + barWidth / 2, centerY - barHeight / 2),
-                end = Offset(x + barWidth / 2, centerY + barHeight / 2),
-                strokeWidth = barWidth,
-                cap = StrokeCap.Round,
-            )
-        }
+        BigButton(stringResource(first), firstIcon, Modifier.weight(1f), onClick = onFirst)
+        BigButton(stringResource(second), secondIcon, Modifier.weight(1f), filled = false, onClick = onSecond)
     }
 }
 
-@Composable
-private fun LinearShimmer() {
-    val scheme = MaterialTheme.colorScheme
-    val infinite = rememberInfiniteTransition(label = "shimmer")
-    val progress by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Restart),
-        label = "progress",
-    )
-    Canvas(
-        Modifier
-            .fillMaxWidth()
-            .height(3.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(scheme.surfaceContainerHighest),
-    ) {
-        val width = size.width * 0.4f
-        val start = (size.width + width) * progress - width
-        drawRect(
-            brush = Brush.horizontalGradient(
-                listOf(Color.Transparent, scheme.primary, Color.Transparent),
-                startX = start,
-                endX = start + width,
-            ),
-            topLeft = Offset(start, 0f),
-            size = androidx.compose.ui.geometry.Size(width, size.height),
-        )
-    }
-}
-
-@Composable
-private fun PanelButton(
-    text: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    filled: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (filled) scheme.primary else scheme.surfaceContainerHighest.copy(alpha = 0.7f))
-            .clickable(onClick = onClick)
-            .padding(vertical = 11.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            icon,
-            null,
-            modifier = Modifier.size(16.dp),
-            tint = if (filled) scheme.onPrimary else scheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (filled) scheme.onPrimary else scheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun MiniAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    description: String,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, description, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-    }
-}
-
-private fun formatDuration(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return String.format(Locale.FRANCE, "%d:%02d", minutes, seconds)
-}
-
-private fun formatLatency(ms: Long): String {
-    val seconds = ms / 1000.0
-    return String.format(Locale.FRANCE, "%.1f s", seconds)
-}
-
-private fun usageLabel(state: OverlayState): String = buildString {
-    if (state.usageTokens > 0) append("${state.usageTokens} tokens")
-    if (state.usageAudioSeconds > 0.0) {
-        if (isNotEmpty()) append(" · ")
-        append(String.format(Locale.FRANCE, "%.1f s audio", state.usageAudioSeconds))
-    }
-    if (state.usageNeurons > 0.0) {
-        if (isNotEmpty()) append(" · ")
-        append(String.format(Locale.FRANCE, "%.2f neurons", state.usageNeurons))
-    }
-}
+fun duration(ms: Long): String = String.format(Locale.getDefault(), "%d:%02d", ms / 60_000, ms / 1000 % 60)

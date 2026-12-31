@@ -3,6 +3,7 @@ package com.botillon.flowscribe.service
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.InsertMode
 
 /**
@@ -10,7 +11,7 @@ import com.botillon.flowscribe.data.InsertMode
  * comme par le streaming (avant : des `when` dupliqués dans le service bulle).
  *
  * Ordre en mode AUTO :
- * 1. clavier JoynixScribe si un champ lui est lié (commitText, instantané),
+ * 1. clavier OpenFlow si un champ lui est lié (commitText, instantané),
  * 2. accessibilité sur le champ focalisé (écriture directe, puis collage),
  * 3. presse-papiers, en dernier recours seulement, avec une note claire.
  */
@@ -40,27 +41,26 @@ object TextInserter {
     ): Outcome {
         val clean = text.trim()
         if (clean.isEmpty()) {
-            return Outcome(false, "aucune", "Rien à insérer")
+            return Outcome(false, "aucune", "")
         }
 
         when (mode) {
             InsertMode.KEYBOARD -> {
                 return when (JoynixKeyboardService.commit(clean, autoSpace)) {
                     ImeResult.SUCCESS ->
-                        Outcome(true, "clavier", "Écrit dans le champ (clavier)")
+                        Outcome(true, "clavier", context.getString(R.string.note_written))
                     ImeResult.SECURE_FIELD -> clipboardFallback(
                         context, clean, allowClipboard,
-                        note = "Champ sécurisé · texte copié",
+                        note = context.getString(R.string.note_secure),
                         secure = true,
                     )
                     ImeResult.INACTIVE -> clipboardFallback(
                         context, clean, allowClipboard,
-                        note = "Clavier JoynixScribe non actif · texte copié " +
-                            "(Réglages > Écriture directe)",
+                        note = context.getString(R.string.note_copied),
                     )
                     ImeResult.FAILED -> clipboardFallback(
                         context, clean, allowClipboard,
-                        note = "Le champ a refusé l'écriture · texte copié",
+                        note = context.getString(R.string.note_copied),
                     )
                 }
             }
@@ -70,10 +70,10 @@ object TextInserter {
             InsertMode.AUTO -> {
                 when (JoynixKeyboardService.commit(clean, autoSpace)) {
                     ImeResult.SUCCESS ->
-                        return Outcome(true, "clavier", "Écrit dans le champ (clavier)")
+                        return Outcome(true, "clavier", context.getString(R.string.note_written))
                     ImeResult.SECURE_FIELD -> return clipboardFallback(
                         context, clean, allowClipboard,
-                        note = "Champ sécurisé · texte copié",
+                        note = context.getString(R.string.note_secure),
                         secure = true,
                     )
                     // Clavier absent ou refus : on tente l'accessibilité.
@@ -94,35 +94,34 @@ object TextInserter {
         val service = DictationAccessibilityService.instance
             ?: return clipboardFallback(
                 context, text, allowClipboard,
-                note = "Accessibilité inactive · texte copié " +
-                    "(ou active le clavier JoynixScribe)",
+                note = context.getString(R.string.note_copied),
             )
         return when (val result = service.insertAtCursor(text, mode, autoSpace)) {
             is InsertionResult.Success -> Outcome(
                 inserted = true,
                 method = result.method,
                 note = if (result.method == "collage") {
-                    "Collé au curseur"
+                    context.getString(R.string.note_written)
                 } else {
-                    "Écrit dans le champ"
+                    context.getString(R.string.note_written)
                 },
             )
             InsertionResult.NoField -> clipboardFallback(
                 context, text, allowClipboard,
-                note = "Aucun champ actif · texte copié (touche un champ, puis colle)",
+                note = context.getString(R.string.note_copied),
             )
             InsertionResult.SecureField -> clipboardFallback(
                 context, text, allowClipboard,
-                note = "Champ sécurisé · texte copié",
+                note = context.getString(R.string.note_secure),
                 secure = true,
             )
             InsertionResult.NoService -> clipboardFallback(
                 context, text, allowClipboard,
-                note = "Accessibilité inactive · texte copié",
+                note = context.getString(R.string.note_copied),
             )
             is InsertionResult.Failed -> clipboardFallback(
                 context, text, allowClipboard,
-                note = "Insertion refusée · texte copié",
+                note = context.getString(R.string.note_copied),
             )
         }
     }
@@ -151,7 +150,7 @@ object TextInserter {
         runCatching {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
                 as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("JoynixScribe", text))
+            clipboard.setPrimaryClip(ClipData.newPlainText("Open Flow", text))
         }
     }
 

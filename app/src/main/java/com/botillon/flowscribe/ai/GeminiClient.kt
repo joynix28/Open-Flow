@@ -41,7 +41,7 @@ class GeminiClient {
                 add(buildJsonObject {
                     put("role", "user")
                     put("parts", buildJsonArray {
-                        add(buildJsonObject { put("text", "Transcris cet audio de dictée.") })
+                        add(buildJsonObject { put("text", "Voici la dictée.") })
                         add(buildJsonObject {
                             put("inlineData", buildJsonObject {
                                 put("mimeType", "audio/wav")

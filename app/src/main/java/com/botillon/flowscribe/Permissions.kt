@@ -51,12 +51,12 @@ object Permissions {
 
     fun accessibilityIntent(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
 
-    // ------------------------------------------------- clavier JoynixScribe
+    // ------------------------------------------------- clavier OpenFlow
 
     private fun keyboardComponent(context: Context): ComponentName =
         ComponentName(context, JoynixKeyboardService::class.java)
 
-    /** Le clavier JoynixScribe est activé dans les réglages système. */
+    /** Le clavier OpenFlow est activé dans les réglages système. */
     fun isKeyboardEnabled(context: Context): Boolean {
         val manager = context.getSystemService(InputMethodManager::class.java) ?: return false
         val expected = keyboardComponent(context).flattenToString()
@@ -65,7 +65,7 @@ object Permissions {
         }.getOrDefault(false)
     }
 
-    /** Le clavier JoynixScribe est le clavier actuellement sélectionné. */
+    /** Le clavier OpenFlow est le clavier actuellement sélectionné. */
     fun isKeyboardSelected(context: Context): Boolean {
         val current = runCatching {
             Settings.Secure.getString(

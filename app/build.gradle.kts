@@ -1,60 +1,56 @@
-import java.io.File
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
-val keystorePropsFile = sequenceOf(
-    rootProject.file("keystore.properties"),
-    rootProject.file("signing/keystore.properties"),
-).firstOrNull { it.exists() }
-val keystoreProps = Properties().apply {
-    if (keystorePropsFile != null) keystorePropsFile.inputStream().use { load(it) }
+// Signature : variables d'environnement (CI) ou keystore.properties (local, jamais versionné).
+val local = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
-val keystoreStoreFile = System.getenv("JOYNIXSCRIBE_STORE_FILE")
-    ?: keystoreProps.getProperty("storeFile")
-val keystoreStorePassword = System.getenv("JOYNIXSCRIBE_STORE_PASSWORD")
-    ?: keystoreProps.getProperty("storePassword")
-val keystoreKeyAlias = System.getenv("JOYNIXSCRIBE_KEY_ALIAS")
-    ?: keystoreProps.getProperty("keyAlias")
-val keystoreKeyPassword = System.getenv("JOYNIXSCRIBE_KEY_PASSWORD")
-    ?: keystoreProps.getProperty("keyPassword")
-val hasSigning = !keystoreStoreFile.isNullOrBlank()
-
-fun resolveKeystore(path: String): File {
-    val file = File(path)
-    if (file.isAbsolute) return file
-    // Chemins relatifs interprétés depuis la racine du dépôt, comme avant.
-    return rootProject.file(path)
-}
+fun secret(env: String, key: String): String? = System.getenv(env)?.takeIf { it.isNotBlank() } ?: local.getProperty(key)
+val store = secret("JOYNIXSCRIBE_STORE_FILE", "storeFile")
 
 android {
+    // L'espace de noms et l'identifiant ne changent pas : la mise à jour se fait par-dessus
+    // JoynixScribe 3.x, en gardant les réglages, les clés API et les services déjà autorisés.
     namespace = "com.botillon.flowscribe"
-    compileSdk = 35
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.botillon.flowscribe"
-        minSdk = 29
-        targetSdk = 35
-        // 3.0.0 : même applicationId qu'en 2.4.0, mise à jour sur place
-        // (réglages et clés API existants préservés).
-        versionCode = 9
-        versionName = "3.1.1"
-        vectorDrawables { useSupportLibrary = true }
+        minSdk = 28
+        targetSdk = 36
+        versionCode = 40001
+        versionName = "4.0.0-beta.1"
     }
 
     signingConfigs {
-        create("release") {
-            if (hasSigning) {
-                storeFile = resolveKeystore(keystoreStoreFile!!)
-                storePassword = keystoreStorePassword
-                keyAlias = keystoreKeyAlias
-                keyPassword = keystoreKeyPassword
-            }
+        if (store != null) create("own") {
+            storeFile = rootProject.file(store)
+            storePassword = secret("JOYNIXSCRIBE_STORE_PASSWORD", "storePassword")
+            keyAlias = secret("JOYNIXSCRIBE_KEY_ALIAS", "keyAlias")
+            keyPassword = secret("JOYNIXSCRIBE_KEY_PASSWORD", "keyPassword")
+        }
+    }
+
+    flavorDimensions += "android"
+    productFlavors {
+        create("universal") {
+            dimension = "android"
+            buildConfigField("String", "ASSET", "\"android-universal\"")
+        }
+        create("modern") {
+            dimension = "android"
+            minSdk = 31
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+            buildConfigField("String", "ASSET", "\"android-12-17\"")
+        }
+        create("legacy") {
+            dimension = "android"
+            buildConfigField("String", "ASSET", "\"android-9-11\"")
         }
     }
 
@@ -62,81 +58,73 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            isDebuggable = false
-            signingConfig = if (hasSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.findByName("own") ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
+        debug { applicationIdSuffix = ".debug" }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
+    androidResources { generateLocaleConfig = true }
+    bundle { language { enableSplit = false } }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    kotlin {
+        jvmToolchain(21)
+        compilerOptions {
+            freeCompilerArgs.addAll(
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+                "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
+                "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
+            )
+        }
+    }
     packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
+        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/INDEX.LIST", "/META-INF/DEPENDENCIES", "/META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
-
-    // APK par architecture : chacun ne contient que les bibliothèques
-    // natives de son processeur. L'universel reste produit pour ceux
-    // qui ne savent pas laquelle prendre.
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-            isUniversalApk = true
-        }
-    }
-
     lint {
         abortOnError = false
         checkReleaseBuilds = false
     }
 }
 
+androidComponents {
+    // Les vieux téléphones n'ont pas la puissance d'un modèle local : APK allégé.
+    onVariants(selector().withFlavor("android" to "legacy")) {
+        it.packaging.jniLibs.excludes.add("**/libhearing*.so")
+    }
+}
+
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2025.02.00"))
-
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-service:2.8.7")
-
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-
-    implementation("androidx.datastore:datastore-preferences:1.1.2")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
-
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(project(":hearing"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.core.ktx)
+    implementation(libs.splashscreen)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.icons)
+    implementation(libs.datastore)
+    implementation(libs.security.crypto)
+    implementation(libs.okhttp)
+    implementation(libs.serialization.json)
+    implementation(libs.coroutines)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
+    implementation(libs.libadb)
+    implementation(libs.conscrypt)
+    implementation(libs.bcpkix)
+    implementation(libs.bcprov)
+    testImplementation(libs.junit)
 }

@@ -1,9 +1,20 @@
 pluginManagement {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
+}
+
+// Downloads a JDK 21 when the machine has none.
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
 }
 
 dependencyResolutionManagement {
@@ -11,8 +22,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // libadb-android is only published here.
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroupByRegex("com\\.github\\..*") }
+        }
     }
 }
 
-rootProject.name = "FlowScribe"
+rootProject.name = "open-flow"
+
 include(":app")
+include(":hearing")
