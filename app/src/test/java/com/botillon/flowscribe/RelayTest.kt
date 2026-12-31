@@ -44,10 +44,31 @@ class RelayTest {
     }
 
     @Test fun `la pastille revient a sa taille apres annulation`() {
-        val s = OverlayState(phase = BubblePhase.RECORDING)
+        val s = OverlayState(phase = BubblePhase.RECORDING, settings = AppSettings(bubbleDirect = false))
         assertTrue(s.expanded)
         assertFalse(s.copy(phase = BubblePhase.IDLE).expanded)
         assertFalse(s.copy(settings = AppSettings(bubbleGesture = BubbleGesture.HOLD)).expanded)
+    }
+
+    @Test fun `en ecriture directe, un panneau ne s'ouvre que si le texte n'a pas ete ecrit`() {
+        val s = OverlayState(settings = AppSettings(bubbleDirect = true))
+        for (p in listOf(BubblePhase.RECORDING, BubblePhase.PROCESSING, BubblePhase.RESULT)) assertFalse(s.copy(phase = p).expanded)
+        assertTrue(s.copy(phase = BubblePhase.RESULT, copied = true).expanded)
+        assertTrue(s.copy(phase = BubblePhase.ERROR).expanded)
+    }
+
+    @Test fun `un nouveau moteur passe avant le secours, sans deranger l'ordre choisi`() {
+        val old = AppSettings(order = listOf(Provider.GEMINI, Provider.GROQ, Provider.APERTURE)).ranked
+        assertEquals(listOf(Provider.GEMINI, Provider.GROQ), old.take(2))
+        assertEquals(Provider.APERTURE, old.last())
+        assertEquals(Provider.entries.size, old.toSet().size)
+    }
+
+    @Test fun `une cle collee retrouve son moteur`() {
+        assertEquals(Provider.GROQ, Provider.of(" gsk_abc"))
+        assertEquals(Provider.OPENAI, Provider.of("sk-proj-1"))
+        assertEquals(Provider.ELEVENLABS, Provider.of("sk_1"))
+        assertEquals(null, Provider.of("1234"))
     }
 
     @Test fun `ordre des versions`() {

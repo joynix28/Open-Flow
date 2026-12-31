@@ -18,8 +18,8 @@ pub const DEFAULT_PROMPT: &str = "Transcris fidèlement la dictée. Corrige la p
                                   majuscules, ne résume pas, n'ajoute aucun commentaire.";
 
 /// Du plus rapide des gratuits au secours sans clé.
-pub const ENGINES: [&str; 9] =
-    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "custom", "aperture"];
+pub const ENGINES: [&str; 11] =
+    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "azure", "custom", "huggingface", "aperture"];
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]

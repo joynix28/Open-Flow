@@ -188,16 +188,18 @@ function history({ history: all }) {
 // ── Moteurs ────────────────────────────────────────────────────────────────
 const ENGINES = {
   groq: ["Groq Whisper", "https://console.groq.com/keys", ["whisper-large-v3-turbo", "whisper-large-v3"], true],
-  gemini: ["Google Gemini", "https://aistudio.google.com/app/apikey", ["gemini-3.5-flash-lite", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash"], true],
+  gemini: ["Google Gemini", "https://aistudio.google.com/app/apikey", ["gemini-3.5-flash-lite", "gemini-3.5-transcribe", "gemini-transcribe-1", "gemini-3.8-flash", "gemini-3.5-flash"], true],
   mistral: ["Mistral Voxtral", "https://console.mistral.ai/api-keys", []],
   cloudflare: ["Cloudflare Workers AI", "https://dash.cloudflare.com/profile/api-tokens", ["@cf/openai/whisper-large-v3-turbo", "@cf/openai/whisper", "@cf/deepgram/nova-3"], true],
   deepgram: ["Deepgram Nova", "https://console.deepgram.com/", ["nova-3", "nova-2"]],
   elevenlabs: ["ElevenLabs Scribe", "https://elevenlabs.io/app/settings/api-keys", ["scribe_v2", "scribe_v1"], true],
   openai: ["OpenAI", "https://platform.openai.com/api-keys", ["gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"]],
+  azure: ["Microsoft Azure Speech", "https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices", [], true],
+  huggingface: ["Hugging Face · Whisper", "https://huggingface.co/settings/tokens", [], true],
   custom: ["", "", [], true],
   aperture: ["Aperture Science", "", [], true],
 };
-const usable = (id) => !settings.disabled.includes(id) && (id === "aperture" || (id === "custom" ? settings.custom_url : settings.keys[id]));
+const usable = (id) => !settings.disabled.includes(id) && (id === "aperture" || id === "huggingface" || (id === "custom" ? settings.custom_url : settings.keys[id]));
 const opened = new Set();
 
 function drawEngines() {
@@ -213,12 +215,12 @@ function drawEngines() {
         el("summary", { className: "line" }, el("span", { className: `rank${on ? " on" : ""}`, textContent: on ? ready.indexOf(id) + 1 : "–" }), label(name || t("provider_custom"), state),
           iconButton("up", t("up"), (e) => { e.preventDefault(); move(i, -1); }, i === 0), iconButton("down", t("down"), (e) => { e.preventDefault(); move(i, 1); }, i === settings.order.length - 1),
           el("input", { type: "checkbox", className: "switch", checked: !settings.disabled.includes(id), attrs: { "aria-label": name }, onclick: (e) => e.stopPropagation(), onchange: (e) => set({ disabled: e.target.checked ? settings.disabled.filter((d) => d !== id) : [...settings.disabled, id] }, true) })));
-      if (id === "aperture" || id === "custom") box.append(el("p", { className: "row soft", textContent: t(`about_${id}`) }));
+      if (["aperture", "custom", "azure", "huggingface", "groq", "gemini"].includes(id)) box.append(el("p", { className: "row soft", textContent: t(`about_${id}`) }));
       if (id === "custom") box.append(el("div", { className: "row" }, el("input", { type: "text", value: settings.custom_url, placeholder: "https://…/v1", attrs: { "aria-label": "URL" }, onchange: (e) => set({ custom_url: e.target.value.trim() }, true) })));
       if (models.length > 1) box.append(el("div", { className: "row" }, ...models.map((m) => el("button", { className: "chip", textContent: m.split("/").pop(), attrs: { "aria-pressed": (settings.models[id] || models[0]) === m }, onclick: () => set({ models: { ...settings.models, [id]: m } }, true) }))));
       if (id !== "aperture") {
         const note = el("span", { className: "soft", attrs: { role: "status" } });
-        box.append(el("div", { className: "row" }, el("input", { type: "password", value: settings.keys[id] || "", placeholder: id === "cloudflare" ? "accountId|token" : t("key_paste"), autocomplete: "off", attrs: { "aria-label": t("key_paste") }, onchange: (e) => set({ keys: { ...settings.keys, [id]: e.target.value.trim() } }, true) }),
+        box.append(el("div", { className: "row" }, el("input", { type: "password", value: settings.keys[id] || "", placeholder: id === "cloudflare" ? "accountId|token" : id === "azure" ? "francecentral|…" : t("key_paste"), autocomplete: "off", attrs: { "aria-label": t("key_paste") }, onchange: (e) => set({ keys: { ...settings.keys, [id]: e.target.value.trim() } }, true) }),
           el("button", { className: "btn main", textContent: t("key_test"), onclick: async () => { note.className = "soft"; note.textContent = "…"; try { await invoke("test_key", { settings, engine: id }); note.textContent = t("key_works"); } catch (e) { note.className = "bad"; note.textContent = explain(e); } } }),
           url ? el("button", { className: "btn", textContent: t("key_get"), onclick: () => invoke("open_url", { url }) }) : null, note));
       }

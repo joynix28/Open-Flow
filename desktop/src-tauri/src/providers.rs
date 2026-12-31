@@ -43,6 +43,8 @@ pub fn label(engine: &str) -> &'static str {
         "deepgram" => "Deepgram",
         "elevenlabs" => "ElevenLabs",
         "openai" => "OpenAI",
+        "azure" => "Azure",
+        "huggingface" => "Hugging Face",
         "custom" => "Custom",
         _ => "Aperture",
     }
@@ -57,6 +59,8 @@ fn default_model(engine: &str) -> &'static str {
         "deepgram" => "nova-3",
         "elevenlabs" => "scribe_v2",
         "openai" => "gpt-4o-mini-transcribe",
+        "azure" => "conversation",
+        "huggingface" => "whisper-large-v3",
         "custom" => "whisper-1",
         _ => "parakeet",
     }
@@ -83,7 +87,7 @@ pub fn ready(s: &Settings) -> Vec<String> {
         .iter()
         .filter(|e| !s.disabled.contains(e))
         .filter(|e| match e.as_str() {
-            "aperture" => true,
+            "aperture" | "huggingface" => true,
             "custom" => !s.custom_url.trim().is_empty(),
             other => !key(s, other).is_empty(),
         })
@@ -175,6 +179,24 @@ async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String
         Ok::<_, String>(reqwest::multipart::Form::new().part("file", part))
     };
     let request = match engine {
+        "huggingface" => return space(c, secret, wav).await,
+        "azure" => {
+            // La clé porte sa région : « francecentral|clé ».
+            let (region, k) = secret.split_once('|').unwrap_or(("francecentral", secret));
+            let region: String = region.chars().filter(char::is_ascii_alphanumeric).collect();
+            let tag = match language.unwrap_or("fr") {
+                "en" => "en-US".to_string(),
+                "zh" => "zh-CN".into(),
+                "ar" => "ar-EG".into(),
+                "hi" => "hi-IN".into(),
+                l => format!("{l}-{}", l.to_uppercase()),
+            };
+            c.post(format!("https://{region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1"))
+                .query(&[("language", tag.as_str()), ("format", "simple"), ("profanity", "raw")])
+                .header("Ocp-Apim-Subscription-Key", k.trim())
+                .header("Content-Type", "audio/wav; codecs=audio/pcm; samplerate=16000")
+                .body(wav)
+        }
         "gemini" => {
             use base64::Engine;
             let audio = base64::engine::general_purpose::STANDARD.encode(&wav);
@@ -249,6 +271,33 @@ async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String
     if text.trim().is_empty() { Err("error_silence|".into()) } else { Ok(text) }
 }
 
+/// L'espace public d'OpenAI chez Hugging Face, par l'interface documentée de Gradio. Sans clé ; un jeton est facultatif.
+async fn space(c: &reqwest::Client, token: &str, wav: Vec<u8>) -> Result<String, String> {
+    const BASE: &str = "https://openai-whisper.hf.space/gradio_api";
+    const ME: &str = "huggingface";
+    let send = |r: reqwest::RequestBuilder| async move {
+        let r = if token.is_empty() { r } else { r.bearer_auth(token) };
+        let a = r.timeout(Duration::from_secs(40)).send().await.map_err(|e| network(ME, &e))?;
+        let status = a.status().as_u16();
+        let body = a.text().await.map_err(|e| network(ME, &e))?;
+        if (200..300).contains(&status) { Ok(body) } else { Err(refusal(ME, status, &body)) }
+    };
+    let part = reqwest::multipart::Part::bytes(wav).file_name("dictation.wav").mime_str("audio/wav").map_err(|e| e.to_string())?;
+    let path: Vec<String> = serde_json::from_str(&send(c.post(format!("{BASE}/upload")).multipart(reqwest::multipart::Form::new().part("files", part))).await?).unwrap_or_default();
+    let path = path.into_iter().next().ok_or("error_quota|Hugging Face")?;
+    let order = json!({"data": [{"path": path, "meta": {"_type": "gradio.FileData"}}, "transcribe"]});
+    let job: Value = serde_json::from_str(&send(c.post(format!("{BASE}/call/predict")).json(&order)).await?).unwrap_or_default();
+    let id = job["event_id"].as_str().ok_or("error_quota|Hugging Face")?;
+    let stream = send(c.get(format!("{BASE}/call/predict/{id}"))).await?;
+    heard(&stream).filter(|t| !t.trim().is_empty()).ok_or_else(|| "error_quota|Hugging Face".into())
+}
+
+/// Le texte se trouve sur la ligne « data » qui suit « event: complete ».
+fn heard(stream: &str) -> Option<String> {
+    let data = stream.split("event: complete").nth(1)?.lines().find_map(|l| l.strip_prefix("data:"))?;
+    serde_json::from_str::<Vec<Value>>(data.trim()).ok()?.first()?.as_str().map(str::to_string)
+}
+
 fn instruction(s: &Settings) -> String {
     let mut out = s.prompt.trim().to_string();
     if s.language != "auto" && !s.language.trim().is_empty() {
@@ -266,6 +315,7 @@ fn read(engine: &str, v: &Value) -> String {
         "gemini" => {
             return v["candidates"][0]["content"]["parts"].as_array().map(|p| p.iter().filter_map(|p| p["text"].as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default();
         }
+        "azure" => &v["DisplayText"],
         "deepgram" => &v["results"]["channels"][0]["alternatives"][0]["transcript"],
         "cloudflare" if v["result"]["text"].is_string() => &v["result"]["text"],
         "cloudflare" => &v["result"]["transcription"],
@@ -309,6 +359,12 @@ pub async fn test_key(s: &Settings, engine: &str) -> Result<(), String> {
         "deepgram" => c.get("https://api.deepgram.com/v1/projects").header("Authorization", format!("Token {secret}")),
         "elevenlabs" => c.get("https://api.elevenlabs.io/v1/models").header("xi-api-key", secret),
         "aperture" => return Ok(()),
+        "huggingface" => c.get("https://huggingface.co/api/whoami-v2").bearer_auth(secret),
+        "azure" => {
+            let (region, k) = secret.split_once('|').unwrap_or(("francecentral", secret));
+            let region: String = region.chars().filter(char::is_ascii_alphanumeric).collect();
+            c.get(format!("https://{region}.api.cognitive.microsoft.com/speechtotext/v3.2/models/base?top=1")).header("Ocp-Apim-Subscription-Key", k.trim())
+        }
         _ => c.get(format!("{}/models", openai_base(s, engine).ok_or("error_no_provider|")?)).bearer_auth(secret),
     };
     let r = request.timeout(Duration::from_secs(15)).send().await.map_err(|e| network(engine, &e))?;
@@ -325,6 +381,12 @@ mod tests {
             if e == slow { tokio::time::sleep(Duration::from_millis(400)).await; }
             if broken.contains(&e.as_str()) { Err(format!("error_key|{e}")) } else { Ok("bonjour".into()) }
         }))
+    }
+
+    #[test]
+    fn flux_gradio() {
+        assert_eq!(heard("event: heartbeat\ndata: null\n\nevent: complete\ndata: [\" Bonjour \\u00e0 9h\"]\n\n").as_deref(), Some(" Bonjour à 9h"));
+        assert_eq!(heard("event: error\ndata: null\n"), None);
     }
 
     #[test]
