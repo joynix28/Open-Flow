@@ -95,7 +95,7 @@ def icons():
     NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
     HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Écrit par tools/generate.py -->\n'
     for name, d in ICONS.items():
-        (RES / f"drawable/ic_w_{name}.xml").write_text(f'{HEAD}<vector {NS} android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n    <path android:pathData="{d}" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLinejoin="round" />\n</vector>\n', "utf-8")
+        (RES / f"drawable/ic_w_{name}.xml").write_text(f'{HEAD}<vector {NS} android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n    <path android:pathData="{d}" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />\n</vector>\n', "utf-8")
     S, OFF = 0.56, 54 - 0.56 * 53   # zone sûre des icônes adaptatives : 66 sur 108
     def bar(x, h, w=8.5): X, Y = OFF + S * x, S * h / 2; return f"M{X:.2f},{54 - Y:.2f}V{54 + Y:.2f}", S * w
     def paths(color="#FFFFFFFF"):
@@ -104,7 +104,7 @@ def icons():
             d, w = bar(x, h); alpha = ["0.72", "0.86", "1", "0.92"][i]
             out += f'    <path android:pathData="{d}" android:strokeColor="{color}" android:strokeAlpha="{alpha}" android:strokeWidth="{w:.2f}" android:strokeLineCap="round" />\n'
         X = OFF + S * CURSOR; y0, y1, q = 54 - S * 31, 54 + S * 31, S * 7
-        return out + f'    <path android:pathData="M{X - q:.2f},{y0:.2f}h{2 * q:.2f}M{X:.2f},{y0:.2f}V{y1:.2f}M{X - q:.2f},{y1:.2f}h{2 * q:.2f}" android:strokeColor="{color}" android:strokeWidth="{S * 6.5:.2f}" android:strokeLineCap="round" android:strokeLinejoin="round" />\n'
+        return out + f'    <path android:pathData="M{X - q:.2f},{y0:.2f}h{2 * q:.2f}M{X:.2f},{y0:.2f}V{y1:.2f}M{X - q:.2f},{y1:.2f}h{2 * q:.2f}" android:strokeColor="{color}" android:strokeWidth="{S * 6.5:.2f}" android:strokeLineCap="round" android:strokeLineJoin="round" />\n'
     V = f'{HEAD}<vector {NS} xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
     grad = lambda shape: f'''    <path android:pathData="{shape}">
         <aapt:attr name="android:fillColor">
