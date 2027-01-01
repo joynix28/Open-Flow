@@ -1,0 +1,3 @@
+[page] goutte : animée, page visible, WebGL, 240 px
+[page] goutte : animée, page visible, WebGL, 240 px
+[page] goutte : animée, page visible, WebGL, 240 px
