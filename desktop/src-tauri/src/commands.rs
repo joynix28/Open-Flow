@@ -369,6 +369,47 @@ pub fn merge(existing: String, segment: String) -> MergeResult {
     merge_segment(&existing, &segment)
 }
 
+// ── La voix du navigateur ─────────────────────────────────────────────────
+
+#[derive(Serialize)]
+pub struct VoiceState {
+    pub browsers: Vec<crate::voice::Browser>,
+    pub open: bool,
+    pub ready: bool,
+    pub text: String,
+}
+
+#[tauri::command]
+pub fn voice_state() -> VoiceState {
+    VoiceState { browsers: crate::voice::browsers(), open: crate::voice::connected(), ready: crate::voice::ready(), text: crate::voice::partial() }
+}
+
+#[tauri::command]
+pub fn voice_open(state: State<AppState>, words: serde_json::Value) -> Result<(), String> {
+    let wanted = state.settings.lock().map(|s| s.voice_browser.clone()).unwrap_or_default();
+    crate::voice::open(&wanted, &words.to_string())
+}
+
+#[tauri::command]
+pub fn voice_close() {
+    crate::voice::close();
+}
+
+#[tauri::command]
+pub fn voice_start(language: String) -> bool {
+    crate::voice::ready() && crate::voice::start(&language)
+}
+
+#[tauri::command]
+pub fn voice_stop() {
+    crate::voice::stop();
+}
+
+#[tauri::command]
+pub fn voice_partial() -> String {
+    crate::voice::partial()
+}
+
 // ── Historique + compteur ──────────────────────────────────────────────────
 
 #[derive(Serialize)]
@@ -523,5 +564,6 @@ pub fn hide_main(window: tauri::WebviewWindow) -> Result<(), String> {
 
 #[tauri::command]
 pub fn quit_app(app: tauri::AppHandle) {
+    crate::voice::close();
     app.exit(0);
 }

@@ -487,3 +487,16 @@ keys_test_all	Testar todas
 keys_how	Várias chaves revezam-se: quando uma atinge o limite, a seguinte continua. Pode colar várias de uma vez, uma por linha.
 about_cohere	Sem chave: o espaço público da Cohere no Hugging Face, muito rápido. A sua voz é enviada para lá. Catorze línguas; convém escolher a sua.
 about_qwen	Sem chave: o espaço público da Qwen no Hugging Face, preciso e um pouco mais lento. A sua voz é enviada para lá.
+about_browser	Sem chave nem conta: a voz da Google no Chrome ou a da Microsoft no Edge, como em qualquer site. O texto aparece enquanto fala. A sua voz é enviada a eles.
+voice_title	Comece sem chave
+voice_else	Também pode saltar: outros três motores sem chave assumem.
+voice_none	Nem Chrome nem Edge neste computador. Instale um deles para usar a sua voz.
+voice_off	Escolha um navegador: abre-se uma janela pequena e autoriza o microfone uma vez.
+voice_on	Pronta. Deixe a janela pequena aberta, atrás das outras.
+voice_opening	A abrir a janela…
+voice_ready	Pronta a ouvir
+voice_keep	Deixe esta janela aberta, atrás das outras. O Open Flow trata do resto.
+voice_allow	Autorizar o microfone
+voice_allow_text	Na janela pequena, autorize o microfone. Uma só vez.
+voice_no	Este navegador não ouve
+voice_no_text	Escolha Chrome ou Edge no Open Flow.

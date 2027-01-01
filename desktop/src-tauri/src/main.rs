@@ -26,6 +26,7 @@ mod settings;
 mod store;
 mod system;
 mod updates;
+mod voice;
 
 use audio::Capture;
 use settings::Settings;
@@ -232,7 +233,10 @@ fn main() {
                         let next = !bubble_enabled(app);
                         apply_bubble_enabled(app, next);
                     }
-                    "quit" => app.exit(0),
+                    "quit" => {
+                        voice::close();
+                        app.exit(0)
+                    }
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
@@ -277,6 +281,12 @@ fn main() {
             commands::copy_text,
             commands::paste_text,
             commands::list_models,
+            commands::voice_state,
+            commands::voice_open,
+            commands::voice_close,
+            commands::voice_start,
+            commands::voice_stop,
+            commands::voice_partial,
             commands::rewrite,
             commands::set_bubble_enabled,
             commands::bubble_toggle,

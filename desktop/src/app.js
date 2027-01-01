@@ -70,36 +70,97 @@ function dress() {
 }
 const hotkey = () => settings.hotkey.replace("Super", info.os === "macos" ? "⌘" : "Win").split("+").join(" + ");
 
-// ── Le cœur : une fleur qui enfle avec la voix ─────────────────────────────
+// ── Le cœur : une goutte de verre où la couleur coule, et votre voix en couronne ──
 const canvas = $("flower");
-let angle = 0;
-let shown = 0;
-function paint(level) {
-  const g = canvas.getContext("2d");
-  const css = getComputedStyle(document.documentElement);
-  const color = (name) => { const probe = el("i"); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
-  if (!paint.colors || paint.key !== css.getPropertyValue("--h") + settings.palette + settings.theme + matchMedia("(prefers-color-scheme: dark)").matches) {
-    paint.key = css.getPropertyValue("--h") + settings.palette + settings.theme + matchMedia("(prefers-color-scheme: dark)").matches;
-    paint.colors = { main: color("--main"), third: color("--third") };
-  }
-  shown += (level - shown) * 0.35;
-  const live = dictation.phase !== "idle";
-  if (live && settings.motion) angle += 0.02;
-  const w = canvas.width, r = w / 2;
-  g.clearRect(0, 0, w, w);
-  const flower = (radius, depth, petals, turn) => {
-    g.beginPath();
-    for (let d = 0; d <= 360; d += 2) { const a = d * Math.PI / 180, q = radius * (1 + depth * Math.cos(petals * a + turn)); g.lineTo(r + q * Math.cos(a), r + q * Math.sin(a)); }
-    g.closePath(); g.fill();
-  };
-  g.globalAlpha = 0.22; g.fillStyle = paint.colors.main;
-  flower(r * (0.82 + shown * 0.14), live ? 0.05 : 0.02, 9, angle * 2);
-  g.globalAlpha = 1;
-  const fill = g.createLinearGradient(w * 0.2, w * 0.15, w * 0.85, w * 0.9);
-  fill.addColorStop(0, paint.colors.main); fill.addColorStop(1, paint.colors.third);
-  g.fillStyle = fill;
-  flower(r * (0.68 + shown * 0.12), live ? 0.06 : 0.02, 7, -angle * 3);
+const LIQUID = `precision highp float;
+uniform vec2 size; uniform float time, level, energy, seed; uniform vec3 a, b, k; uniform float heard[30];
+float at30(float i) { for (int n = 0; n < 30; n++) if (abs(float(n) - i) < 0.5) return heard[n]; return 0.0; }
+void main() {
+  float unit = min(size.x, size.y) * 0.5;
+  vec2 p = (gl_FragCoord.xy - size * 0.5) / unit; p.y = -p.y;
+  float r = length(p), an = atan(p.y, p.x + 0.00001);
+  float wave = sin(an * 3.0 + time * 1.3) + 0.6 * sin(an * 5.0 - time * 1.9) + 0.35 * sin(an * 8.0 + time * 2.7);
+  float edge = 0.68 + level * 0.09 + (0.012 + energy * 0.014 + level * 0.040) * wave;
+  float d = r - edge, px = 1.5 / unit, inside = smoothstep(px, -px, d);
+  vec2 q = p * 1.35; float t = time * 0.55;
+  q += 0.55 * vec2(sin(q.y * 1.9 + t), cos(q.x * 1.7 - t * 0.8));
+  q += 0.38 * vec2(sin(q.y * 2.6 - t * 1.3 + 1.7), cos(q.x * 2.9 + t * 1.1));
+  q += (0.22 + level * 0.22) * vec2(sin(q.y * 4.1 + t * 1.9), cos(q.x * 3.7 - t * 1.6));
+  float f = 0.5 + 0.5 * sin(q.x * 1.6 + q.y * 1.2), g = 0.5 + 0.5 * sin(q.x * 1.1 - q.y * 2.1 + 1.2);
+  vec3 c = mix(a, b, smoothstep(0.12, 0.88, f));
+  c = mix(c, k, smoothstep(0.52, 1.0, g) * 0.75) + 0.10 * pow(max(1.0 - abs(f - g) * 2.4, 0.0), 3.0);
+  float body = clamp(r / edge, 0.0, 1.0), z = sqrt(max(1.0 - body * body, 0.0));
+  float facing = dot(normalize(vec3(p / edge, z) + 0.0001), normalize(vec3(-0.45, -0.72, 0.55)));
+  c *= 0.80 + 0.30 * clamp(facing, 0.0, 1.0);
+  vec2 s = (p - vec2(-0.20, -0.36)) * vec2(1.5, 2.6);
+  c += 0.34 * exp(-dot(s, s) * 5.0);
+  vec2 way = normalize(p + 0.0001);
+  c += smoothstep(0.80, 1.0, body) * (0.34 * pow(max(dot(way, normalize(vec2(-0.5, -0.85))), 0.0), 2.0) + 0.20 * pow(max(dot(way, normalize(vec2(0.5, 0.85))), 0.0), 3.0));
+  float halo = exp(-max(d, 0.0) * (9.0 - level * 4.0)) * (0.16 + energy * 0.16 + level * 0.42) * smoothstep(0.98, 0.80, r);
+  // La couronne : soixante traits, chacun un instant de la voix.
+  float turn = (an + 1.5708) / 6.28319, seat = fract(turn) * 60.0, n = min(floor(seat), 59.0 - floor(seat));
+  float v = at30(floor(n)), side = abs(fract(seat) - 0.5) / 60.0 * 6.28319 * r, far = 0.85 + 0.012 + 0.11 * v;
+  float ray = energy * smoothstep(0.011, 0.011 - px, side) * smoothstep(0.85 - px, 0.85, r) * smoothstep(far + px, far, r) * min(1.0, 0.35 + v);
+  float alpha = max(max(inside, halo), ray);
+  gl_FragColor = vec4(mix(mix(a, k, f), clamp(c, 0.0, 1.0), inside) * alpha, alpha);
+}`;
+const gl = (() => {
+  const g = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+  if (!g) return null;
+  const made = (type, text) => { const x = g.createShader(type); g.shaderSource(x, text); g.compileShader(x); return x; };
+  const program = g.createProgram();
+  g.attachShader(program, made(g.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }")); g.attachShader(program, made(g.FRAGMENT_SHADER, LIQUID));
+  g.linkProgram(program);
+  if (!g.getProgramParameter(program, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(program)); return null; }
+  g.useProgram(program);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0); g.bindAttribLocation(program, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(program, "p"), 2, g.FLOAT, false, 0, 0);
+  return { g, at: (n) => g.getUniformLocation(program, n) };
+})();
+let flow = 3, shown = 0, aim = 0, energy = 0, heard = Array(30).fill(0), running = 0;
+/** Les couleurs du thème, en nombres. */
+function inks() {
+  const key = [settings.palette, settings.hue, settings.theme, matchMedia("(prefers-color-scheme: dark)").matches, dictation.phase === "recording"].join();
+  if (inks.key === key) return inks.now;
+  const dot = el("canvas", { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const read = (name) => { const probe = el("i"); probe.style.color = `var(${name})`; document.body.append(probe); dot.fillStyle = getComputedStyle(probe).color; probe.remove(); dot.fillRect(0, 0, 1, 1); return [...dot.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
+  const main = read("--main"), third = read("--third");
+  inks.key = key;
+  return inks.now = dictation.phase === "recording" ? [[0.90, 0.19, 0.29], third, main] : [main, third, main.map((v) => Math.min(1, v * 0.55 + 0.45))];
 }
+function frame(now) {
+  const live = dictation.phase !== "idle";
+  const step = Math.min(0.08, (now - (frame.last || now)) / 1000); frame.last = now;
+  flow += step * (live ? 1.5 : 0.45);
+  shown += (aim - shown) * Math.min(1, step * 14); energy += ((live ? 1 : 0) - energy) * Math.min(1, step * 7);
+  draws();
+  // Au repos la goutte bouge lentement, et s'arrête dès qu'on ne la voit plus.
+  running = settings.motion && !document.hidden && current === "home" ? (live ? requestAnimationFrame(frame) : setTimeout(() => requestAnimationFrame(frame), 24)) : 0;
+}
+function draws() {
+  const [a, b, k] = inks();
+  if (gl) {
+    const { g, at } = gl;
+    g.viewport(0, 0, canvas.width, canvas.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    g.uniform2f(at("size"), canvas.width, canvas.height); g.uniform1f(at("time"), flow); g.uniform1f(at("level"), shown); g.uniform1f(at("energy"), energy);
+    g.uniform3fv(at("a"), a); g.uniform3fv(at("b"), b); g.uniform3fv(at("k"), k); g.uniform1fv(at("heard"), heard);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    return;
+  }
+  // Sans carte graphique : la même goutte, en aplat.
+  const g = canvas.getContext("2d"), w = canvas.width, r = w / 2, css = (c) => `rgb(${c.map((v) => v * 255).join()})`;
+  g.clearRect(0, 0, w, w);
+  const fill = g.createLinearGradient(w * 0.2, w * 0.15, w * 0.85, w * 0.9); fill.addColorStop(0, css(a)); fill.addColorStop(1, css(b)); g.fillStyle = fill;
+  g.beginPath();
+  for (let d = 0; d <= 360; d += 2) { const x = d * Math.PI / 180, q = r * (0.68 + shown * 0.1) * (1 + 0.03 * Math.sin(3 * x + flow)); g.lineTo(r + q * Math.cos(x), r + q * Math.sin(x)); }
+  g.closePath(); g.fill();
+}
+function paint(level) {
+  aim = level;
+  if (dictation.phase === "recording") { heard.unshift(level); heard.length = 30; } else heard.fill(0);
+  if (!running) { frame.last = 0; if (settings.motion) running = requestAnimationFrame(frame); else { shown = level; draws(); } }
+}
+document.addEventListener("visibilitychange", () => { running = 0; if (!document.hidden) paint(aim); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => paint(0));
 
 // ── Dictée ─────────────────────────────────────────────────────────────────
@@ -125,6 +186,9 @@ async function start(origin) {
     return;
   }
   $("transcript").value = ""; $("note").textContent = ""; $("result").hidden = true;
+  // La voix du navigateur écoute en même temps : gratuite, et le texte s'affiche au fil de la parole.
+  const mine = settings.language !== "auto" ? settings.language : settings.languages[0] || (navigator.language || "en").slice(0, 2);
+  dictation.voice = usable("browser") && await invoke("voice_start", { language: TAGS[mine] || mine }).catch(() => false);
   phase("recording");
   say(t("state_listening"));
   dictation.timer = setInterval(poll, 80);
@@ -134,6 +198,9 @@ async function poll() {
   const s = await invoke("record_status").catch(() => null);
   if (!s || dictation.phase !== "recording") return;
   paint(Math.min(1, s.level * 3.4));
+  const said = dictation.voice ? await invoke("voice_partial").catch(() => "") : "";
+  if (dictation.phase !== "recording") return;
+  if (said) { $("result").hidden = false; $("transcript").value = said; }
   say(`${t("state_listening")} · ${clock(s.seconds)}`);
   tellBubble(s.level);
   // Le seuil suit le bruit de la pièce : un ventilateur n'est pas une voix.
@@ -144,7 +211,7 @@ async function poll() {
   // La phrase est finie : on arrête, mais jamais avant le premier mot.
   if (settings.auto_stop && dictation.voiceAt && now - dictation.voiceAt > settings.auto_stop * 1000) return stop();
   // Un style, une correction ou une traduction ont besoin de la phrase entière.
-  if (!settings.streaming || shaped()) return;
+  if (!settings.streaming || shaped() || dictation.voice) return;
   const length = now - dictation.segmentAt;
   if (!dictation.busy && dictation.heard && length > 900 && (now - dictation.speechAt > 600 || length > 8000)) segment();
 }
@@ -174,6 +241,7 @@ async function stop() {
   clearInterval(dictation.timer);
   phase("transcribing");
   say(t("state_writing"));
+  if (dictation.voice) invoke("voice_stop");
   try {
     while (dictation.busy) await new Promise((r) => setTimeout(r, 60));
     const s = await invoke("record_stop");
@@ -185,7 +253,7 @@ async function stop() {
   } catch (e) { say(explain(e), true); } finally { phase("idle"); }
 }
 
-function cancel() { clearInterval(dictation.timer); invoke("record_cancel"); phase("idle"); say(t("state_ready")); }
+function cancel() { clearInterval(dictation.timer); invoke("record_cancel"); if (dictation.voice) invoke("voice_stop"); phase("idle"); say(t("state_ready")); }
 function toggleDictation(origin) { if (dictation.phase === "recording") stop(); else if (dictation.phase === "idle") start(origin); }
 
 let past = [];
@@ -278,34 +346,87 @@ const ENGINES = {
   gladia: ["Gladia Solaria", "https://app.gladia.io/apikeys", [], "free"],
   assemblyai: ["AssemblyAI Universal", "https://www.assemblyai.com/app/api-keys", [], "credit"],
   huggingface: ["Hugging Face · Whisper", "https://huggingface.co/settings/tokens", [], "no_key", "hf_"],
+  browser: ["Google · Microsoft", "", [], "no_key"],
+  cohere: ["Cohere Transcribe", "", [], "no_key"],
+  qwen: ["Qwen3 ASR", "", [], "no_key"],
   custom: ["", "", [], "no_key"],
   aperture: ["Aperture Science", "", [], "no_key"],
 };
-const ABOUT = { groq: "about_groq", gemini: "about_gemini", azure: "about_azure", cloudflare: "about_cloudflare", speechmatics: "about_slow", gladia: "about_slow", assemblyai: "about_slow", huggingface: "about_huggingface", custom: "about_custom", aperture: "about_aperture" };
+const ABOUT = { groq: "about_groq", gemini: "about_gemini", azure: "about_azure", cloudflare: "about_cloudflare", speechmatics: "about_slow", gladia: "about_slow", assemblyai: "about_slow", huggingface: "about_huggingface", browser: "about_browser", cohere: "about_cohere", qwen: "about_qwen", custom: "about_custom", aperture: "about_aperture" };
+const TAGS = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-PT", de: "de-DE", it: "it-IT", nl: "nl-NL", ru: "ru-RU", ar: "ar-EG", hi: "hi-IN", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR", tr: "tr-TR", pl: "pl-PL", uk: "uk-UA" };
+const MAX_KEYS = 9;
+/** Les clés d'un moteur : une par ligne dans les réglages. */
+const keysOf = (id) => (settings.keys[id] || "").split("\n").map((k) => k.trim()).filter(Boolean);
 const nameOf = (id) => ENGINES[id][0] || t("provider_custom");
-const short = (id) => nameOf(id).split(/ (?:·|Whisper|Voxtral|Workers|Speech|Nova|Scribe|Solaria|Universal)/)[0].replace(/^(Google|Microsoft) /, "");
-const usable = (id) => !settings.disabled.includes(id) && (id === "aperture" || id === "huggingface" || (id === "custom" ? settings.custom_url : settings.keys[id]));
+const short = (id) => nameOf(id).split(/ (?:·|Whisper|Voxtral|Workers|Speech|Nova|Scribe|Solaria|Universal|Transcribe|ASR)/)[0].replace(/^(Google|Microsoft) /, "");
+let voice = { browsers: [], open: false, ready: false };
+const FREE = ["aperture", "huggingface", "cohere", "qwen"];
+const usable = (id) => !settings.disabled.includes(id) && (FREE.includes(id) || (id === "browser" ? settings.voice_on && voice.ready : false) || (id === "custom" ? settings.custom_url : settings.keys[id]));
 const opened = new Set();
 const probes = {};   // moteur → { key, ok, note }
 const live = {};     // moteur → modèles demandés au service
 
-async function probe(id) {
-  const key = settings.keys[id];
-  probes[id] = { key, note: "…" };
-  try { await invoke("test_key", { settings, engine: id }); probes[id] = { key, ok: true, note: t("key_works") }; } catch (e) { probes[id] = { key, bad: true, note: explain(e) }; }
-  redrawKeys();
+async function probe(id, key) {
+  probes[key] = { note: "…" };
+  try { await invoke("test_key", { settings: { ...settings, keys: { ...settings.keys, [id]: key } }, engine: id }); probes[key] = { ok: true, note: t("key_works") }; } catch (e) { probes[key] = { bad: true, note: explain(e) }; }
+  redrawKeys(); if (current === "engines") draw();
 }
-/** Range la clé chez le bon moteur, d'après son début, et la vérifie. */
+/** Range chaque clé chez le bon moteur, d'après son début, et la vérifie. Une par ligne, autant qu'on veut. */
 async function takeKey(id, raw) {
-  let key = raw.trim();
-  if (key.length < 8 || /\s/.test(key)) { toast(t(key ? "key_short" : "key_empty")); return; }
-  const home = Object.keys(ENGINES).filter((e) => ENGINES[e][4] && key.startsWith(ENGINES[e][4])).sort((a, b) => ENGINES[b][4].length - ENGINES[a][4].length)[0] || id;
-  if (home === "azure" && !key.includes("|")) key = `francecentral|${key}`;
-  if (home === "cloudflare" && !key.includes("|")) { toast(t("key_cloudflare")); return; }
-  await set({ keys: { ...settings.keys, [home]: key }, disabled: settings.disabled.filter((d) => d !== home) });
-  toast(home === id ? t("key_added") : t("key_moved", short(home)));
-  delete live[home];
-  draw(); probe(home);
+  const all = raw.split(/[\s,;]+/).filter(Boolean);
+  if (!all.length) return toast(t("key_empty"));
+  const keys = { ...settings.keys }; let disabled = settings.disabled, moved = null; const fresh = [];
+  for (let key of all) {
+    if (key.length < 8) { toast(t("key_short")); continue; }
+    const home = Object.keys(ENGINES).filter((e) => ENGINES[e][4] && key.startsWith(ENGINES[e][4])).sort((a, b) => ENGINES[b][4].length - ENGINES[a][4].length)[0] || id;
+    if (home === "azure" && !key.includes("|")) key = `francecentral|${key}`;
+    if (home === "cloudflare" && !key.includes("|")) { toast(t("key_cloudflare")); continue; }
+    const had = (keys[home] || "").split("\n").filter(Boolean);
+    if (had.includes(key)) { toast(t("key_known")); continue; }
+    if (had.length >= MAX_KEYS) { toast(t("key_many")); continue; }
+    keys[home] = [...had, key].join("\n"); disabled = disabled.filter((d) => d !== home); fresh.push([home, key]); delete live[home];
+    if (home !== id) moved = home;
+  }
+  if (!fresh.length) return;
+  adding.delete(id);
+  await set({ keys, disabled });
+  toast(moved ? t("key_moved", short(moved)) : t("key_added"));
+  draw(); fresh.forEach(([home, key]) => probe(home, key));
+}
+const adding = new Set();
+const masked = (k) => `${k.slice(0, 4)}…${k.slice(-4)}`;
+/** Les clés d'un moteur : un point par place, l'état de chacune, et la place pour d'autres. */
+function keyRing(id) {
+  const mine = keysOf(id);
+  mine.forEach((k) => { if (!probes[k]) probe(id, k); });
+  const drop = (k) => { const keys = { ...settings.keys, [id]: mine.filter((x) => x !== k).join("\n") }; if (!keys[id]) delete keys[id]; set({ keys }, true); };
+  return el("div", {},
+    el("div", { className: "row ring" }, ...[...Array(MAX_KEYS)].map((_, i) => el("i", { className: !mine[i] ? "" : probes[mine[i]]?.bad ? "bad" : "on" })), el("span", { className: "grow soft", textContent: t("keys_slots", mine.length, MAX_KEYS) }),
+      mine.length > 1 ? el("button", { className: "btn", textContent: t("keys_test_all"), onclick: () => mine.forEach((k) => probe(id, k)) }) : null),
+    el("p", { className: "row soft", textContent: t("keys_how") }),
+    ...mine.map((k) => line(masked(k), probes[k]?.note || "…", iconButton("trash", t("delete"), () => drop(k)))),
+    !mine.length || adding.has(id) ? addKey(id) : mine.length < MAX_KEYS ? el("div", { className: "row" }, el("button", { className: "btn", textContent: `+ ${t("key_more")}`, onclick: () => { adding.add(id); draw(); } })) : null);
+}
+/** La voix de Google ou de Microsoft : Open Flow ouvre sa page dans Chrome ou Edge, et le micro s'autorise une fois. */
+const VOICE_WORDS = ["voice_no", "voice_no_text", "voice_ready", "voice_keep", "voice_allow", "voice_allow_text"];
+const openVoice = () => invoke("voice_open", { words: Object.fromEntries(VOICE_WORDS.map((k) => [k, t(k)])) });
+async function watchVoice() {
+  const was = JSON.stringify([voice.open, voice.ready, voice.browsers.length]);
+  voice = await invoke("voice_state").catch(() => voice);
+  if (was !== JSON.stringify([voice.open, voice.ready, voice.browsers.length])) { if (current === "engines") draw(); guide.show?.(); }
+}
+async function wantVoice(on, browser) {
+  await set({ voice_on: on, voice_browser: browser || settings.voice_browser, disabled: settings.disabled.filter((d) => d !== "browser") });
+  await invoke("voice_close");
+  if (on) try { await openVoice(); } catch (e) { toast(explain(e)); await set({ voice_on: false }); }
+  setTimeout(watchVoice, 300); draw();
+}
+function voiceBox() {
+  if (!voice.browsers.length) return el("p", { className: "row soft", textContent: t("voice_none") });
+  const used = voice.browsers.find((b) => b.id === settings.voice_browser) || voice.browsers[0];
+  return el("div", {}, el("div", { className: "row" }, ...voice.browsers.map((b) => el("button", { className: "chip", textContent: b.id === "chrome" ? "Chrome · Google" : "Edge · Microsoft", attrs: { "aria-pressed": !!settings.voice_on && b.id === used.id }, onclick: () => wantVoice(true, b.id) }))),
+    el("p", { className: `row ${voice.ready ? "accent" : "soft"}`, textContent: t(!settings.voice_on ? "voice_off" : voice.ready ? "voice_on" : voice.open ? "voice_allow_text" : "voice_opening") }),
+    settings.voice_on ? el("div", { className: "row" }, voice.open ? null : el("button", { className: "btn main", textContent: t("open"), onclick: () => openVoice().catch((e) => toast(explain(e))) }), el("button", { className: "btn", textContent: t("stop"), onclick: () => wantVoice(false) })) : null);
 }
 /** Obtenir, copier, coller : trois gestes, dans l'ordre où on les fait. */
 function addKey(id) {
@@ -319,13 +440,13 @@ function addKey(id) {
 }
 /** Les clés déjà là, avec leur état : la première chose à voir. */
 function myKeys() {
-  const mine = Object.keys(ENGINES).filter((id) => settings.keys[id]);
+  const mine = Object.keys(ENGINES).flatMap((id) => keysOf(id).map((k) => [id, k]));
   const box = el("div", { className: "keys" });
   if (!mine.length) return box;
-  box.append(el("h2", { textContent: t("key_mine", mine.length) }), card(...mine.map((id) => {
-    const p = probes[id], k = settings.keys[id];
-    if (!p || p.key !== k) probe(id);
-    return el("div", { className: "line" }, el("span", { className: `rank${p?.ok ? " on" : p?.bad ? " no" : ""}`, textContent: p?.ok ? "✓" : p?.bad ? "!" : "…" }), label(short(id), `${k.slice(0, 4)}…${k.slice(-4)} · ${p?.note || "…"}`));
+  box.append(el("h2", { textContent: t("key_mine", mine.length) }), card(...mine.map(([id, k]) => {
+    if (!probes[k]) probe(id, k);
+    const p = probes[k];
+    return el("div", { className: "line" }, el("span", { className: `rank${p?.ok ? " on" : p?.bad ? " no" : ""}`, textContent: p?.ok ? "✓" : p?.bad ? "!" : "…" }), label(short(id), `${masked(k)} · ${p?.note || "…"}`));
   })));
   return box;
 }
@@ -334,11 +455,11 @@ function redrawKeys() { document.querySelectorAll(".keys").forEach((b) => b.repl
 function drawEngines() {
   const ready = settings.order.filter(usable);
   const fast = speeds();
-  const speed = (id) => Object.entries(fast).find(([name]) => name === short(id))?.[1];
+  const speed = (id) => Object.entries(fast).find(([name]) => name === (id === "browser" ? "Google" : short(id)))?.[1];
   const list = el("div", { className: "ranked" }, ...settings.order.filter((id) => ENGINES[id]).map((id) => {
     const [, , models, price] = ENGINES[id];
     const on = !!usable(id), name = nameOf(id);
-    const state = [settings.disabled.includes(id) ? t("off") : on ? t("provider_ready") : t(id === "custom" ? "provider_not_set" : "provider_needs_key"), t(price === "no_key" ? "provider_no_key" : price === "credit" ? "provider_credit" : price === "paid" ? "provider_paid" : "provider_free")].join(" · ");
+    const state = [settings.disabled.includes(id) ? t("off") : on ? t("provider_ready") : t(id === "custom" || id === "browser" ? "provider_not_set" : "provider_needs_key"), t(price === "no_key" ? "provider_no_key" : price === "credit" ? "provider_credit" : price === "paid" ? "provider_paid" : "provider_free")].join(" · ");
     const offered = [...new Set([...models, ...(live[id] || [])])];
     const model = settings.models[id] || models[0];
     const detail = [offered.length > 1 && model?.split("/").pop(), speed(id) && `${(speed(id) / 1000).toFixed(1)} s`].filter(Boolean).join(" · ");
@@ -357,10 +478,8 @@ function drawEngines() {
     if (ABOUT[id]) box.append(el("p", { className: "row soft", textContent: t(ABOUT[id]) }));
     if (id === "custom") box.append(el("div", { className: "row" }, el("input", { type: "text", value: settings.custom_url, placeholder: "https://…/v1", attrs: { "aria-label": "URL" }, onchange: (e) => set({ custom_url: e.target.value.trim() }, true) })));
     if (offered.length > 1) box.append(el("p", { className: "row soft", textContent: live[id]?.length ? t("models_live") : t("model") }), el("div", { className: "row" }, ...offered.map((m) => el("button", { className: "chip", textContent: m.split("/").pop(), attrs: { "aria-pressed": model === m }, onclick: () => set({ models: { ...settings.models, [id]: m } }, true) }))));
-    if (id !== "aperture") {
-      if (settings.keys[id]) box.append(el("div", { className: "row" }, el("button", { className: "btn", textContent: t("key_test"), onclick: () => probe(id) }), el("button", { className: "btn", textContent: t("delete"), onclick: () => { const keys = { ...settings.keys }; delete keys[id]; delete probes[id]; set({ keys }, true); } })));
-      else box.append(addKey(id));
-    }
+    if (id === "browser") box.append(voiceBox());
+    else if (!["aperture", "cohere", "qwen"].includes(id)) box.append(keyRing(id));
     sortable(grip, box);
     return box;
   }));
@@ -505,13 +624,14 @@ async function drawSettings() {
 }
 
 // ── Le guide ───────────────────────────────────────────────────────────────
-const GUIDE = 1;
+const GUIDE = 2;
 function guide() {
   let at = 0, engine = Object.keys(ENGINES).find((id) => settings.keys[id]) || "groq";
   const box = el("dialog", { className: "guide" });
   const finish = async () => { box.close(); await set({ guide: GUIDE, onboarding_done: true }, true); };
   const steps = [
     () => [el("img", { src: "icon.svg", width: 128, height: 128, alt: "" }), el("h1", { textContent: "Open Flow" }), el("p", { className: "soft", textContent: t("on_hello") })],
+    () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t("about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
     () => [el("h1", { textContent: t("on_key") }), el("p", { className: "soft", textContent: t("on_key_text") }), myKeys(),
       el("p", { className: "soft", textContent: t(Object.values(settings.keys).some(Boolean) ? "key_more" : "key_first") }),
       el("div", { className: "row" }, ...["groq", "gemini", "azure", "elevenlabs", "cloudflare", "speechmatics"].map((id) => el("button", { className: "chip", textContent: short(id) + (settings.keys[id] ? " ✓" : ""), attrs: { "aria-pressed": engine === id }, onclick: () => { engine = id; show(); } }))),
@@ -618,6 +738,9 @@ listen("update-progress", (e) => { if (drawSettings.bar) drawSettings.bar.value 
   dress();
   page("home");
   history(await invoke("history_list"));
+  await watchVoice();
+  if (settings.voice_on && !voice.open) openVoice().catch(() => {});
+  setInterval(() => { if (settings.voice_on || current === "engines") watchVoice(); }, 1500);
   tellBubble();
   if (settings.guide < GUIDE) guide();
   if (settings.check_updates) { found = await invoke("update_check").catch(() => null); if (found) toast(t("update_found", found.version)); }

@@ -127,3 +127,4 @@ progress { width: 100%; accent-color: var(--main); }
   nav button { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 0.8em; justify-content: center; min-width: 0; }
   #toast { inset-inline: 16px; inset-block-end: 100px; }
 }
+.ring i{width:8px;height:8px;border-radius:50%;background:var(--line,#8886)}.ring i.on{width:12px;height:12px;background:var(--main)}.ring i.bad{width:12px;height:12px;background:var(--bad,#d3203a)}

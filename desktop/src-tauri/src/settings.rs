@@ -18,8 +18,8 @@ pub const DEFAULT_PROMPT: &str = "Transcris fidèlement la dictée. Corrige la p
                                   majuscules, ne résume pas, n'ajoute aucun commentaire.";
 
 /// Du plus rapide des gratuits au secours sans clé.
-pub const ENGINES: [&str; 14] =
-    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "azure", "speechmatics", "gladia", "assemblyai", "custom", "huggingface", "aperture"];
+pub const ENGINES: [&str; 17] =
+    ["groq", "gemini", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "azure", "speechmatics", "gladia", "assemblyai", "custom", "browser", "cohere", "qwen", "huggingface", "aperture"];
 
 /// Un style écrit par l'utilisateur, ou un style d'origine qu'il a modifié.
 #[derive(Clone, Default, Serialize, Deserialize)]
@@ -44,7 +44,11 @@ pub struct Settings {
     // ── Moteurs, dans l'ordre : le premier répond, les suivants relaient ──
     pub order: Vec<String>,
     pub disabled: Vec<String>,
+    /// Une ou plusieurs clés par moteur, une par ligne. Une ancienne clé seule se relit telle quelle.
     pub keys: BTreeMap<String, String>,
+    /// La voix du navigateur est voulue, et par lequel ("chrome" ou "edge").
+    pub voice_on: bool,
+    pub voice_browser: String,
     pub models: BTreeMap<String, String>,
     /// "relay" | "hedge" | "race"
     pub relay: String,
@@ -146,6 +150,8 @@ impl Default for Settings {
             order: ENGINES.iter().map(|e| e.to_string()).collect(),
             disabled: Vec::new(),
             keys: BTreeMap::new(),
+            voice_on: false,
+            voice_browser: String::new(),
             models: BTreeMap::new(),
             relay: "hedge".into(),
             custom_url: String::new(),
@@ -253,7 +259,9 @@ pub fn migrate(settings: &mut Settings, file_existed: bool) -> bool {
     // Un nouveau moteur se place avant le secours, sans déranger l'ordre choisi.
     for e in ENGINES {
         if !settings.order.iter().any(|o| o == e) {
-            let at = if settings.order.last().map(String::as_str) == Some("aperture") { settings.order.len() - 1 } else { settings.order.len() };
+            // Les moteurs sans clé restent ensemble, à la fin.
+            let keyless = ["browser", "cohere", "qwen"].contains(&e).then(|| settings.order.iter().position(|o| o == "huggingface")).flatten();
+            let at = keyless.unwrap_or(if settings.order.last().map(String::as_str) == Some("aperture") { settings.order.len() - 1 } else { settings.order.len() });
             settings.order.insert(at, e.into());
             changed = true;
         }

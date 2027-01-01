@@ -490,4 +490,17 @@
     <string name="keys_how">Several keys take turns: when one reaches its limit, the next steps in. You can paste several at once, one per line.</string>
     <string name="about_cohere">No key: Cohere’s public space on Hugging Face, very fast. Your voice is sent there. Fourteen languages; it helps to pick yours.</string>
     <string name="about_qwen">No key: Qwen’s public space on Hugging Face, accurate and a little slower. Your voice is sent there.</string>
+    <string name="about_browser">No key, no account: Google’s voice in Chrome or Microsoft’s in Edge, just like on any website. The text appears as you speak. Your voice is sent to them.</string>
+    <string name="voice_title">Start without a key</string>
+    <string name="voice_else">You can also skip this: three other keyless engines step in.</string>
+    <string name="voice_none">Neither Chrome nor Edge on this computer. Install one of them to use its voice.</string>
+    <string name="voice_off">Pick a browser: a small window opens, and you allow the microphone once.</string>
+    <string name="voice_on">Ready. Leave the small window open, behind the others.</string>
+    <string name="voice_opening">Opening the window…</string>
+    <string name="voice_ready">Ready to listen</string>
+    <string name="voice_keep">Leave this window open, behind the others. Open Flow does the rest.</string>
+    <string name="voice_allow">Allow the microphone</string>
+    <string name="voice_allow_text">In the small window, allow the microphone. Just once.</string>
+    <string name="voice_no">This browser cannot listen</string>
+    <string name="voice_no_text">Choose Chrome or Edge in Open Flow.</string>
 </resources>

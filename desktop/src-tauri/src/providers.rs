@@ -8,8 +8,9 @@ use crate::settings::{Settings, DEFAULT_CF_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_
 use futures_util::stream::{FuturesUnordered, StreamExt};
 use serde::Serialize;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::future::Future;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 #[derive(Serialize)]
@@ -45,6 +46,9 @@ pub fn label(engine: &str) -> &'static str {
         "openai" => "OpenAI",
         "azure" => "Azure",
         "huggingface" => "Hugging Face",
+        "cohere" => "Cohere",
+        "qwen" => "Qwen",
+        "browser" => "Google",
         "speechmatics" => "Speechmatics",
         "gladia" => "Gladia",
         "assemblyai" => "AssemblyAI",
@@ -64,6 +68,9 @@ fn default_model(engine: &str) -> &'static str {
         "openai" => "gpt-4o-mini-transcribe",
         "azure" => "conversation",
         "huggingface" => "whisper-large-v3",
+        "cohere" => "cohere-transcribe",
+        "qwen" => "qwen3-asr",
+        "browser" => "web-speech",
         "speechmatics" => "enhanced",
         "gladia" => "solaria-1",
         "assemblyai" => "universal",
@@ -83,8 +90,38 @@ fn openai_base(s: &Settings, engine: &str) -> Option<String> {
     }
 }
 
+/// Les clés d'un moteur, dans l'ordre.
+fn keys<'a>(s: &'a Settings, engine: &str) -> Vec<&'a str> {
+    s.keys.get(engine).map(|k| k.lines().map(str::trim).filter(|k| !k.is_empty()).collect()).unwrap_or_default()
+}
+
+/// Les clés refusées ou épuisées, et jusqu'à quand elles se reposent.
+static RESTING: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
+
+/// La première qui ne se repose pas ; à défaut, la première.
 fn key<'a>(s: &'a Settings, engine: &str) -> &'a str {
-    s.keys.get(engine).map(|k| k.trim()).unwrap_or("")
+    let all = keys(s, engine);
+    let resting = RESTING.lock().unwrap_or_else(|e| e.into_inner());
+    all.iter().find(|k| resting.get(**k).is_none_or(|t| *t < Instant::now())).or(all.first()).copied().unwrap_or("")
+}
+
+fn rest(key: &str, error: &str) -> bool {
+    let secs = if error.starts_with("error_quota") { 60 } else if error.starts_with("error_key") { 1_800 } else { return false };
+    RESTING.lock().unwrap_or_else(|e| e.into_inner()).insert(key.into(), Instant::now() + Duration::from_secs(secs));
+    true
+}
+
+/// Toutes les clés d'un moteur y passent avant de changer de moteur : un refus prend un instant.
+async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String> {
+    let mut last = None;
+    for _ in 0..keys(s, engine).len().max(1) {
+        let secret = key(s, if matches!(engine, "cohere" | "qwen") { "huggingface" } else { engine }).to_string();
+        match once(s, engine, &secret, wav.clone()).await {
+            Err(e) if !secret.is_empty() && rest(&secret, &e) => last = Some(e),
+            done => return done,
+        }
+    }
+    Err(last.unwrap_or_else(|| "error_network|".into()))
 }
 
 /// Les moteurs utilisables maintenant, dans l'ordre choisi.
@@ -93,7 +130,8 @@ pub fn ready(s: &Settings) -> Vec<String> {
         .iter()
         .filter(|e| !s.disabled.contains(e))
         .filter(|e| match e.as_str() {
-            "aperture" | "huggingface" => true,
+            "aperture" | "huggingface" | "cohere" | "qwen" => true,
+            "browser" => s.voice_on && crate::voice::ready(),
             "custom" => !s.custom_url.trim().is_empty(),
             other => !key(s, other).is_empty(),
         })
@@ -182,9 +220,11 @@ fn model(s: &Settings, engine: &str) -> String {
     }
 }
 
-async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String> {
+async fn once(s: &Settings, engine: &str, secret: &str, wav: Vec<u8>) -> Result<String, String> {
+    if engine == "browser" {
+        return crate::voice::finish().await;
+    }
     let c = client();
-    let secret = key(s, engine);
     let model = model(s, engine);
     let language = Some(s.language.trim()).filter(|l| !l.is_empty() && *l != "auto");
     let form = |wav: Vec<u8>| {
@@ -192,7 +232,7 @@ async fn call(s: &Settings, engine: &str, wav: Vec<u8>) -> Result<String, String
         Ok::<_, String>(reqwest::multipart::Form::new().part("file", part))
     };
     let request = match engine {
-        "huggingface" | "speechmatics" | "gladia" | "assemblyai" => return slow(c, s, engine, secret, &model, language, wav).await,
+        "huggingface" | "cohere" | "qwen" | "speechmatics" | "gladia" | "assemblyai" => return slow(c, s, engine, secret, &model, language, wav).await,
         "azure" => {
             // La clé porte sa région : « francecentral|clé ».
             let (region, k) = secret.split_once('|').unwrap_or(("francecentral", secret));
@@ -305,15 +345,27 @@ async fn slow(c: &reqwest::Client, s: &Settings, engine: &str, secret: &str, mod
     // Demande de plus en plus rarement, une quarantaine de secondes au plus.
     let pauses = || (0..26).map(|n| Duration::from_millis((350.0 * 1.3f64.powi(n)).min(2_000.0) as u64));
     let text = match engine {
-        "huggingface" => {
-            // L'espace public d'OpenAI, par l'interface documentée de Gradio. Un jeton est facultatif.
-            const BASE: &str = "https://openai-whisper.hf.space/gradio_api";
+        "huggingface" | "cohere" | "qwen" => {
+            // Démonstrations publiques, par l'interface documentée de Gradio. Un jeton est facultatif.
+            const COHERE: [&str; 14] = ["en", "fr", "de", "es", "pt", "it", "nl", "pl", "el", "ar", "vi", "zh", "ja", "ko"];
+            let own = system_language();
+            let (host, work, more) = match engine {
+                "cohere" => {
+                    let l = language.unwrap_or(&own);
+                    if !COHERE.contains(&l) { return Err(format!("error_provider|Cohere|{l}")); }
+                    ("coherelabs-cohere-transcribe-03-2026", "transcribe", vec![json!(l)])
+                }
+                "qwen" => ("qwen-qwen3-asr-demo", "asr_inference", vec![json!(s.vocabulary.join(", ")), json!(language.filter(|l| ["zh", "en", "ja", "ko", "es", "fr", "de", "ar", "it", "ru", "pt"].contains(l)).unwrap_or("auto")), json!(false)]),
+                _ => ("openai-whisper", "predict", vec![json!("transcribe")]),
+            };
+            let base = format!("https://{host}.hf.space/gradio_api");
             let busy = || format!("error_quota|{}", label(engine));
-            let paths: Vec<String> = serde_json::from_str(&send(c.post(format!("{BASE}/upload")).multipart(reqwest::multipart::Form::new().part("files", part(wav)?))).await?).unwrap_or_default();
+            let paths: Vec<String> = serde_json::from_str(&send(c.post(format!("{base}/upload")).multipart(reqwest::multipart::Form::new().part("files", part(wav)?))).await?).unwrap_or_default();
             let path = paths.into_iter().next().ok_or_else(busy)?;
-            let order = json!({"data": [{"path": path, "meta": {"_type": "gradio.FileData"}}, "transcribe"]});
-            let id = field(&parse(send(c.post(format!("{BASE}/call/predict")).json(&order)).await?), "event_id");
-            heard(&send(c.get(format!("{BASE}/call/predict/{id}"))).await?).ok_or_else(busy)?
+            let mut data = vec![json!({"path": path, "meta": {"_type": "gradio.FileData"}})];
+            data.extend(more);
+            let id = field(&parse(send(c.post(format!("{base}/call/{work}")).json(&json!({"data": data}))).await?), "event_id");
+            heard(&send(c.get(format!("{base}/call/{work}/{id}"))).await?).ok_or_else(busy)?
         }
         "speechmatics" => {
             const BASE: &str = "https://asr.api.speechmatics.com/v2/jobs";
@@ -368,6 +420,11 @@ async fn slow(c: &reqwest::Client, s: &Settings, engine: &str, secret: &str, mod
         }
     };
     if text.trim().is_empty() { Err("error_silence|".into()) } else { Ok(text) }
+}
+
+/// La langue du système, pour les moteurs qui veulent la connaître.
+fn system_language() -> String {
+    std::env::var("LC_ALL").or_else(|_| std::env::var("LANG")).ok().and_then(|l| l.get(..2).map(str::to_lowercase)).filter(|l| l.chars().all(|c| c.is_ascii_alphabetic())).unwrap_or_else(|| if crate::system::french() { "fr".into() } else { "en".into() })
 }
 
 /// Le style, la correction ou la traduction demandent qu'une IA relise le texte.
@@ -538,7 +595,7 @@ pub async fn test_key(s: &Settings, engine: &str) -> Result<(), String> {
         "cloudflare" => c.get("https://api.cloudflare.com/client/v4/user/tokens/verify").bearer_auth(secret.split_once('|').ok_or("key_cloudflare|")?.1.trim()),
         "deepgram" => c.get("https://api.deepgram.com/v1/projects").header("Authorization", format!("Token {secret}")),
         "elevenlabs" => c.get("https://api.elevenlabs.io/v1/models").header("xi-api-key", secret),
-        "aperture" => return Ok(()),
+        "aperture" | "cohere" | "qwen" | "browser" => return Ok(()),
         "huggingface" => c.get("https://huggingface.co/api/whoami-v2").bearer_auth(secret),
         "speechmatics" => c.get("https://asr.api.speechmatics.com/v2/jobs?limit=1").bearer_auth(secret),
         "gladia" => c.get("https://api.gladia.io/v2/pre-recorded?limit=1").header("x-gladia-key", secret),
@@ -577,6 +634,16 @@ mod tests {
         s.styles.push(crate::settings::Style { id: "email".into(), name: "x".into(), text: "À ma façon.".into() });
         assert!(instruction(&s).starts_with("À ma façon."));
         assert!(!shaped(&Settings::default()));
+    }
+
+    #[test]
+    fn les_cles_se_relaient() {
+        let mut s = Settings::default();
+        s.keys.insert("groq".into(), "cle-un\n cle-deux \n\ncle-trois".into());
+        assert_eq!(keys(&s, "groq"), ["cle-un", "cle-deux", "cle-trois"]);
+        assert_eq!(key(&s, "groq"), "cle-un");
+        assert!(rest("cle-un", "error_quota|Groq") && !rest("cle-deux", "error_network|"));
+        assert_eq!(key(&s, "groq"), "cle-deux");
     }
 
     #[test]

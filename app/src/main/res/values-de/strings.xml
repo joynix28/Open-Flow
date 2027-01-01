@@ -490,4 +490,17 @@
     <string name="keys_how">Mehrere Schlüssel wechseln sich ab: Ist einer am Limit, übernimmt der nächste. Sie können mehrere auf einmal einfügen, einen pro Zeile.</string>
     <string name="about_cohere">Ohne Schlüssel: der öffentliche Bereich von Cohere bei Hugging Face, sehr schnell. Ihre Stimme wird dorthin gesendet. Vierzehn Sprachen; am besten Ihre wählen.</string>
     <string name="about_qwen">Ohne Schlüssel: der öffentliche Bereich von Qwen bei Hugging Face, genau und etwas langsamer. Ihre Stimme wird dorthin gesendet.</string>
+    <string name="about_browser">Ohne Schlüssel, ohne Konto: die Spracherkennung von Google in Chrome oder die von Microsoft in Edge, wie auf jeder Website. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.</string>
+    <string name="voice_title">Ohne Schlüssel starten</string>
+    <string name="voice_else">Sie können das auch überspringen: Drei andere Dienste ohne Schlüssel übernehmen.</string>
+    <string name="voice_none">Weder Chrome noch Edge auf diesem Computer. Installieren Sie einen davon, um seine Spracherkennung zu nutzen.</string>
+    <string name="voice_off">Wählen Sie einen Browser: Ein kleines Fenster öffnet sich, Sie erlauben einmal das Mikrofon.</string>
+    <string name="voice_on">Bereit. Lassen Sie das kleine Fenster offen, hinter den anderen.</string>
+    <string name="voice_opening">Fenster öffnet sich…</string>
+    <string name="voice_ready">Bereit zum Zuhören</string>
+    <string name="voice_keep">Lassen Sie dieses Fenster offen, hinter den anderen. Open Flow macht den Rest.</string>
+    <string name="voice_allow">Mikrofon erlauben</string>
+    <string name="voice_allow_text">Erlauben Sie im kleinen Fenster das Mikrofon. Nur einmal.</string>
+    <string name="voice_no">Dieser Browser hört nicht zu</string>
+    <string name="voice_no_text">Wählen Sie in Open Flow Chrome oder Edge.</string>
 </resources>

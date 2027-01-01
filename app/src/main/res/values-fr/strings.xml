@@ -490,4 +490,17 @@
     <string name="keys_how">Plusieurs clés se relaient : quand l’une atteint sa limite, la suivante prend sa place. Vous pouvez en coller plusieurs d’un coup, une par ligne.</string>
     <string name="about_cohere">Sans clé : l’espace public de Cohere chez Hugging Face, très rapide. Votre voix y est envoyée. Quatorze langues ; mieux vaut choisir la vôtre.</string>
     <string name="about_qwen">Sans clé : l’espace public de Qwen chez Hugging Face, précis et un peu plus lent. Votre voix y est envoyée.</string>
+    <string name="about_browser">Sans clé et sans compte : la voix de Google dans Chrome, ou celle de Microsoft dans Edge, comme sur n’importe quel site. Le texte s’écrit pendant que vous parlez. Votre voix leur est envoyée.</string>
+    <string name="voice_title">Commencez sans clé</string>
+    <string name="voice_else">Vous pouvez aussi passer : trois autres moteurs sans clé prennent le relais.</string>
+    <string name="voice_none">Ni Chrome ni Edge sur cet ordinateur. Installez l’un des deux pour utiliser leur voix.</string>
+    <string name="voice_off">Choisissez un navigateur : une petite fenêtre s’ouvre, vous autorisez le micro une fois.</string>
+    <string name="voice_on">Prête. Laissez la petite fenêtre ouverte, derrière les autres.</string>
+    <string name="voice_opening">La fenêtre s’ouvre…</string>
+    <string name="voice_ready">Prête à écouter</string>
+    <string name="voice_keep">Laissez cette fenêtre ouverte, derrière les autres. Open Flow s’occupe du reste.</string>
+    <string name="voice_allow">Autoriser le micro</string>
+    <string name="voice_allow_text">Dans la petite fenêtre, autorisez le micro. Une seule fois.</string>
+    <string name="voice_no">Ce navigateur n’écoute pas</string>
+    <string name="voice_no_text">Choisissez Chrome ou Edge dans Open Flow.</string>
 </resources>

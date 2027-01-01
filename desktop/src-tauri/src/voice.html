@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Open Flow</title>
+<style>
+:root{color-scheme:light dark;--a:#f2452f;--b:#8e1246}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:28px;text-align:center;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(90% 70% at 10% 0,#ff9a5a33,transparent),radial-gradient(90% 70% at 100% 100%,#8e124633,transparent),light-dark(#fff6f4,#170e0c);color:light-dark(#251310,#f6e6e2)}
+i{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 34% 20%,#ffffff9c,transparent 46%),linear-gradient(135deg,#ff9a5a,var(--a) 50%,var(--b));box-shadow:0 14px 40px #f2452f55,inset 0 1px #fffc;transition:scale .25s}
+body.on i{animation:b 1.5s ease-in-out infinite}@keyframes b{50%{scale:1.1}}
+h1{font-size:20px;margin:0}p{margin:0;max-width:30ch;opacity:.8}button{font:600 16px system-ui;border:0;border-radius:99px;padding:13px 24px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));cursor:pointer}
+@media(prefers-reduced-motion:reduce){body.on i{animation:none}}
+</style></head><body><i></i><h1 id="h"></h1><p id="p"></p><button id="b" hidden></button>
+<script>
+const WORDS=/*WORDS*/{};
+const say=(k)=>WORDS[k]||k,$=(i)=>document.getElementById(i),key=new URLSearchParams(location.search).get("k");
+const tell=(body)=>fetch("/said?k="+key,{method:"POST",body:JSON.stringify(body)}).catch(()=>{});
+const Ear=window.SpeechRecognition||window.webkitSpeechRecognition;
+let ear,want=false,done="",lang="fr-FR",tries=0;
+function show(h,p,b){$("h").textContent=say(h);$("p").textContent=say(p);$("b").hidden=!b;if(b)$("b").textContent=say(b)}
+async function ready(ask){
+  if(!Ear){show("voice_no","voice_no_text");return tell({allowed:false,error:"none"})}
+  let ok=false;
+  try{ok=(await navigator.permissions.query({name:"microphone"})).state==="granted"}catch{}
+  if(!ok&&ask)try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach((t)=>t.stop());ok=true}catch{}
+  if(ok)show("voice_ready","voice_keep");else show("voice_allow","voice_allow_text","voice_allow");
+  tell({allowed:ok});
+}
+$("b").onclick=()=>ready(true);
+function listen(){
+  let here="";ear=new Ear();ear.lang=lang;ear.continuous=true;ear.interimResults=true;
+  ear.onresult=(e)=>{tries=0;here=[...e.results].map((r)=>r[0].transcript.trim()).join(" ");tell({text:(done+" "+here).trim()})};
+  ear.onerror=(e)=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){want=false;ready(false)}else if(e.error==="network"&&++tries>3){want=false;tell({error:"network"})}};
+  // Chrome s'arrête de lui-même après un silence : on rouvre tant que la dictée dure.
+  ear.onend=()=>{done=(done+" "+here).trim();here="";if(want)setTimeout(()=>want?listen():end(),tries*200);else end()};
+  try{ear.start()}catch{}
+}
+function end(){document.body.classList.remove("on");tell({text:done,end:true})}
+const line=new EventSource("/events?k="+key);
+line.onmessage=(e)=>{const m=JSON.parse(e.data);if(m.go){done="";lang=m.lang||lang;want=true;tries=0;document.body.classList.add("on");listen()}else if(want){want=false;try{ear.stop()}catch{end()}}};
+let lost;line.onerror=()=>{lost??=setTimeout(()=>window.close(),6000)};line.onopen=()=>{clearTimeout(lost);lost=null};
+ready(false);
+</script></body></html>
