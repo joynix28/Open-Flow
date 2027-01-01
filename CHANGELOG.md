@@ -3,6 +3,7 @@
 ## 4.1.1
 
 - **Android** : l'application et l'atelier s'ouvrent sans attendre, même sur un téléphone lent. Seule l'animation choisie est préparée.
+- **La liaison avec votre Téléphone** (Yet Another Dialer) se demande toute seule, à chaque ouverture, comme Protector. Il faut une version de Téléphone qui connaît Open Flow ; en attendant, Shizuku et le jumelage marchent toujours.
 - **Le site** prend chaque fichier dans la version la plus récente qui le propose.
 
 ## 4.1.0

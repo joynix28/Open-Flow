@@ -130,8 +130,7 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
                 SystemLink.Phone.ABSENT -> R.string.phone_absent; SystemLink.Phone.STRANGER -> R.string.phone_stranger; SystemLink.Phone.KEY -> R.string.phone_key; SystemLink.Phone.READY -> R.string.phone_ready
             }), Icons.Rounded.Phone, onClick = {
                 val app = SystemLink.phoneApp(ctx)
-                if (state.phone == SystemLink.Phone.KEY) vm.notify(SystemLink.why(ctx))
-                else if (state.phone == SystemLink.Phone.READY) scope.launch { if (SystemLink.open(ctx)) SystemLink.auto(ctx) else vm.notify(SystemLink.why(ctx)) }
+                if (state.phone == SystemLink.Phone.READY || state.phone == SystemLink.Phone.KEY) scope.launch { if (SystemLink.open(ctx)) SystemLink.auto(ctx) else vm.notify(SystemLink.why(ctx)) }
                 else runCatching { ctx.startActivity(app?.let { ctx.packageManager.getLaunchIntentForPackage(it) } ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/joynix28/yet-another-dialer/releases"))) }
             })
             Line(stringResource(R.string.link_shizuku), stringResource(when (state.way) {

@@ -8,7 +8,7 @@ import re, subprocess, sys, time
 from pathlib import Path
 
 APK, OUT = sys.argv[1], Path(sys.argv[2])
-PKG = "io.github.joynix28.phone.openflow" if "-v2" in sys.argv[1] else "com.botillon.flowscribe"
+PKG = "com.botillon.flowscribe"
 OUT.mkdir(parents=True, exist_ok=True)
 
 def adb(*a, check=False, binary=False):

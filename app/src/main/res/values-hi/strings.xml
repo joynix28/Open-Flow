@@ -463,7 +463,7 @@
     <string name="open">खोलें</string>
     <string name="order_title">क्रम</string>
     <string name="link_start_shizuku">Shizuku रुका हुआ है। उसे एक बार चालू करें: Open Flow अपने आप जुड़ेगा, और Shizuku रुकने पर भी जुड़ा रहेगा।</string>
-    <string name="phone_key">आपका फ़ोन ऐप पहचाना गया, पर वह अपना लिंक केवल अपने हस्ताक्षर वाले ऐप को देता है। Open Flow का अपना हस्ताक्षर है: एक बार Shizuku या पेयरिंग इस्तेमाल करें।</string>
+    <string name="phone_key">आपका Phone ऐप पहचाना गया, पर यह संस्करण अभी Open Flow को नहीं जानता। Phone अपडेट करें: लिंक अपने आप बन जाएगा।</string>
     <string name="link_pair_once">नीचे एक बार पेयर करें। उसके बाद Open Flow अपने आप जुड़ता है, रीस्टार्ट के बाद भी।</string>
     <string name="link_self">अपने आप जुड़े</string>
     <string name="link_self_text">खुलते समय, फ़ोन चालू होने पर और अपडेट के बाद। अनुमतियाँ भी उसी समय मिल जाती हैं।</string>
@@ -513,8 +513,6 @@
     <string name="on_hello_web">बोलिए, लिख गया। टेक्स्ट कॉपी है, जहाँ चाहें चिपकाएँ।</string>
     <string name="link_need_shizuku">Shizuku इंस्टॉल करें और एक बार चालू करें: Open Flow अपने आप जुड़ेगा।</string>
     <string name="phone_asleep">फ़ोन ऐप मौजूद है, पर उसका अपना लिंक बंद है। उसे वहाँ चालू करें: Open Flow अपने आप जुड़ जाएगा।</string>
-    <string name="old_app">पुराना संस्करण अभी मौजूद है</string>
-    <string name="old_app_text">यह अब अपडेट नहीं होगा। अपनी कुंजियाँ कॉपी करें, फिर इसे हटाने के लिए यहाँ छुएँ।</string>
     <string name="mic_ask">माइक की अनुमति दें</string>
     <string name="mic_ok">माइक तैयार है</string>
     <string name="mic_ask_text">आपका ब्राउज़र पूछेगा। अनुमति दें चुनें।</string>

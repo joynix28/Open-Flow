@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.first
 object SystemLink {
     /** Ce qu'il manque pour chaque voie, dit à l'utilisateur tel quel. */
     enum class Way { NONE, SHIZUKU_OFF, SHIZUKU_ASK, SHIZUKU }
-    /** KEY : c'est bien lui, mais notre signature n'est pas la sienne, et il ne prête qu'à la même main. */
+    /** KEY : c'est bien lui, mais sa version ne compte pas encore Open Flow parmi ses amis. Le demander ne coûte rien : on redemande. */
     enum class Phone { ABSENT, STRANGER, KEY, READY }
     /** @param by la voie qui tient la liaison en ce moment ; null = coupée. */
     data class State(val way: Way = Way.NONE, val phone: Phone = Phone.ABSENT, val by: LinkWay? = null, val busy: Boolean = false, val done: Boolean? = null, val secure: Boolean = false)
@@ -63,11 +63,7 @@ object SystemLink {
             .any { s -> MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } == PHONE_CERT }
     }.getOrDefault(false)
 
-    fun phoneApp(ctx: Context): String? = PHONES.firstOrNull { has(ctx, it) && (sameHand(ctx, it) || signedByPhone(ctx, it)) }
-
-    /** Les deux preuves que le Téléphone demande, les mêmes que pour Protector : la même signature, et un nom de la famille. */
-    private fun sameHand(ctx: Context, app: String) = ctx.packageName.startsWith("io.github.joynix28.phone.") &&
-        ctx.packageManager.checkSignatures(ctx.packageName, app) == PackageManager.SIGNATURE_MATCH
+    fun phoneApp(ctx: Context): String? = PHONES.firstOrNull { has(ctx, it) && signedByPhone(ctx, it) }
 
     fun refresh(ctx: Context) {
         val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
@@ -77,7 +73,7 @@ object SystemLink {
             has(ctx, SHIZUKU) -> Way.SHIZUKU_OFF
             else -> Way.NONE
         }
-        val phone = phoneApp(ctx).let { app -> when { app != null && sameHand(ctx, app) -> Phone.READY; app != null && signedByPhone(ctx, app) -> Phone.KEY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT } }
+        val phone = phoneApp(ctx).let { app -> when { app != null -> if (phoneRefuses) Phone.KEY else Phone.READY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT } }
         val here = shell?.asBinder()?.pingBinder() == true
         _state.value = _state.value.copy(way = way, phone = phone, by = _state.value.by.takeIf { here }, secure = canWriteSecure(ctx))
     }
@@ -138,7 +134,7 @@ object SystemLink {
             val s = OpenFlowApp.instance.settingsStore.settings.first()
             if (!s.linkAuto || memory(app).getBoolean("closed", false)) { refresh(app); return@launch }
             refresh(app)
-            if (!open(app, asked = false)) { failedAt = android.os.SystemClock.elapsedRealtime(); return@launch }
+            if (!open(app, asked = false)) { failedAt = android.os.SystemClock.elapsedRealtime(); refresh(app); return@launch }
             if (memory(app).getInt("setup", 0) != BuildConfig.VERSION_CODE && setUp(app)) memory(app).edit().putInt("setup", BuildConfig.VERSION_CODE).apply()
             alive(app)
         }
@@ -171,7 +167,7 @@ object SystemLink {
             s.phone == Phone.READY && phoneAsleep -> R.string.phone_asleep
             s.way == Way.SHIZUKU_ASK -> R.string.shizuku_ask
             s.way == Way.SHIZUKU_OFF -> R.string.link_start_shizuku
-            s.phone == Phone.KEY && s.way == Way.NONE && !memory(ctx).getBoolean("paired", false) -> R.string.phone_key
+            s.phone == Phone.KEY && !memory(ctx).getBoolean("paired", false) -> R.string.phone_key
             ownPossible && !memory(ctx).getBoolean("paired", false) -> R.string.link_pair_once
             !ownPossible && s.way == Way.NONE -> R.string.link_need_shizuku
             else -> R.string.link_failed
@@ -203,20 +199,25 @@ object SystemLink {
     private fun remember(ctx: Context, by: LinkWay) = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putString("by", by.name).apply()
 
     /**
-     * Comme Protector : le Téléphone tend son service système à qui porte sa signature, et ce service lance notre
-     * part. Aucun accord à donner, la signature en tient lieu. La part reste ensuite, même sans lui.
+     * Comme Protector : le Téléphone tend son service système aux applications qu'il connaît, et ce service lance notre
+     * part. Aucun accord à donner : il nous reconnaît à notre nom et à notre signature, et nous à la sienne. La part
+     * reste ensuite, même sans lui.
      */
     private suspend fun fromPhone(ctx: Context): Boolean {
-        for (app in PHONES.filter { has(ctx, it) && sameHand(ctx, it) }) {
-            val service = runCatching { ctx.contentResolver.call(Uri.parse("content://$app.link"), "link", null, null)?.getBinder("service") }.getOrNull()?.let { IRecorderService.Stub.asInterface(it) }
-            phoneAsleep = service == null
-            if (service == null) { Log.i("OpenFlowLink", "$app : pas de liaison chez lui"); continue }
+        for (app in PHONES.filter { has(ctx, it) && signedByPhone(ctx, it) }) {
+            val answer = runCatching { ctx.contentResolver.call(Uri.parse("content://$app.link"), "link", null, null) }.getOrNull()
+            // Pas de réponse du tout : il ne nous connaît pas. Une réponse vide : il nous connaît, mais n'est pas relié lui-même.
+            phoneRefuses = answer == null
+            val service = answer?.getBinder("service")?.let { IRecorderService.Stub.asInterface(it) }
+            phoneAsleep = answer != null && service == null
+            if (service == null) { Log.i("OpenFlowLink", "$app : ${if (phoneRefuses) "ne nous connaît pas" else "pas de liaison chez lui"}"); continue }
             repeat(2) {
-                if (come(LinkWay.PHONE, 9_000) { t -> runCatching { service.lend(ctx.packageName, t, Daemon.PORT, word(ctx)) }.getOrDefault(false) }) { remember(ctx, LinkWay.PHONE); return true }
+                if (come(LinkWay.PHONE, 9_000) { t -> runCatching { service.lend(ctx.packageName, t, Daemon.PORT, word(ctx)) }.onSuccess { phoneRefuses = !it }.onFailure { phoneRefuses = true; Log.i("OpenFlowLink", "$app : $it") }.getOrDefault(false) }) { remember(ctx, LinkWay.PHONE); return true }
             }
         }
         return false
     }
+    @Volatile private var phoneRefuses = false
 
     /** Le Téléphone est de la famille, mais n'a pas de liaison lui-même en ce moment. */
     @Volatile private var phoneAsleep = false

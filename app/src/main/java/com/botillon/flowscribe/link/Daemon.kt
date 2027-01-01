@@ -37,7 +37,7 @@ object Daemon {
     const val TICKET = "ticket"
     const val LIFE = "life"
     /** Sur le téléphone lui-même seulement. Celui du Dialer est 49329, celui de Protector 49331. */
-    val PORT = if (BuildConfig.FAMILY) 49_335 else 49_333
+    const val PORT = 49_333
 
     /** @param args application, billet, « stay », port, mot secret. */
     @JvmStatic

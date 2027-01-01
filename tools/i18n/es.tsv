@@ -460,7 +460,7 @@ rewrite_text	Pega un texto en la página Estilos: sale en el estilo elegido.
 open	Abrir
 order_title	Orden
 link_start_shizuku	Shizuku está detenido. Inícialo una vez: Open Flow se conectará solo y seguirá conectado aunque se detenga.
-phone_key	Tu app Teléfono está reconocida, pero solo presta su enlace a las apps con su misma firma. Open Flow tiene la suya: usa Shizuku o el emparejamiento, una sola vez.
+phone_key	Tu app Teléfono está reconocida, pero esta versión aún no conoce Open Flow. Actualiza Teléfono: el enlace se hará solo.
 link_pair_once	Empareja una sola vez, abajo. Después Open Flow se conecta solo, incluso tras reiniciar.
 link_self	Conectarse solo
 link_self_text	Al abrir, al encender el teléfono y tras una actualización. Los permisos se conceden a la vez.
@@ -510,8 +510,6 @@ voice_web_about	Sin clave ni cuenta: el reconocimiento de voz de tu dispositivo.
 on_hello_web	Habla y se escribe. El texto se copia, listo para pegar donde quieras.
 link_need_shizuku	Instala Shizuku e inícialo una vez: Open Flow se conectará solo.
 phone_asleep	La app Teléfono está, pero su propio enlace está apagado. Enciéndelo allí: Open Flow seguirá solo.
-old_app	La versión antigua sigue aquí
-old_app_text	Ya no se actualizará. Copia tus claves y toca aquí para desinstalarla.
 mic_ask	Permitir el micrófono
 mic_ok	Micrófono listo
 mic_ask_text	Tu navegador preguntará. Elige Permitir.

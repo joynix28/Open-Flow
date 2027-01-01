@@ -463,7 +463,7 @@
     <string name="open">Abrir</string>
     <string name="order_title">Orden</string>
     <string name="link_start_shizuku">Shizuku está detenido. Inícialo una vez: Open Flow se conectará solo y seguirá conectado aunque se detenga.</string>
-    <string name="phone_key">Tu app Teléfono está reconocida, pero solo presta su enlace a las apps con su misma firma. Open Flow tiene la suya: usa Shizuku o el emparejamiento, una sola vez.</string>
+    <string name="phone_key">Tu app Teléfono está reconocida, pero esta versión aún no conoce Open Flow. Actualiza Teléfono: el enlace se hará solo.</string>
     <string name="link_pair_once">Empareja una sola vez, abajo. Después Open Flow se conecta solo, incluso tras reiniciar.</string>
     <string name="link_self">Conectarse solo</string>
     <string name="link_self_text">Al abrir, al encender el teléfono y tras una actualización. Los permisos se conceden a la vez.</string>
@@ -513,8 +513,6 @@
     <string name="on_hello_web">Habla y se escribe. El texto se copia, listo para pegar donde quieras.</string>
     <string name="link_need_shizuku">Instala Shizuku e inícialo una vez: Open Flow se conectará solo.</string>
     <string name="phone_asleep">La app Teléfono está, pero su propio enlace está apagado. Enciéndelo allí: Open Flow seguirá solo.</string>
-    <string name="old_app">La versión antigua sigue aquí</string>
-    <string name="old_app_text">Ya no se actualizará. Copia tus claves y toca aquí para desinstalarla.</string>
     <string name="mic_ask">Permitir el micrófono</string>
     <string name="mic_ok">Micrófono listo</string>
     <string name="mic_ask_text">Tu navegador preguntará. Elige Permitir.</string>

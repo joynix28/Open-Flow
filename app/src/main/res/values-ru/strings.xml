@@ -463,7 +463,7 @@
     <string name="open">Открыть</string>
     <string name="order_title">Порядок</string>
     <string name="link_start_shizuku">Shizuku остановлен. Запустите его один раз: Open Flow подключится сам и останется на связи, даже если Shizuku остановится.</string>
-    <string name="phone_key">Ваш «Телефон» узнан, но он одалживает связь только приложениям с его подписью. У Open Flow своя: один раз используйте Shizuku или подключение по коду.</string>
+    <string name="phone_key">Ваш «Телефон» распознан, но эта версия ещё не знает Open Flow. Обновите «Телефон», и связь установится сама.</string>
     <string name="link_pair_once">Подключите один раз ниже. Потом Open Flow связывается сам, даже после перезагрузки.</string>
     <string name="link_self">Подключаться самостоятельно</string>
     <string name="link_self_text">При запуске, при включении телефона и после обновления. Разрешения выдаются тогда же.</string>
@@ -513,8 +513,6 @@
     <string name="on_hello_web">Говорите, и всё написано. Текст скопирован, вставьте его куда угодно.</string>
     <string name="link_need_shizuku">Установите Shizuku и запустите один раз: Open Flow подключится сам.</string>
     <string name="phone_asleep">«Телефон» на месте, но его собственная связь выключена. Включите её там: Open Flow подключится сам.</string>
-    <string name="old_app">Старая версия ещё установлена</string>
-    <string name="old_app_text">Она больше не обновится. Скопируйте свои ключи и нажмите здесь, чтобы удалить её.</string>
     <string name="mic_ask">Разрешить микрофон</string>
     <string name="mic_ok">Микрофон готов</string>
     <string name="mic_ask_text">Браузер задаст вопрос. Выберите «Разрешить».</string>

@@ -1,10 +1,10 @@
-# Prouve la liaison avec Yet Another Dialer : les deux applications, signées d'une même clé jetable, dans un émulateur.
-# Le dépôt du Téléphone est seulement lu.
+# Prouve la liaison avec Yet Another Dialer : chaque application garde sa propre clé, et le Téléphone compte Open Flow
+# parmi ses amis (tools/device/telephone.patch). Le dépôt du Téléphone est seulement lu ; la modification porte sur une copie jetable.
 name: Avec le Téléphone
 on:
   push:
     branches: [main]
-    paths: ['app/src/main/java/com/botillon/flowscribe/link/**', 'tools/device/family.py', '.github/workflows/family.yml']
+    paths: ['app/src/main/java/com/botillon/flowscribe/link/**', 'tools/device/family.py', 'tools/device/telephone.patch', '.github/workflows/family.yml']
   workflow_dispatch:
 concurrency: { group: family, cancel-in-progress: true }
 permissions: { contents: write }
@@ -18,19 +18,25 @@ jobs:
         with: { path: flow }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - name: Lire le Téléphone et fabriquer une clé jetable
+      - name: Lire le Téléphone et fabriquer deux clés jetables
         run: |
           set -euo pipefail
           git clone -q --depth 1 https://github.com/joynix28/yet-another-dialer phone
           git clone -q --depth 1 -b protection https://github.com/joynix28/yet-another-dialer bench
           keytool -genkeypair -keystore test.jks -storetype PKCS12 -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 30 -dname CN=essai
           { echo "storeFile=$PWD/test.jks"; echo storePassword=android; echo keyAlias=test; echo keyPassword=android; } > phone/keystore.properties
+          keytool -genkeypair -keystore flow.jks -storetype PKCS12 -storepass android -keypass android -alias flow -keyalg RSA -keysize 2048 -validity 30 -dname CN=openflow
+          print() { keytool -list -v -keystore "$1" -storepass android | sed -n 's/.*SHA256: //p' | head -1 | tr -d ': ' | tr 'A-F' 'a-f'; }
+          (cd phone && git apply ../flow/tools/device/telephone.patch)
+          sed -i "s/5cef64a5ca267dbbf497407a0202146c839ca8b05eaf38327fd42799911077dd/$(print flow.jks)/" phone/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt
+          sed -i "s/a68d18f48e146c429d11b9db55684d5a3a1e1a3c8f3f8160d1eb4030e5e9daff/$(print test.jks)/" flow/app/src/main/java/com/botillon/flowscribe/link/SystemLink.kt
+          [ "$(print flow.jks)" != "$(print test.jks)" ] && grep -q "$(print flow.jks)" phone/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt && grep -q "$(print test.jks)" flow/app/src/main/java/com/botillon/flowscribe/link/SystemLink.kt
           gh release download -R RikkaApps/Shizuku -p '*.apk' -O shizuku.apk
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
       - name: Le Téléphone
         run: cd phone && chmod +x gradlew && ./gradlew -q :app:assembleRelease && cp app/build/outputs/apk/release/*.apk ../telephone.apk
-      - name: Open Flow, sous son nouveau nom
-        env: { OPENFLOW_FAMILY: '1', JOYNIXSCRIBE_STORE_FILE: '${{ github.workspace }}/test.jks', JOYNIXSCRIBE_STORE_PASSWORD: android, JOYNIXSCRIBE_KEY_ALIAS: test, JOYNIXSCRIBE_KEY_PASSWORD: android }
+      - name: Open Flow, avec sa propre clé
+        env: { JOYNIXSCRIBE_STORE_FILE: '${{ github.workspace }}/flow.jks', JOYNIXSCRIBE_STORE_PASSWORD: android, JOYNIXSCRIBE_KEY_ALIAS: flow, JOYNIXSCRIBE_KEY_PASSWORD: android }
         run: |
           set -euo pipefail
           cd flow

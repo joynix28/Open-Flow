@@ -463,7 +463,7 @@
     <string name="open">Open</string>
     <string name="order_title">Order</string>
     <string name="link_start_shizuku">Shizuku is stopped. Start it once: Open Flow will connect by itself, and stay connected even if it stops.</string>
-    <string name="phone_key">Your Phone app is recognised, but it only lends its link to apps that carry its signature. Open Flow has its own: use Shizuku or pairing, just once.</string>
+    <string name="phone_key">Your Phone app is recognised, but this version does not know Open Flow yet. Update Phone: the link will open by itself.</string>
     <string name="link_pair_once">Pair once, below. After that Open Flow connects by itself, even after a restart.</string>
     <string name="link_self">Connect by itself</string>
     <string name="link_self_text">At launch, when the phone starts and after an update. Permissions are granted at the same time.</string>
@@ -513,8 +513,6 @@
     <string name="on_hello_web">Speak, it’s written. The text is copied, ready to paste anywhere.</string>
     <string name="link_need_shizuku">Install Shizuku and start it once: Open Flow will connect by itself.</string>
     <string name="phone_asleep">The Phone app is here, but its own link is off. Turn it back on there: Open Flow will follow by itself.</string>
-    <string name="old_app">The old version is still here</string>
-    <string name="old_app_text">It will no longer update. Copy your keys, then tap here to uninstall it.</string>
     <string name="mic_ask">Allow the microphone</string>
     <string name="mic_ok">Microphone ready</string>
     <string name="mic_ask_text">Your browser will ask. Choose Allow.</string>

@@ -460,7 +460,7 @@ rewrite_text	在“风格”页粘贴文字：它会以所选风格输出。
 open	打开
 order_title	顺序
 link_start_shizuku	Shizuku 已停止。启动一次即可：Open Flow 会自动连接，即使 Shizuku 停止也保持连接。
-phone_key	已识别您的“电话”应用，但它只把连接借给带有相同签名的应用。Open Flow 有自己的签名：请使用一次 Shizuku 或配对。
+phone_key	已识别你的“电话”应用，但此版本还不认识 Open Flow。更新“电话”后会自动连接。
 link_pair_once	在下方配对一次即可。之后 Open Flow 会自动连接，重启后也一样。
 link_self	自动连接
 link_self_text	在启动应用、手机开机和更新后进行，同时授予权限。
@@ -510,8 +510,6 @@ voice_web_about	无需密钥和账号：使用您设备自带的语音识别。C
 on_hello_web	开口，即成文字。文字已复制，可粘贴到任何地方。
 link_need_shizuku	安装 Shizuku 并启动一次：Open Flow 会自动连接。
 phone_asleep	“电话”应用已安装，但它自己的连接已关闭。请在那里重新开启：Open Flow 会自动跟上。
-old_app	旧版本仍在手机上
-old_app_text	它不会再更新。请先复制您的密钥，再点按此处卸载。
 mic_ask	允许使用麦克风
 mic_ok	麦克风已就绪
 mic_ask_text	浏览器会询问，请选择“允许”。

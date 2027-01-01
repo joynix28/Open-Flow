@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Le Téléphone est déjà relié dans l'émulateur. Open Flow, du même signataire, doit se relier sans un seul toucher. Usage : family.py <openflow.apk> <sortie>"""
+"""Le Téléphone est déjà relié dans l'émulateur. Open Flow, qui a sa propre signature et figure parmi ses amis, doit se relier sans un seul toucher. Usage : family.py <openflow.apk> <sortie>"""
 import pathlib, subprocess, sys, time
-PKG, PHONE = "io.github.joynix28.phone.openflow", "io.github.joynix28.phone"
+PKG, PHONE = "com.botillon.flowscribe", "io.github.joynix28.phone"
 OUT = pathlib.Path(sys.argv[2]); OUT.mkdir(exist_ok=True)
 def adb(*a, **k): return subprocess.run(["adb", *a], capture_output=True, timeout=180, **k).stdout
 def sh(c): return adb("shell", c).decode("utf-8", "replace")

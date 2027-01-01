@@ -463,7 +463,7 @@
     <string name="open">Ouvrir</string>
     <string name="order_title">Ordre</string>
     <string name="link_start_shizuku">Shizuku est arrêté. Démarrez-le une fois : Open Flow se reliera tout seul, et restera relié même s’il s’arrête.</string>
-    <string name="phone_key">Votre Téléphone est reconnu, mais il ne prête sa liaison qu’aux applications qui portent sa signature. Open Flow a la sienne : passez par Shizuku ou le jumelage, une seule fois.</string>
+    <string name="phone_key">Votre Téléphone est reconnu, mais cette version ne connaît pas encore Open Flow. Mettez Téléphone à jour : la liaison se fera toute seule.</string>
     <string name="link_pair_once">Jumelez une seule fois, ci-dessous. Ensuite Open Flow se relie tout seul, même après un redémarrage.</string>
     <string name="link_self">Se relier tout seul</string>
     <string name="link_self_text">Au lancement, au démarrage du téléphone et après une mise à jour. Les autorisations se posent en même temps.</string>
@@ -513,8 +513,6 @@
     <string name="on_hello_web">Parlez, c’est écrit. Le texte est copié, prêt à coller où vous voulez.</string>
     <string name="link_need_shizuku">Installez Shizuku et démarrez-le une fois : Open Flow se reliera tout seul.</string>
     <string name="phone_asleep">Le Téléphone est là, mais sa propre liaison est coupée. Rallumez-la chez lui : Open Flow suivra tout seul.</string>
-    <string name="old_app">L’ancienne version est encore là</string>
-    <string name="old_app_text">Elle ne se mettra plus à jour. Notez vos clés, puis touchez ici pour la désinstaller.</string>
     <string name="mic_ask">Autoriser le micro</string>
     <string name="mic_ok">Micro prêt</string>
     <string name="mic_ask_text">Votre navigateur va poser la question. Choisissez Autoriser.</string>

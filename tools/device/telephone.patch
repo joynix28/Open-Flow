@@ -1,0 +1,85 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 661b2ff..ed46e58 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -76,6 +76,7 @@
+ 
+     <queries>
+         <package android:name="moe.shizuku.privileged.api" />
++        <package android:name="com.botillon.flowscribe" />
+         <package android:name="com.cbouvat.android.saracroche" />
+         <!-- Automatic start and calling pages, see system/Device.kt -->
+         <package android:name="com.android.phone" />
+diff --git a/app/src/main/kotlin/io/github/joynix28/dialer/system/LinkShare.kt b/app/src/main/kotlin/io/github/joynix28/dialer/system/LinkShare.kt
+index a1e0674..ab7f8d9 100644
+--- a/app/src/main/kotlin/io/github/joynix28/dialer/system/LinkShare.kt
++++ b/app/src/main/kotlin/io/github/joynix28/dialer/system/LinkShare.kt
+@@ -8,6 +8,7 @@ import android.net.Uri
+ import android.os.Binder
+ import android.os.Bundle
+ import android.os.Process
++import dev.lyo.callrec.userservice.Friends
+ import io.github.joynix28.dialer.Graph
+ import io.github.joynix28.dialer.core.Logbook
+ import io.github.joynix28.mark.Mine
+@@ -21,7 +22,9 @@ class LinkShare : ContentProvider() {
+     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+         val ctx = context ?: return null
+         val who = Binder.getCallingUid()
+-        if (ctx.packageManager.checkSignatures(who, Process.myUid()) != PackageManager.SIGNATURE_MATCH) return null
++        val same = ctx.packageManager.checkSignatures(who, Process.myUid()) == PackageManager.SIGNATURE_MATCH
++        // A friend signs with its own key: it may ask for the link, and only that.
++        if (!same && (method != "link" || Friends.of(ctx.packageManager, who) == null)) return null
+         // The voice of this phone's owner carries a mark that is meant for others.
+         if (method == "voice") {
+             Mine.say(extras?.getLong("began") ?: return null)
+diff --git a/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt b/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt
+new file mode 100644
+index 0000000..c55b3b4
+--- /dev/null
++++ b/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt
+@@ -0,0 +1,22 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package dev.lyo.callrec.userservice
++
++import android.content.pm.PackageManager
++
++/**
++ * Other apps of ours that keep their own signing key. They may ask for the link and have their own part started by it,
++ * nothing else: every other call still goes through the check of the signature.
++ */
++object Friends {
++    /** Package, then the SHA-256 of the certificate that signs it. Both have to match. */
++    private val known = mapOf(
++        // Open Flow, https://github.com/joynix28/Open-Flow
++        "com.botillon.flowscribe" to "5cef64a5ca267dbbf497407a0202146c839ca8b05eaf38327fd42799911077dd",
++    )
++
++    /** The package of the friend behind this [uid], or null. */
++    fun of(pm: PackageManager, uid: Int): String? = known.entries.firstOrNull { (app, cert) ->
++        pm.getPackagesForUid(uid).orEmpty().contains(app) &&
++            runCatching { pm.hasSigningCertificate(app, cert.chunked(2).map { it.toInt(16).toByte() }.toByteArray(), PackageManager.CERT_INPUT_SHA256) }.getOrDefault(false)
++    }?.key
++}
+diff --git a/userservice/src/main/kotlin/dev/lyo/callrec/userservice/RecorderService.kt b/userservice/src/main/kotlin/dev/lyo/callrec/userservice/RecorderService.kt
+index 27182fa..c768d68 100644
+--- a/userservice/src/main/kotlin/dev/lyo/callrec/userservice/RecorderService.kt
++++ b/userservice/src/main/kotlin/dev/lyo/callrec/userservice/RecorderService.kt
+@@ -212,10 +212,14 @@ class RecorderService : IRecorderService.Stub() {
+     override fun hearApps(on: Boolean): Boolean { verifyCaller(); if (on) return apps.arm(); apps.disarm(); return false }
+     override fun appInCall(): String { verifyCaller(); return apps.talking() }
+     override fun lend(app: String, ticket: String, port: Int, word: String): Boolean {
+-        verifyCaller()
+-        // Of the same hand as whoever asks: the caller has just shown who it is.
+         val pm = ServiceContext.get().packageManager
+-        if (runCatching { pm.checkSignatures(app, pm.getPackagesForUid(Binder.getCallingUid())!!.first()) }.getOrNull() != PackageManager.SIGNATURE_MATCH) return false
++        val friend = Friends.of(pm, Binder.getCallingUid())
++        // A friend has its own part started, never that of another app.
++        if (friend != null) { if (app != friend) return false } else {
++            verifyCaller()
++            // Of the same hand as whoever asks: the caller has just shown who it is.
++            if (runCatching { pm.checkSignatures(app, pm.getPackagesForUid(Binder.getCallingUid())!!.first()) }.getOrNull() != PackageManager.SIGNATURE_MATCH) return false
++        }
+         ProcessBuilder("sh", "-c", RootMain.command(app, ticket, port, word)).redirectErrorStream(true).start().also { p -> Thread({ runCatching { p.inputStream.readBytes() } }, "lend").apply { isDaemon = true; start() } }
+         return true
+     }
