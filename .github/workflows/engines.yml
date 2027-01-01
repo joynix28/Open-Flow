@@ -1,0 +1,11 @@
+name: Liens
+on: { push: { branches: [essai-liens] } }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for u in https://joynix28.github.io/Open-Flow/ https://raw.githubusercontent.com/joynix28/Open-Flow/gh-pages/altstore.json https://github.com/joynix28/Open-Flow/releases/download/v4.0.0/OpenFlow-4.0.0-iphone.ipa https://hits.sh/github.com/joynix28/Open-Flow.svg https://sidestore.io https://altstore.io https://shizuku.rikka.app; do echo "LIEN $(curl -sL -m 20 -o /dev/null -w '%{http_code} %{size_download}' "$u") $u"; done
+          echo "BADGE $(curl -sL 'https://img.shields.io/github/downloads/joynix28/Open-Flow/total?label=x' | grep -o '<title>[^<]*')"
+          echo "BADGE $(curl -sL 'https://img.shields.io/github/v/release/joynix28/Open-Flow?label=version' | grep -o '<title>[^<]*')"
