@@ -51,7 +51,7 @@ def seek(word):
     """Fait défiler jusqu'à un réglage, puis le touche."""
     for _ in range(9):
         p = find(word)
-        if p and p[1] < H * 0.84: sh(f"input tap {p[0]} {p[1]}"); time.sleep(1.2); return
+        if p and p[1] < H * 0.74: sh(f"input tap {p[0]} {p[1]}"); time.sleep(1.2); return
         if p or find("Colour", "Shape", "Icon", "Size", "Opacity", "Gesture", "Bubble on screen"): sh(f"input swipe {W // 2} {H * 3 // 5} {W // 2} {H * 2 // 5} 500")
         time.sleep(1)
     shot("echec"); fail(f"réglage introuvable : {word}")
