@@ -69,6 +69,9 @@ function dress() {
   if (dictation.phase === "idle" && !$("status").classList.contains("bad")) $("status").textContent = t("state_ready");
   $("hint").textContent = settings.hotkey_enabled ? hotkey() : "";
   $("orb").setAttribute("aria-label", t("quick_dictate"));
+  // Sur des couleurs choisies à la main, le dessin reste lisible : clair sur foncé, foncé sur clair.
+  const own = settings.colors?.length === 3 && settings.colors.slice(0, 2).map(rgb).reduce((n, [r, g, b]) => n + 0.15 * r + 0.29 * g + 0.06 * b, 0);
+  document.documentElement.style.setProperty("--orb-ink", own === false ? "var(--on-main)" : own > 0.72 ? "#1b1b1b" : "#fff");
   if (!web()) {
     const words = { record: t("quick_dictate"), show: t("quick_open"), quit: t("quit"), bubble: t("bubble_always"), hotkey: `${t("hotkey")} (${hotkey()})`, autostart: t("autostart_pc"), tip: `Open Flow · ${t("state_ready")}`, listening: `Open Flow · ${t("state_listening")}` };
     if (dress.words !== JSON.stringify(words)) { dress.words = JSON.stringify(words); invoke("tray_words", { words }); }
@@ -106,6 +109,8 @@ function draws() { drop({ ...look(), colors: inks(), time: flow, level: shown, e
 function paint(level) {
   aim = level;
   if (dictation.phase === "recording") { heard.unshift(level); heard.length = 30; } else heard.fill(0);
+  // Une première image tout de suite : un système peut retenir les suivantes tant que la fenêtre n'est pas au premier plan.
+  if (!paint.once) { paint.once = true; draws(); if (!web()) setTimeout(() => invoke("trace", { text: `goutte : ${frame.last ? "animée" : "arrêtée"}, page ${document.visibilityState}, ${canvas.isConnected ? "WebGL" : "peinte"}, ${drop.canvas.clientWidth} px` }).catch(() => {}), 2500); }
   if (!running) { frame.last = 0; if (settings.motion) running = requestAnimationFrame(frame); else { shown = level; draws(); } }
 }
 document.addEventListener("visibilitychange", () => { running = 0; if (!document.hidden) paint(aim); });
