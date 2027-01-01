@@ -183,7 +183,7 @@ impl Capture {
             Err(_) => {
                 self.stop.store(true, Ordering::SeqCst);
                 let _ = handle.join();
-Err("error_mic_permission|".into()))
+                Err("error_mic_permission|".into())
             }
         }
     }
