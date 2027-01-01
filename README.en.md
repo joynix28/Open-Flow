@@ -12,7 +12,7 @@
   <p><a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="docs/iphone.en.md">iPhone</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
 </div>
 
-<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, engines, styles and the system link">
+<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, styles, voice and the system link">
 
 Open Flow is the successor to JoynixScribe. It installs over the old Android app and keeps your settings and keys.
 
