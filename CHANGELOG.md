@@ -1,5 +1,25 @@
 # Nouveautés
 
+## 4.0.0-beta.5
+
+**Liaison, sans rien faire**
+- La liaison système se fait toute seule : au lancement, au démarrage du téléphone, après une mise à jour, et dès que Shizuku démarre. Les autorisations se posent en même temps. Plus de menu.
+- Shizuku ne sert qu'une fois : la part système d'Open Flow reste ensuite, même si Shizuku s'arrête.
+- Si Android ferme Open Flow, la liaison le rouvre. Un arrêt forcé reste un arrêt.
+- Elle sait aussi écrire là où rien d'autre ne peut, et appuyer sur Entrée pour envoyer.
+
+**La voix de Google, sans clé**
+- Le moteur vocal du téléphone écoute pendant que vous parlez : le texte s'affiche au fil de la voix (Android 13 et plus).
+- Deux moteurs de plus sans clé : Cohere Transcribe et Qwen3.
+
+**Neuf clés par moteur**
+- Elles se relaient quand l'une atteint sa limite. Collez-en plusieurs d'un coup : chacune est vérifiée.
+
+**Plus beau**
+- Un grand bouton liquide, avec votre voix en couronne. La couleur coule aussi dans la pastille.
+- Tous les widgets sont repeints en verre : couleurs de l'application, opacité et arrondi au choix. Quatre de plus : grand bouton, tableau de bord, semaine, moteurs. L'onde s'anime pendant l'écoute.
+- La musique se met en pause pendant la dictée.
+
 ## 4.0.0-beta.4
 
 **Windows, macOS et Linux reçoivent tout ce qu'Android a gagné**
