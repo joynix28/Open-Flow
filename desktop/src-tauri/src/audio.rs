@@ -402,6 +402,5 @@ mod tests {
     fn erreur_acces_refuse_traduite() {
         let msg = human_error("Micro", &"Access is denied. (0x80070005)");
         assert_eq!(msg, "error_mic_permission|");
-        assert!(msg.contains("confidentialité"));
     }
 }
