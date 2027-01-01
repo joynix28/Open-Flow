@@ -129,23 +129,28 @@ object SystemLink {
      * mise à jour, et quand Shizuku arrive. Pose aussi les autorisations, une fois par version. Une liaison
      * coupée à la main reste coupée.
      */
-    fun auto(ctx: Context) {
+    fun auto(ctx: Context, fresh: Boolean = false) {
         val app = ctx.applicationContext
+        // Un essai manqué ne se répète pas à chaque retour dans l'application.
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!fresh && !connected && now - failedAt < 90_000) { refresh(app); return }
         OpenFlowApp.instance.appScope.launch {
             val s = OpenFlowApp.instance.settingsStore.settings.first()
             if (!s.linkAuto || memory(app).getBoolean("closed", false)) { refresh(app); return@launch }
             refresh(app)
-            if (!open(app, asked = false)) return@launch
+            if (!open(app, asked = false)) { failedAt = android.os.SystemClock.elapsedRealtime(); return@launch }
             if (memory(app).getInt("setup", 0) != BuildConfig.VERSION_CODE && setUp(app)) memory(app).edit().putInt("setup", BuildConfig.VERSION_CODE).apply()
             alive(app)
         }
     }
 
+    @Volatile private var failedAt = -90_000L
+
     /** Shizuku peut démarrer après nous : la liaison se fait à ce moment-là. */
     fun listen(ctx: Context) {
         runCatching {
-            Shizuku.addBinderReceivedListenerSticky { auto(ctx) }
-            Shizuku.addRequestPermissionResultListener { code, result -> if (code == ASK && result == PackageManager.PERMISSION_GRANTED) auto(ctx) }
+            Shizuku.addBinderReceivedListenerSticky { auto(ctx, fresh = true) }
+            Shizuku.addRequestPermissionResultListener { code, result -> if (code == ASK) { memory(ctx).edit().putBoolean("shizukuNo", result != PackageManager.PERMISSION_GRANTED).apply(); if (result == PackageManager.PERMISSION_GRANTED) auto(ctx, fresh = true) } }
         }
     }
 
@@ -153,7 +158,7 @@ object SystemLink {
     @Volatile private var askedShizuku = false
     fun visible(ctx: Context) {
         refresh(ctx)
-        if (!connected && !askedShizuku && _state.value.way == Way.SHIZUKU_ASK && !memory(ctx).getBoolean("closed", false)) { askedShizuku = true; askShizuku() }
+        if (!connected && !askedShizuku && _state.value.way == Way.SHIZUKU_ASK && !memory(ctx).getBoolean("closed", false) && !memory(ctx).getBoolean("shizukuNo", false)) { askedShizuku = true; askShizuku() }
         auto(ctx)
     }
 

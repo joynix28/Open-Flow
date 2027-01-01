@@ -23,8 +23,8 @@ android {
         applicationId = "com.botillon.flowscribe"
         minSdk = 28
         targetSdk = 36
-        versionCode = 40005
-        versionName = "4.0.0-beta.5"
+        versionCode = 40010
+        versionName = "4.0.0"
     }
 
     signingConfigs {

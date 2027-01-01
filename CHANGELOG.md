@@ -1,5 +1,36 @@
 # Nouveautés
 
+## 4.0.0
+
+JoynixScribe devient **Open Flow**. Tout est refait, sur Android, Windows, macOS et Linux, et il y a maintenant une version pour iPhone et une pour le web. L'application s'installe par-dessus l'ancienne et garde vos réglages et vos clés.
+
+**Dicter sans clé ni compte**
+- **La voix de Google**, comme dans un navigateur : par le moteur vocal du téléphone sur Android (13 et plus), par Chrome sur ordinateur. Celle de **Microsoft** par Edge, celle d'**Apple** sur iPhone. Le texte s'écrit pendant que vous parlez.
+- **Cohere**, **Qwen3** et **Whisper** en ligne, sans clé non plus, et Whisper dans le téléphone.
+- Dix-sept moteurs en tout. Si l'un tarde ou refuse, le suivant prend le relais.
+
+**Neuf clés par moteur**
+- Collez-en plusieurs d'un coup : chacune est vérifiée, et elles se relaient quand l'une atteint sa limite. Sur toutes les plateformes.
+
+**Android**
+- **La pastille** écrit au curseur sans rien ouvrir, reste hors des captures, et revient si Android la ferme.
+- **La liaison système se fait toute seule** : au lancement, au démarrage, après une mise à jour. Elle pose les autorisations, partage le micro, écrit là où c'est refusé, appuie sur Entrée. Shizuku ne sert qu'une fois.
+- **Le pavé de dictée**, pour les applications bancaires et protégées.
+- **27 widgets** peints en verre, avec une onde qui s'anime pendant l'écoute.
+- La musique se met en pause pendant la dictée.
+
+**Windows, macOS et Linux**
+- La même interface et les mêmes moteurs, un raccourci clavier qui marche partout, et une pastille hors des captures (Windows et macOS).
+
+**iPhone et web**
+- Une application à installer avec AltStore ou SideStore, avec la voix d'Apple et un raccourci « Dicter » pour Siri et le bouton Action.
+- Une version web qui s'installe sur l'écran d'accueil, et une autre en un seul fichier.
+
+**Partout**
+- Un bouton liquide où la couleur coule, et votre voix en couronne.
+- Neuf langues : français, anglais, espagnol, portugais, allemand, russe, arabe, hindi, chinois.
+- Styles, correction des fautes, plusieurs langues mêlées, traduction, réécriture, historique, et mises à jour dans l'application.
+
 ## 4.0.0-beta.5
 
 **Liaison, sans rien faire**
