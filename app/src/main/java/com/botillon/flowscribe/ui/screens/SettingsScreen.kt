@@ -222,6 +222,7 @@ private fun LazyListScope.bubble(vm: AppViewModel, s: AppSettings, perms: Permis
             Choice(stringResource(R.string.color), BubbleAccent.entries, s.bubbleAccent, { it.name.lowercase().replaceFirstChar(Char::uppercase) }, swatch = { Color(it.glow) }) { vm.set { copy(bubbleAccent = it) } }
             Choice(stringResource(R.string.shape), BubbleShape.entries, s.bubbleShape, { stringResource(it.label) }) { vm.set { copy(bubbleShape = it) } }
             Choice(stringResource(R.string.icon), BubbleIcon.entries, s.bubbleIcon, { stringResource(it.label) }) { vm.set { copy(bubbleIcon = it) } }
+            if (com.botillon.flowscribe.ui.theme.liquidPossible) Toggle(stringResource(R.string.bubble_halo), stringResource(R.string.bubble_halo_text), s.bubbleHalo) { vm.set { copy(bubbleHalo = it) } }
             Range(stringResource(R.string.size), s.bubbleSizeDp.toFloat(), 40f..88f, show = { "${it.toInt()} dp" }) { vm.set { copy(bubbleSizeDp = it.toInt()) } }
             Range(stringResource(R.string.opacity), s.bubbleOpacity, 0.35f..1f, show = { "${(it * 100).toInt()} %" }) { vm.set { copy(bubbleOpacity = it) } }
         }
@@ -249,6 +250,9 @@ private fun LazyListScope.voice(vm: AppViewModel, s: AppSettings) {
     }
     item {
         Group {
+            if (Build.VERSION.SDK_INT >= 33) Toggle(stringResource(R.string.live_voice), stringResource(R.string.live_voice_text), s.liveVoice) { vm.set { copy(liveVoice = it) } }
+            Toggle(stringResource(R.string.hush), stringResource(R.string.hush_text), s.hush) { vm.set { copy(hush = it) } }
+            Toggle(stringResource(R.string.send_after), stringResource(R.string.send_after_text), s.sendAfter) { vm.set { copy(sendAfter = it) } }
             Toggle(stringResource(R.string.quick_live), stringResource(R.string.live_why), s.streamingMode) { vm.set { copy(streamingMode = it) } }
             Reveal(s.streamingMode) { Toggle("Gemini Live", stringResource(R.string.gemini_live_why), s.geminiLiveEnabled) { vm.set { copy(geminiLiveEnabled = it) } } }
             Range(stringResource(R.string.auto_stop), s.autoStopSec.toFloat(), 0f..8f, 7, { if (it < 1) "–" else "${it.toInt()} s" }) { vm.set { copy(autoStopSec = it.toInt()) } }

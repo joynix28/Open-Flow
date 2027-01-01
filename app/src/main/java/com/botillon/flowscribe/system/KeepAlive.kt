@@ -26,6 +26,7 @@ class BootReceiver : BroadcastReceiver() {
                 val memory = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE)
                 // Certains systèmes coupent l'accessibilité au redémarrage : on remet seulement ce qui était actif.
                 if (memory.getBoolean("accessibility", false)) SystemLink.enableAccessibility(ctx)
+                SystemLink.auto(ctx)
                 val s = OpenFlowApp.instance.settingsStore.settings.first()
                 val updated = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && memory.getBoolean("running", false)
                 if (s.startOnBoot || updated) FloatingBubbleService.start(ctx)

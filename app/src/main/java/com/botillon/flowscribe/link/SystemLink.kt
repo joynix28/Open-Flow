@@ -10,7 +10,10 @@ import android.os.IBinder
 import android.provider.Settings
 import android.util.Log
 import com.botillon.flowscribe.BuildConfig
+import com.botillon.flowscribe.R
+import dev.lyo.callrec.aidl.IRecorderService
 import com.botillon.flowscribe.service.DictationAccessibilityService
+import com.botillon.flowscribe.service.FloatingBubbleService
 import com.botillon.flowscribe.service.JoynixKeyboardService
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +25,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 import android.net.Uri
-import android.os.Bundle
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
@@ -38,7 +40,8 @@ import kotlinx.coroutines.flow.first
 object SystemLink {
     /** Ce qu'il manque pour chaque voie, dit à l'utilisateur tel quel. */
     enum class Way { NONE, SHIZUKU_OFF, SHIZUKU_ASK, SHIZUKU }
-    enum class Phone { ABSENT, OLD, STRANGER, READY }
+    /** KEY : c'est bien lui, mais notre signature n'est pas la sienne, et il ne prête qu'à la même main. */
+    enum class Phone { ABSENT, STRANGER, KEY, READY }
     /** @param by la voie qui tient la liaison en ce moment ; null = coupée. */
     data class State(val way: Way = Way.NONE, val phone: Phone = Phone.ABSENT, val by: LinkWay? = null, val busy: Boolean = false, val done: Boolean? = null, val secure: Boolean = false)
 
@@ -62,6 +65,10 @@ object SystemLink {
 
     fun phoneApp(ctx: Context): String? = PHONES.firstOrNull { has(ctx, it) && signedByPhone(ctx, it) }
 
+    /** Les deux preuves que le Téléphone demande, les mêmes que pour Protector : la même signature, et un nom de la famille. */
+    private fun sameHand(ctx: Context, app: String) = ctx.packageName.startsWith("io.github.joynix28.phone.") &&
+        ctx.packageManager.checkSignatures(ctx.packageName, app) == PackageManager.SIGNATURE_MATCH
+
     fun refresh(ctx: Context) {
         val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         val way = when {
@@ -70,7 +77,7 @@ object SystemLink {
             has(ctx, SHIZUKU) -> Way.SHIZUKU_OFF
             else -> Way.NONE
         }
-        val phone = when { phoneApp(ctx) != null -> if (runCatching { ctx.contentResolver.call(Uri.parse("content://${phoneApp(ctx)}.link"), "knows", null, null) }.getOrNull() == null) Phone.OLD else Phone.READY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT }
+        val phone = phoneApp(ctx).let { app -> when { app != null -> if (sameHand(ctx, app)) Phone.READY else Phone.KEY; PHONES.any { has(ctx, it) } -> Phone.STRANGER; else -> Phone.ABSENT } }
         val here = shell?.asBinder()?.pingBinder() == true
         _state.value = _state.value.copy(way = way, phone = phone, by = _state.value.by.takeIf { here }, secure = canWriteSecure(ctx))
     }
@@ -88,12 +95,18 @@ object SystemLink {
     }
 
     /** Une part système s'est présentée d'elle-même. */
-    fun arrived(b: IBinder) = took(b, LinkWay.OWN)
+    fun arrived(b: IBinder, ctx: Context?) {
+        took(b, LinkWay.entries.firstOrNull { it.name == ctx?.let(::memory)?.getString("by", null) } ?: LinkWay.OWN)
+        // Android nous avait fermés : la pastille revient.
+        if (ctx != null && memory(ctx).getBoolean("running", false) && !FloatingBubbleService.isRunning) runCatching { FloatingBubbleService.start(ctx.applicationContext) }
+        if (ctx != null) alive(ctx)
+    }
 
     val connected: Boolean get() = shell?.asBinder()?.pingBinder() == true
 
     /** Là, ou ramenée par la première voie qui répond. */
-    suspend fun open(ctx: Context): Boolean = lock.withLock {
+    suspend fun open(ctx: Context, asked: Boolean = true): Boolean = lock.withLock {
+        if (asked) memory(ctx).edit().remove("closed").apply()
         if (connected) return@withLock true
         shell = null
         _state.value = _state.value.copy(busy = true, by = null)
@@ -107,6 +120,55 @@ object SystemLink {
         }
         _state.value = _state.value.copy(busy = false)
         connected
+    }
+
+    private fun memory(ctx: Context) = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE)
+
+    /**
+     * Se relie sans rien demander, dès que l'application vit : au lancement, au démarrage du téléphone, après une
+     * mise à jour, et quand Shizuku arrive. Pose aussi les autorisations, une fois par version. Une liaison
+     * coupée à la main reste coupée.
+     */
+    fun auto(ctx: Context) {
+        val app = ctx.applicationContext
+        OpenFlowApp.instance.appScope.launch {
+            val s = OpenFlowApp.instance.settingsStore.settings.first()
+            if (!s.linkAuto || memory(app).getBoolean("closed", false)) { refresh(app); return@launch }
+            refresh(app)
+            if (!open(app, asked = false)) return@launch
+            if (memory(app).getInt("setup", 0) != BuildConfig.VERSION_CODE && setUp(app)) memory(app).edit().putInt("setup", BuildConfig.VERSION_CODE).apply()
+            alive(app)
+        }
+    }
+
+    /** Shizuku peut démarrer après nous : la liaison se fait à ce moment-là. */
+    fun listen(ctx: Context) {
+        runCatching {
+            Shizuku.addBinderReceivedListenerSticky { auto(ctx) }
+            Shizuku.addRequestPermissionResultListener { code, result -> if (code == ASK && result == PackageManager.PERMISSION_GRANTED) auto(ctx) }
+        }
+    }
+
+    /** Une seule fois par lancement, application à l'écran : c'est la fenêtre de Shizuku lui-même. */
+    @Volatile private var askedShizuku = false
+    fun visible(ctx: Context) {
+        refresh(ctx)
+        if (!connected && !askedShizuku && _state.value.way == Way.SHIZUKU_ASK && !memory(ctx).getBoolean("closed", false)) { askedShizuku = true; askShizuku() }
+        auto(ctx)
+    }
+
+    /** La part système relève l'application si Android la ferme, tant que la pastille est voulue. */
+    fun alive(ctx: Context) { OpenFlowApp.instance.appScope.launch { val on = memory(ctx).getBoolean("running", false) && OpenFlowApp.instance.settingsStore.settings.first().keepAlive; runCatching { shell?.watch(on) } } }
+
+    /** Ce qui manque vraiment, et rien d'autre. */
+    fun why(ctx: Context): Int = _state.value.let { s ->
+        when {
+            s.way == Way.SHIZUKU_ASK -> R.string.shizuku_ask
+            s.way == Way.SHIZUKU_OFF -> R.string.link_start_shizuku
+            s.phone == Phone.KEY && s.way == Way.NONE && !memory(ctx).getBoolean("paired", false) -> R.string.phone_key
+            ownPossible && !memory(ctx).getBoolean("paired", false) -> R.string.link_pair_once
+            else -> R.string.link_failed
+        }
     }
 
     private fun word(ctx: Context): String = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).let { p ->
@@ -133,19 +195,18 @@ object SystemLink {
 
     private fun remember(ctx: Context, by: LinkWay) = ctx.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putString("by", by.name).apply()
 
-    /** Le Téléphone lance notre part avec sa propre liaison, après avoir reconnu notre signature. */
+    /**
+     * Comme Protector : le Téléphone tend son service système à qui porte sa signature, et ce service lance notre
+     * part. Aucun accord à donner, la signature en tient lieu. La part reste ensuite, même sans lui.
+     */
     private suspend fun fromPhone(ctx: Context): Boolean {
-        val app = phoneApp(ctx) ?: return false
-        val ok = come(LinkWay.PHONE, 14_000) { t ->
-            val answer = runCatching {
-                ctx.contentResolver.call(Uri.parse("content://$app.link"), "lend", null, Bundle().apply { putString("ticket", t); putInt("port", Daemon.PORT); putString("word", word(ctx)) })
-            }.getOrNull()
-            // Une version qui ne nous connaît pas encore ne répond rien.
-            _state.value = _state.value.copy(phone = if (answer == null) Phone.OLD else Phone.READY)
-            answer?.getBoolean("started") == true
+        for (app in PHONES.filter { has(ctx, it) && signedByPhone(ctx, it) && sameHand(ctx, it) }) {
+            val service = runCatching { ctx.contentResolver.call(Uri.parse("content://$app.link"), "link", null, null)?.getBinder("service") }.getOrNull()?.let { IRecorderService.Stub.asInterface(it) } ?: continue
+            repeat(2) {
+                if (come(LinkWay.PHONE, 9_000) { t -> runCatching { service.lend(ctx.packageName, t, Daemon.PORT, word(ctx)) }.getOrDefault(false) }) { remember(ctx, LinkWay.PHONE); return true }
+            }
         }
-        if (ok) remember(ctx, LinkWay.PHONE)
-        return ok
+        return false
     }
 
     private suspend fun fromShizuku(ctx: Context): Boolean {
@@ -153,11 +214,18 @@ object SystemLink {
         if (_state.value.way != Way.SHIZUKU) return false
         val got = CompletableDeferred<IBinder>()
         val args = Shizuku.UserServiceArgs(ComponentName(ctx.packageName, ShellService::class.java.name)).daemon(false).processNameSuffix("shell").version(BuildConfig.VERSION_CODE).debuggable(BuildConfig.DEBUG)
-        Shizuku.bindUserService(args, object : ServiceConnection {
+        val link = object : ServiceConnection {
             override fun onServiceConnected(n: ComponentName, b: IBinder) { got.complete(b) }
             override fun onServiceDisconnected(n: ComponentName) = Unit
-        })
-        return withTimeoutOrNull(12_000) { got.await() }?.let { took(it, LinkWay.SHIZUKU); true } ?: false
+        }
+        Shizuku.bindUserService(args, link)
+        val lent = withTimeoutOrNull(12_000) { got.await() } ?: return false
+        // Shizuku peut s'arrêter ; une part à nous, lancée par lui une seule fois, reste jusqu'au redémarrage.
+        if (come(LinkWay.SHIZUKU, 9_000) { t -> runCatching { IShell.Stub.asInterface(lent).run(Daemon.command(ctx.packageName, t, word(ctx))) }.isSuccess }) {
+            remember(ctx, LinkWay.SHIZUKU)
+            runCatching { Shizuku.unbindUserService(args, link, true) }
+        } else took(lent, LinkWay.SHIZUKU)
+        return true
     }
 
     private suspend fun fromOwn(ctx: Context): Boolean {
@@ -189,6 +257,7 @@ object SystemLink {
     fun close(ctx: Context) {
         val s = shell
         shell = null
+        memory(ctx).edit().putBoolean("closed", true).apply()
         _state.value = _state.value.copy(by = null, done = null)
         OpenFlowApp.instance.appScope.launch(Dispatchers.IO) { runCatching { s?.destroy() }; Daemon.ring("end", word(ctx), "end") }
     }
@@ -204,6 +273,7 @@ object SystemLink {
         // « Paramètre restreint » : sans cela, Android 13+ grise l'accessibilité d'un APK installé à la main.
         if (Build.VERSION.SDK_INT >= 33) { op("ACCESS_RESTRICTED_SETTINGS"); add("pm grant $pkg ${Manifest.permission.POST_NOTIFICATIONS}") }
         add("am set-standby-bucket $pkg active")
+        add("am set-inactive $pkg false")
         add("cmd netpolicy add restrict-background-whitelist \$(pm list packages -U $pkg | sed -n 's/.*uid://p' | head -n 1)")
         add("pm grant $pkg ${Manifest.permission.RECORD_AUDIO}")
         add("pm grant $pkg ${Manifest.permission.WRITE_SECURE_SETTINGS}")
@@ -225,6 +295,12 @@ object SystemLink {
         if (ok) enableAccessibility(ctx)
         return ok
     }
+
+    /** Colle dans le champ actif, comme un vrai clavier : ni accessibilité ni changement de clavier. */
+    suspend fun paste(): Boolean = withContext(Dispatchers.IO) { runCatching { shell!!.run("input keyevent 279") }.getOrNull()?.isBlank() == true }
+
+    /** Appuie sur Entrée. */
+    suspend fun enter(): Boolean = withContext(Dispatchers.IO) { runCatching { shell!!.run("input keyevent 66") }.getOrNull()?.isBlank() == true }
 
     /** Le micro du système, pour dicter pendant qu'une autre application l'occupe. */
     fun mic(source: Int, rate: Int): android.os.ParcelFileDescriptor? = runCatching { shell?.openMic(source, rate) }.getOrNull()

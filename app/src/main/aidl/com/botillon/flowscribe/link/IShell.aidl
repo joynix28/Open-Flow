@@ -9,4 +9,6 @@ interface IShell {
     ParcelFileDescriptor openMic(int source, int sampleRate) = 2;
     void closeMic() = 3;
     int version() = 4;
+    /** Relever l'application si Android la ferme. */
+    void watch(boolean on) = 5;
 }

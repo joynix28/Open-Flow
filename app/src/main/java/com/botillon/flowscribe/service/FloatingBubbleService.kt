@@ -127,6 +127,18 @@ class FloatingBubbleService : Service() {
     private var streamFailedSegments = 0
 
     // Mode Gemini Live (WebSocket, quasi instantané)
+    @Volatile private var phoneVoice: com.botillon.flowscribe.ai.LiveSpeech? = null
+    private var voiceJob: Job? = null
+    private var quiet: android.media.AudioFocusRequest? = null
+
+    /** Musique et vidéos s'arrêtent pendant que l'on parle, et reprennent après. */
+    private fun hush(on: Boolean) {
+        val audio = getSystemService(android.media.AudioManager::class.java) ?: return
+        quiet?.let { runCatching { audio.abandonAudioFocusRequest(it) } }
+        quiet = null
+        if (on && settings.hush) quiet = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE).build().also { runCatching { audio.requestAudioFocus(it) } }
+    }
+
     private var liveClient: GeminiLiveClient? = null
     private var liveKey: ApiKeyEntry? = null
     private var liveActive = false
@@ -396,9 +408,26 @@ class FloatingBubbleService : Service() {
             null
         }
 
+        // Le moteur du téléphone écoute en même temps : gratuit, et le texte s'affiche au fil de la voix.
+        phoneVoice?.cancel()
+        phoneVoice = null
+        if (live == null && settings.liveVoice && !settings.streamingMode && Provider.SYSTEM in engine.ready(settings)) {
+            val early = java.util.concurrent.ConcurrentLinkedQueue<ByteArray>()
+            recorder.pcmCallback = { chunk -> phoneVoice?.hear(chunk) ?: early.add(chunk) }
+            voiceJob?.cancel()
+            voiceJob = scope.launch {
+                val v = engine.system.open(settings.language) ?: return@launch
+                while (true) v.hear(early.poll() ?: break)
+                phoneVoice = v
+                while (true) v.hear(early.poll() ?: break)
+                v.partial.collect { t -> if (recording && t.isNotBlank()) _state.update { it.copy(partialText = PunctuationProcessor.preview(t)) } }
+            }
+        }
+
         val started = recorder.start(scope, if (settings.sharedMic) com.botillon.flowscribe.data.MicMode.STANDARD else settings.micMode, settings.micDevice, settings.sharedMic)
         if (!started) {
             recorder.pcmCallback = null
+            phoneVoice?.cancel(); phoneVoice = null
             live?.close()
             liveClient = null
             liveActive = false
@@ -406,6 +435,7 @@ class FloatingBubbleService : Service() {
             return
         }
         recording = true
+        hush(true)
         setDictationState(true, "")
         haptic(14)
         updateNotification()
@@ -450,7 +480,7 @@ class FloatingBubbleService : Service() {
             previewJob = scope.launch {
                 delay(settings.previewIntervalMs)
                 while (isActive && recording) {
-                    if (!previewInFlight) {
+                    if (!previewInFlight && phoneVoice?.partial?.value.isNullOrBlank()) {
                         val wav = recorder.snapshotWav()
                         if (wav != null) {
                             previewInFlight = true
@@ -727,6 +757,7 @@ class FloatingBubbleService : Service() {
         val stopStartedAt = System.currentTimeMillis()
         try {
             recording = false
+            hush(false)
             setDictationState(false, _state.value.partialText)
             timerJob?.cancel()
             previewJob?.cancel()
@@ -1165,8 +1196,10 @@ class FloatingBubbleService : Service() {
                 dictionary = dictionary,
                 appName = currentAppName,
                 appPackage = currentAppPackage,
+                live = phoneVoice,
             )
-            when (val result = engine.transcribe(input)) {
+            val result = try { engine.transcribe(input) } finally { voiceJob?.cancel(); phoneVoice?.cancel(); phoneVoice = null }
+            when (result) {
                 is EngineResult.Success -> onTranscribed(result)
                 is EngineResult.Failure -> showError(result.message)
             }
@@ -1185,6 +1218,7 @@ class FloatingBubbleService : Service() {
             allowClipboard = true,
         )
         val note = outcome.note
+        if (settings.sendAfter && outcome.inserted) TextInserter.send()
         if (settings.alwaysCopy && !outcome.copiedToClipboard) TextInserter.copyToClipboard(this, data.text)
         val copied = outcome.copiedToClipboard
 
@@ -1237,6 +1271,7 @@ class FloatingBubbleService : Service() {
     }
 
     private fun showError(message: String) {
+        voiceJob?.cancel(); phoneVoice?.cancel(); phoneVoice = null
         setDictationState(false, "")
         JoynixKeyboardService.clearComposing()
         _state.update {
@@ -1258,6 +1293,8 @@ class FloatingBubbleService : Service() {
 
     private fun cancelDictation() {
         recording = false
+        hush(false)
+        voiceJob?.cancel(); phoneVoice?.cancel(); phoneVoice = null
         stopJob?.cancel()
         pendingStart = false
         timerJob?.cancel()
@@ -1486,6 +1523,8 @@ class FloatingBubbleService : Service() {
         previewJob?.cancel()
         transcribeJob?.cancel()
         dismissJob?.cancel()
+        hush(false)
+        voiceJob?.cancel(); phoneVoice?.cancel(); phoneVoice = null
         recorder.cancel()
         detachOverlay()
         shared.value = OverlayState(settings = settings)
@@ -1559,6 +1598,7 @@ class FloatingBubbleService : Service() {
             isRunning = value
             _running.value = value
             OpenFlowApp.instance.getSharedPreferences("openflow_link", Context.MODE_PRIVATE).edit().putBoolean("running", value).apply()
+            com.botillon.flowscribe.link.SystemLink.alive(OpenFlowApp.instance)
         }
     }
 }

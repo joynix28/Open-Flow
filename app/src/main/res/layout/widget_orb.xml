@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/pane" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_bg" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="10dp">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <ImageView android:id="@+id/icon" android:layout_width="match_parent" android:layout_height="match_parent"  android:adjustViewBounds="false" android:scaleType="fitCenter" android:src="@drawable/ic_w_mic" />
+            <ProgressBar android:id="@+id/wave" android:layout_width="54dp" android:layout_height="54dp" android:layout_gravity="center" android:importantForAccessibility="no" android:indeterminateDrawable="@drawable/wave_anim" android:indeterminateOnly="true" android:visibility="gone" />
+        </FrameLayout>
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/state_ready" android:textColor="@color/widget_text" android:textSize="15sp" android:layout_marginTop="6dp" android:gravity="center" android:textStyle="bold" />
+        <TextView android:id="@+id/text" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/app_name" android:textColor="@color/widget_muted" android:textSize="12sp" android:gravity="center" />
+    </LinearLayout>
+</FrameLayout>

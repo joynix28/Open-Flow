@@ -14,7 +14,7 @@ to_finish	To finish
 bubble	Floating bubble
 bubble_why	Dictate on top of every app
 no_key	Add a free key
-no_key_why	Groq or Gemini: faster and more accurate than the keyless fallbacks.
+no_key_why	Everything already works without a key. A free key from Groq or Gemini makes dictation faster and more accurate.
 styles	Styles
 history_empty	Your dictations will show up here.
 history_clear	Clear history
@@ -93,7 +93,7 @@ provider_not_set	Not set up
 provider_free	Free
 keys_count	%d key(s)
 about_aperture	No key, no account. Less accurate: keep it as a fallback.
-about_system	No key, using the speech recognition installed on the phone. Android 13 or later.
+about_system	No key: the phone’s speech recognition, usually Google’s. It listens while you speak, so the text is ready almost at once. Android 13 or later.
 about_local	Nothing leaves the phone and nothing is limited. Pick your language in the settings, and the light model for speed.
 about_custom	Any OpenAI-compatible server: whisper.cpp, LocalAI, faster-whisper. Address in https.
 model	Model
@@ -351,13 +351,11 @@ link_close	Disconnect
 link_connect	Connect
 link_cut	Link down
 link_cut_ok	Permissions already granted stay. The shared microphone waits for the link.
-link_cut_text	Connect one of the ways below.
+link_cut_text	Nothing to do if connection is automatic.
 link_gains	What you gain
 link_on	Link active
 link_phone	Phone (Yet Another Dialer)
-link_redo	The link does not come back by itself: your consent is needed.
 link_shizuku	Shizuku
-link_test	Check
 link_trying	Connecting…
 link_ways	Who lends the rights
 local_tiny	Instant, less accurate
@@ -451,7 +449,6 @@ key_tips	Slide on the space bar to move the cursor. The arrow removes the last d
 key_styles	Language and styles on top
 on_keyboard	The dictation pad
 on_keyboard_text	One big button to speak, and just enough to finish the sentence. Works anywhere, even in a banking app.
-phone_old	Recognised by its signature, but this version cannot lend its link to Open Flow yet. It needs an update.
 bubble_capture_why_pc	You still see it, but screenshots and screen sharing do not show it.
 hotkey	Keyboard shortcut
 on_hotkey	One shortcut, everywhere
@@ -462,3 +459,31 @@ drop_text	Drop a sound or video file here, or click: it becomes text.
 rewrite_text	Paste a text on the Styles page: it comes out in the chosen style.
 open	Open
 order_title	Order
+link_start_shizuku	Shizuku is stopped. Start it once: Open Flow will connect by itself, and stay connected even if it stops.
+phone_key	Your Phone app is recognised, but it only lends its link to apps that carry its signature. Open Flow has its own: use Shizuku or pairing, just once.
+link_pair_once	Pair once, below. After that Open Flow connects by itself, even after a restart.
+link_self	Connect by itself
+link_self_text	At launch, when the phone starts and after an update. Permissions are granted at the same time.
+link_paste	Write through the link
+link_paste_text	Pastes the text where neither accessibility nor the keyboard could write.
+send_after	Send after writing
+send_after_text	Presses Enter for you. Needs the Open Flow keyboard or the link.
+gain_alive	A bubble that comes back
+gain_alive_text	If Android closes Open Flow, the link reopens it right away. A force stop stays a stop.
+widget_look	Widget look
+widget_vivid	Vivid
+w_orb	Big button
+w_hub	Dashboard
+w_week	Your week
+words_count	%d words
+bubble_halo	Liquid colour
+bubble_halo_text	The colour flows inside the bubble while you speak.
+live_voice	Listen with the phone at the same time
+live_voice_text	The phone’s voice engine, usually Google’s, shows the text as you speak. No key.
+hush	Pause the music
+hush_text	Other sounds stop while you dictate, then resume.
+keys_slots	%1$d of %2$d keys
+keys_test_all	Test all
+keys_how	Several keys take turns: when one reaches its limit, the next steps in. You can paste several at once, one per line.
+about_cohere	No key: Cohere’s public space on Hugging Face, very fast. Your voice is sent there. Fourteen languages; it helps to pick yours.
+about_qwen	No key: Qwen’s public space on Hugging Face, accurate and a little slower. Your voice is sent there.

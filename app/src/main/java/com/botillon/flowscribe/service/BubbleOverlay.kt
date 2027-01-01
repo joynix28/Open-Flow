@@ -87,7 +87,10 @@ import com.botillon.flowscribe.data.PromptPreset
 import com.botillon.flowscribe.ui.components.BigButton
 import com.botillon.flowscribe.ui.components.Chip
 import com.botillon.flowscribe.ui.components.Waves
+import com.botillon.flowscribe.ui.theme.Liquid
 import com.botillon.flowscribe.ui.theme.LocalMotion
+import com.botillon.flowscribe.ui.theme.liquidPossible
+import com.botillon.flowscribe.ui.theme.rememberFlow
 import com.botillon.flowscribe.ui.theme.OpenFlowTheme
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
@@ -238,6 +241,8 @@ fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modif
     val base = Color(s.bubbleAccent.base)
     val deep = Color(s.bubbleAccent.deep)
     val glow = Color(s.bubbleAccent.glow)
+    val lively = recording || phase == BubblePhase.PROCESSING
+    val tint by androidx.compose.animation.animateColorAsState(if (recording) Color(0xFFE5304A) else glow, motion.effects(), label = "tint")
     Box(
         modifier.size(size).graphicsLayer { scaleX = swell; scaleY = swell; alpha = s.bubbleOpacity }
             .shadow(if (recording) 18.dp else 8.dp, shape, ambientColor = glow, spotColor = glow).clip(shape)
@@ -247,6 +252,9 @@ fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modif
             .border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f))), shape),
         contentAlignment = Alignment.Center,
     ) {
+        // La couleur coule pendant l'écoute ; au repos elle est posée, et ne coûte rien.
+        if (liquidPossible && s.bubbleHalo) Liquid(Modifier.size(size), Triple(tint, if (recording) Color(0xFFFF8A65) else base, deep), rememberFlow(lively, idle = false), { swell.let { (it - 0.9f) * 5f }.coerceIn(0f, 1f) }, { if (lively) 1f else 0f }, filled = true)
+        Box(Modifier.size(size).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.10f))), shape))
         if (phase == BubblePhase.PROCESSING) androidx.compose.material3.CircularProgressIndicator(Modifier.size(size * 0.5f), color = Color.White, strokeWidth = 3.dp)
         else Icon(if (recording) Icons.Rounded.Stop else if (phase == BubblePhase.RESULT) Icons.Rounded.Check else s.bubbleIcon.vector(), null, Modifier.size(size * 0.46f), tint = Color.White)
     }

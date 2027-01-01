@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Mic
@@ -63,6 +64,9 @@ import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.AppSettings
 import com.botillon.flowscribe.data.HistoryEntry
 import com.botillon.flowscribe.data.LinkWay
+import com.botillon.flowscribe.data.WidgetLook
+import com.botillon.flowscribe.service.size as faceSize
+import com.botillon.flowscribe.ui.components.Range
 import com.botillon.flowscribe.data.NotifTap
 import com.botillon.flowscribe.data.Provider
 import com.botillon.flowscribe.link.PairingService
@@ -100,7 +104,7 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
         val ctx = LocalContext.current
         val scope = rememberCoroutineScope()
         val state by SystemLink.state.collectAsStateWithLifecycle()
-        LaunchedEffect(Unit) { SystemLink.refresh(ctx) }
+        LaunchedEffect(Unit) { SystemLink.auto(ctx) }
         val on = state.by != null
         Group {
             Line(
@@ -110,11 +114,10 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
             )
             Reveal(state.busy) { LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
             state.done?.let { Line(stringResource(if (it) R.string.link_done else R.string.link_failed)) }
-            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BigButton(stringResource(if (on) R.string.link_test else R.string.link_connect), modifier = Modifier.weight(1f), enabled = !state.busy, filled = !on) { scope.launch { vm.notify(if (SystemLink.open(ctx)) R.string.link_on else R.string.link_redo) } }
-                BigButton(stringResource(if (on && state.secure) R.string.link_close else R.string.set_up), modifier = Modifier.weight(1f), enabled = !state.busy && (on || state.way == SystemLink.Way.SHIZUKU || state.phone == SystemLink.Phone.READY), filled = on && !state.secure) {
-                    if (on && state.secure) SystemLink.close(ctx) else scope.launch { SystemLink.setUp(ctx); vm.refreshPermissions() }
-                }
+            if (!on && !state.busy) Line(stringResource(SystemLink.why(ctx)), icon = Icons.Rounded.Bolt)
+            Toggle(stringResource(R.string.link_self), stringResource(R.string.link_self_text), s.linkAuto) { vm.set { copy(linkAuto = it) } }
+            BigButton(stringResource(if (on) R.string.link_close else R.string.link_connect), modifier = Modifier.fillMaxWidth().padding(16.dp), enabled = !state.busy, filled = !on) {
+                if (on) SystemLink.close(ctx) else scope.launch { if (SystemLink.open(ctx)) { SystemLink.auto(ctx); vm.refreshPermissions() } else vm.notify(SystemLink.why(ctx)) }
             }
         }
     }
@@ -124,7 +127,7 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
         Group(stringResource(R.string.link_ways)) {
             Choice("", LinkWay.entries, s.linkWay, { stringResource(it.label) }) { vm.set { copy(linkWay = it) } }
             Line(stringResource(R.string.link_phone), stringResource(when (state.phone) {
-                SystemLink.Phone.ABSENT -> R.string.phone_absent; SystemLink.Phone.STRANGER -> R.string.phone_stranger; SystemLink.Phone.OLD -> R.string.phone_old; SystemLink.Phone.READY -> R.string.phone_ready
+                SystemLink.Phone.ABSENT -> R.string.phone_absent; SystemLink.Phone.STRANGER -> R.string.phone_stranger; SystemLink.Phone.KEY -> R.string.phone_key; SystemLink.Phone.READY -> R.string.phone_ready
             }), Icons.Rounded.Phone, onClick = {
                 val app = SystemLink.phoneApp(ctx)
                 runCatching { ctx.startActivity(app?.let { ctx.packageManager.getLaunchIntentForPackage(it) } ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/joynix28/yet-another-dialer/releases"))) }
@@ -152,6 +155,9 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
         Group(stringResource(R.string.link_gains)) {
             Toggle(stringResource(R.string.gain_mic), stringResource(R.string.gain_mic_text), s.sharedMic) { vm.set { copy(sharedMic = it) } }
             Toggle(stringResource(R.string.gain_hop), stringResource(R.string.gain_hop_text), s.keyboardHop) { vm.set { copy(keyboardHop = it) } }
+            Toggle(stringResource(R.string.link_paste), stringResource(R.string.link_paste_text), s.linkPaste) { vm.set { copy(linkPaste = it) } }
+            Toggle(stringResource(R.string.send_after), stringResource(R.string.send_after_text), s.sendAfter) { vm.set { copy(sendAfter = it) } }
+            Line(stringResource(R.string.gain_alive), stringResource(R.string.gain_alive_text), Icons.Rounded.Favorite)
             Line(stringResource(R.string.gain_setup), stringResource(R.string.gain_setup_text), Icons.Rounded.Bolt)
             Line(stringResource(R.string.gain_keyboard), stringResource(R.string.gain_keyboard_text), Icons.Rounded.Keyboard)
             Line(stringResource(R.string.gain_access), stringResource(R.string.gain_access_text), Icons.Rounded.Accessibility)
@@ -204,6 +210,13 @@ private fun Remote(modifier: Modifier, vararg keys: Any?, make: () -> android.wi
 
 internal fun LazyListScope.widgets(vm: AppViewModel, s: AppSettings) {
     item { Lead(R.string.widgets_why) }
+    item {
+        Group(stringResource(R.string.widget_look)) {
+            Choice("", WidgetLook.entries, s.widgetLook, { stringResource(it.label) }) { vm.set { copy(widgetLook = it) } }
+            Reveal(s.widgetLook == WidgetLook.GLASS || s.widgetLook == WidgetLook.VIVID) { Range(stringResource(R.string.opacity), s.widgetAlpha, 0.2f..1f, show = { "${(it * 100).toInt()} %" }) { vm.set { copy(widgetAlpha = it) } } }
+            Range(stringResource(R.string.round), s.widgetRound.toFloat(), 8f..40f, show = { "${it.toInt()} dp" }) { vm.set { copy(widgetRound = it.toInt()) } }
+        }
+    }
     items(Widgets.all, key = { it.javaClass.name }) { w ->
         val ctx = LocalContext.current
         val live by vm.bubbleRunning.collectAsStateWithLifecycle()
@@ -223,12 +236,7 @@ internal fun LazyListScope.widgets(vm: AppViewModel, s: AppSettings) {
     }
 }
 
-private fun shape(w: FlowWidget) = when (w.face) {
-    is com.botillon.flowscribe.service.Face.Button -> 84.dp to 92.dp
-    is com.botillon.flowscribe.service.Face.Pill -> 172.dp to 68.dp
-    is com.botillon.flowscribe.service.Face.Bar -> 200.dp to 68.dp
-    is com.botillon.flowscribe.service.Face.Text -> 200.dp to 140.dp
-}
+private fun shape(w: FlowWidget) = w.face.faceSize.let { (x, y) -> (x.coerceAtMost(210)).dp to (y * x.coerceAtMost(210) / x).coerceAtLeast(68).dp }
 
 // --- Historique et chiffres
 

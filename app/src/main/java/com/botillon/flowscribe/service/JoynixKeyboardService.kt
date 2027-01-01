@@ -317,6 +317,9 @@ class JoynixKeyboardService : InputMethodService() {
             return service.setComposingInternal(text, autoSpace)
         }
 
+        /** Appuie sur Entrée. @return faux si notre clavier n'est pas là. */
+        fun enter(): Boolean { val service = instance?.takeIf { it.editorBound } ?: return false; Handler(Looper.getMainLooper()).post { service.onEnterKey() }; return true }
+
         /** Retire la composition provisoire sans rien insérer. */
         fun clearComposing() {
             val service = instance ?: return

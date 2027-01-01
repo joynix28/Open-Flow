@@ -261,6 +261,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Ajoute une clé là où elle doit aller, puis la vérifie. @return le moteur qui l'a reçue. */
+    /** Une clé, ou plusieurs d'un coup : une par ligne, chacune essayée aussitôt. */
+    fun pasteKeys(p: Provider, text: String): Provider? =
+        text.split(Regex("[\\s,;]+")).filter { it.length >= 8 }.ifEmpty { listOf(text) }.take(com.botillon.flowscribe.data.ApiKeyStore.MAX_KEYS).map { pasteKey(p, it) }.firstOrNull { it != null }
+
+    fun testAll(p: Provider) = keys.value[p].orEmpty().forEach { testKey(p, it) }
+
     fun pasteKey(p: Provider, secret: String): Provider? {
         val home = Provider.of(secret)?.takeIf { it != p && it.takesKey } ?: p
         val entry = addKey(home, "", secret).getOrNull() ?: return null

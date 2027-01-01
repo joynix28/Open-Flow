@@ -88,10 +88,17 @@ object TextInserter {
                 if (settings.keyboardHop && com.botillon.flowscribe.link.SystemLink.throughKeyboard(context) { JoynixKeyboardService.commit(clean, autoSpace) == ImeResult.SUCCESS }) {
                     return Outcome(true, "clavier", context.getString(R.string.note_written))
                 }
+                if (settings.linkPaste && com.botillon.flowscribe.link.SystemLink.connected) {
+                    copyToClipboard(context, clean)
+                    if (com.botillon.flowscribe.link.SystemLink.paste()) return Outcome(true, "liaison", context.getString(R.string.note_written))
+                }
                 return clipboardFallback(context, clean, allowClipboard, direct.note)
             }
         }
     }
+
+    /** Envoie ce qui vient d'être écrit : notre clavier s'il est là, sinon la liaison. */
+    suspend fun send() { kotlinx.coroutines.delay(180); if (!JoynixKeyboardService.enter()) com.botillon.flowscribe.link.SystemLink.let { if (it.connected) it.enter() } }
 
     private suspend fun accessibility(
         context: Context,

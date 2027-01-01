@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.botillon.flowscribe.OpenFlowApp
 import com.botillon.flowscribe.R
 import com.botillon.flowscribe.ai.LocalModel
+import com.botillon.flowscribe.data.ApiKeyStore
 import com.botillon.flowscribe.data.AppSettings
 import com.botillon.flowscribe.data.Provider
 import com.botillon.flowscribe.data.RelayMode
@@ -163,7 +164,7 @@ private fun status(p: Provider, s: AppSettings, ready: Boolean, keys: Int): Stri
 private val ABOUT = mapOf(
     Provider.GROQ to R.string.about_groq, Provider.GEMINI to R.string.about_gemini, Provider.AZURE to R.string.about_azure, Provider.SPEECHMATICS to R.string.about_slow, Provider.GLADIA to R.string.about_slow,
     Provider.ASSEMBLYAI to R.string.about_slow, Provider.HUGGINGFACE to R.string.about_huggingface, Provider.CLOUDFLARE to R.string.about_cloudflare, Provider.APERTURE to R.string.about_aperture,
-    Provider.SYSTEM to R.string.about_system, Provider.LOCAL to R.string.about_local, Provider.CUSTOM to R.string.about_custom,
+    Provider.COHERE to R.string.about_cohere, Provider.QWEN to R.string.about_qwen, Provider.SYSTEM to R.string.about_system, Provider.LOCAL to R.string.about_local, Provider.CUSTOM to R.string.about_custom,
 )
 
 @Composable
@@ -182,7 +183,19 @@ private fun Details(vm: AppViewModel, p: Provider, s: AppSettings) {
         val offered = (p.models + found[p].orEmpty()).distinct()
         if (offered.size > 1) Choice(stringResource(R.string.model), offered, s.model(p), { it.substringAfterLast('/') }, if (p in found) stringResource(R.string.models_live) else "") { vm.set { copy(models = models + (p to it)) } }
         if (p.takesKey) {
-            keys[p].orEmpty().forEach { k ->
+            val mine = keys[p].orEmpty()
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Un point par place : plein si la clé marche, rouge si elle est refusée, creux s'il reste de la place.
+                repeat(ApiKeyStore.MAX_KEYS) { i ->
+                    val k = mine.getOrNull(i); val probe = k?.let { probes[it.id] }
+                    val ink = if (k == null) MaterialTheme.colorScheme.outlineVariant else if (probe?.ok == false && !probe.running) MaterialTheme.colorScheme.error else if (k.isCoolingDown) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+                    Box(Modifier.size(if (k == null) 8.dp else 12.dp).clip(CircleShape).background(ink))
+                }
+                Text(stringResource(R.string.keys_slots, mine.size, ApiKeyStore.MAX_KEYS), Modifier.weight(1f).padding(start = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (mine.size > 1) TextButton({ vm.testAll(p) }) { Text(stringResource(R.string.keys_test_all)) }
+            }
+            Text(stringResource(R.string.keys_how), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            mine.forEach { k ->
                 val probe = probes[k.id]
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -197,7 +210,7 @@ private fun Details(vm: AppViewModel, p: Provider, s: AppSettings) {
             // Une clé suffit : en ajouter une autre se demande.
             var more by remember(p) { mutableStateOf(false) }
             if (keys[p].orEmpty().isEmpty() || more) AddKey(vm, p, Modifier.padding(horizontal = 16.dp)) { more = false }
-            else TextButton({ more = true }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.key_more)) }
+            else if (mine.size < ApiKeyStore.MAX_KEYS) BigButton(stringResource(R.string.key_more), Icons.Rounded.Add, Modifier.fillMaxWidth().padding(horizontal = 16.dp), filled = false) { more = true }
         }
     }
 }
@@ -227,8 +240,8 @@ fun AddKey(vm: AppViewModel, p: Provider, modifier: Modifier = Modifier, onAdded
     var region by rememberSaveable { mutableStateOf("francecentral") }
     var typing by remember(p) { mutableStateOf(false) }
     fun add(text: String) {
-        val clean = text.trim().let { if (p == Provider.AZURE && '|' !in it && it.isNotBlank()) "$region|$it" else it }
-        if (vm.pasteKey(p, clean) != null) { secret = ""; typing = false; onAdded() }
+        val clean = if (p != Provider.AZURE) text.trim() else text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString("\n") { if ('|' in it) it else "$region|$it" }
+        if (vm.pasteKeys(p, clean) != null) { secret = ""; typing = false; onAdded() }
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (p.docsUrl.isNotBlank()) {

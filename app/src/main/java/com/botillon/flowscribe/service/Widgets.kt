@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.toArgb
 import com.botillon.flowscribe.MainActivity
 import com.botillon.flowscribe.OpenFlowApp
 import com.botillon.flowscribe.Permissions
@@ -71,10 +72,21 @@ sealed interface Face {
     class Button(val action: Quick) : Face
     class Pill(val action: Quick) : Face
     class Bar(vararg val actions: Quick) : Face
+    /** Le grand bouton liquide. */
+    data object Orb : Face
+    /** Tout l'essentiel : état, dernier texte, quatre gestes. */
+    data object Hub : Face
+    /** Les mots des sept derniers jours. */
+    data object Week : Face
     class Text(@StringRes val title: Int, vararg val actions: Quick, val lines: (Context, WidgetData) -> String) : Face
 }
 
+/** Taille de dessin tant que le lanceur n'a pas dit la sienne, en dp. */
+val Face.size: Pair<Int, Int> get() = when (this) { is Face.Button -> 84 to 92; is Face.Pill -> 200 to 68; is Face.Bar -> 260 to 68; is Face.Text -> 260 to 150; Face.Orb -> 160 to 176; Face.Hub -> 280 to 216; Face.Week -> 220 to 160 }
+
 abstract class FlowWidget(val face: Face) : AppWidgetProvider() {
+    override fun onAppWidgetOptionsChanged(ctx: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle?) = onUpdate(ctx, manager, intArrayOf(id))
+
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
         val pending = goAsync()
         OpenFlowApp.instance.appScope.launch { try { Widgets.draw(ctx, this@FlowWidget, ids) } finally { pending.finish() } }
@@ -116,8 +128,17 @@ class HealthWidget : FlowWidget(Face.Text(R.string.widget_health, Quick.SERVICE,
     ).joinToString("\n") { (name, ok) -> (if (ok) "✓ " else "✕ ") + ctx.getString(name) }
 })
 
+class OrbWidget : FlowWidget(Face.Orb)
+class HubWidget : FlowWidget(Face.Hub)
+class WeekWidget : FlowWidget(Face.Week)
+class EnginesWidget : FlowWidget(Face.Text(R.string.tab_providers, Quick.PROVIDER) { ctx, d ->
+    val speed = d.history.groupBy { it.provider }.mapValues { (_, h) -> h.take(12).map { it.latencyMs }.average() / 1000 }
+    OpenFlowApp.instance.engine.ready(d.s).take(5).mapIndexed { i, p -> "${i + 1}  ${p.shortLabel}" + (speed[p.id]?.let { " · %.1f s".format(it) } ?: "") }.joinToString("\n").ifBlank { ctx.getString(R.string.no_key) }
+})
+
 object Widgets {
     val all: List<FlowWidget> = listOf(
+        OrbWidget(), HubWidget(), WeekWidget(), EnginesWidget(),
         DictateWidget(), DictatePillWidget(), BubbleWidget(), BubblePillWidget(), ShowWidget(), HideWidget(), ServiceWidget(), CopyWidget(), StyleWidget(), LanguageWidget(),
         ProviderWidget(), GestureWidget(), LiveWidget(), KeyboardWidget(), CaptureWidget(), BarWidget(), TuneWidget(), LastWidget(), HistoryWidget(), DayWidget(), HealthWidget(), LinkWidget(), LinkButtonWidget(),
     )
@@ -139,41 +160,77 @@ object Widgets {
         val placed = all.mapNotNull { w -> manager.getAppWidgetIds(ComponentName(ctx, w.javaClass)).takeIf { it.isNotEmpty() }?.let { w to it } }
         if (placed.isEmpty()) return
         val data = data()
-        placed.forEach { (w, ids) -> manager.updateAppWidget(ids, view(ctx, w.face, data)) }
+        val ink = Ink(ctx, data.s)
+        placed.forEach { (w, ids) -> ids.forEach { put(ctx, manager, w.face, it, data, ink) } }
     }
 
-    suspend fun draw(ctx: Context, w: FlowWidget, ids: IntArray) = AppWidgetManager.getInstance(ctx).updateAppWidget(ids, view(ctx, w.face, data()))
+    suspend fun draw(ctx: Context, w: FlowWidget, ids: IntArray) { val d = data(); val ink = Ink(ctx, d.s); ids.forEach { put(ctx, AppWidgetManager.getInstance(ctx), w.face, it, d, ink) } }
+
+    /** Peint à la taille que le lanceur donne, pour que les coins restent ronds. */
+    private fun put(ctx: Context, manager: AppWidgetManager, face: Face, id: Int, d: WidgetData, ink: Ink) {
+        val o = manager.getAppWidgetOptions(id)
+        val wide = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 20 } ?: face.size.first
+        val tall = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 20 } ?: face.size.second
+        runCatching { manager.updateAppWidget(id, view(ctx, face, d, ink, wide, tall)) }
+    }
 
     suspend fun data(): WidgetData {
         val store = OpenFlowApp.instance.settingsStore
         return WidgetData(store.settings.first(), store.prompts.first(), store.history.first(), FloatingBubbleService.live.value, FloatingBubbleService.isRunning)
     }
 
-    fun view(ctx: Context, face: Face, d: WidgetData): RemoteViews {
+    fun view(ctx: Context, face: Face, d: WidgetData, ink: Ink = Ink(ctx, d.s), wide: Int = face.size.first, tall: Int = face.size.second): RemoteViews {
         val pkg = ctx.packageName
-        fun RemoteViews.icon(id: Int, q: Quick, root: Int = id) {
-            setImageViewResource(id, if (q == Quick.DICTATE && d.recording) R.drawable.ic_w_stop else q.icon)
-            setInt(id, "setBackgroundResource", if (d.on(q) || q == Quick.DICTATE) R.drawable.widget_accent else R.drawable.widget_soft)
-            setInt(id, "setColorFilter", ctx.getColor(if (d.on(q) || q == Quick.DICTATE) R.color.widget_on_accent else R.color.widget_text))
+        fun make(layout: Int, block: RemoteViews.() -> Unit) = RemoteViews(pkg, layout).apply { setImageViewBitmap(R.id.pane, WidgetArt.pane(ctx, ink, wide, tall)); block() }
+        fun RemoteViews.say(id: Int, text: String, muted: Boolean = false) { setTextViewText(id, text); setTextColor(id, (if (muted) ink.muted else ink.text).toArgb()) }
+        fun RemoteViews.icon(id: Int, q: Quick, root: Int = id, px: Int = 132, waves: Boolean = false) {
+            val hot = q == Quick.DICTATE
+            setImageViewBitmap(id, WidgetArt.disc(ctx, ink, if (hot && d.recording) R.drawable.ic_w_stop else q.icon, d.on(q) || hot, hot && d.recording, px, blank = waves && hot && d.recording))
+            if (waves) setViewVisibility(R.id.wave, if (hot && d.recording) View.VISIBLE else View.GONE)
             setContentDescription(id, ctx.getString(q.label))
             setOnClickPendingIntent(root, QuickActivity.intent(ctx, q))
         }
+        val app = PendingIntent.getActivity(ctx, 90, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return when (face) {
-            is Face.Button -> RemoteViews(pkg, R.layout.widget_button).apply {
-                icon(R.id.icon, face.action, R.id.root)
-                setTextViewText(R.id.title, d.value(ctx, face.action).ifBlank { ctx.getString(face.action.label) })
+            is Face.Button -> make(R.layout.widget_button) {
+                icon(R.id.icon, face.action, R.id.root, waves = true)
+                say(R.id.title, d.value(ctx, face.action).ifBlank { ctx.getString(face.action.label) })
             }
-            is Face.Pill -> RemoteViews(pkg, R.layout.widget_pill).apply {
-                icon(R.id.icon, face.action, R.id.root)
-                setTextViewText(R.id.title, ctx.getString(face.action.label))
-                setTextViewText(R.id.text, d.value(ctx, face.action))
+            is Face.Pill -> make(R.layout.widget_pill) {
+                icon(R.id.icon, face.action, R.id.root, waves = true)
+                say(R.id.title, ctx.getString(face.action.label), muted = true)
+                say(R.id.text, d.value(ctx, face.action))
             }
-            is Face.Bar -> RemoteViews(pkg, R.layout.widget_bar).apply { SLOTS.zip(face.actions.toList()).forEach { (id, q) -> icon(id, q) } }
-            is Face.Text -> RemoteViews(pkg, R.layout.widget_text).apply {
-                setTextViewText(R.id.title, ctx.getString(face.title))
-                setTextViewText(R.id.text, face.lines(ctx, d))
+            is Face.Bar -> make(R.layout.widget_bar) { SLOTS.zip(face.actions.toList()).forEach { (id, q) -> icon(id, q) } }
+            Face.Orb -> make(R.layout.widget_orb) {
+                icon(R.id.icon, Quick.DICTATE, R.id.root, 300, waves = true)
+                say(R.id.title, d.value(ctx, Quick.DICTATE))
+                say(R.id.text, d.s.primary.shortLabel + " · " + d.value(ctx, Quick.LANGUAGE), muted = true)
+            }
+            Face.Hub -> make(R.layout.widget_hub) {
+                icon(R.id.icon, Quick.DICTATE, R.id.top, 170, waves = true)
+                say(R.id.title, d.value(ctx, Quick.DICTATE))
+                say(R.id.sub, listOfNotNull(d.s.primary.shortLabel, d.value(ctx, Quick.STYLE).ifBlank { null }, if (SystemLink.connected) ctx.getString(R.string.link_on) else null).joinToString(" · "), muted = true)
+                say(R.id.text, d.history.firstOrNull()?.text ?: ctx.getString(R.string.history_empty))
+                SLOTS.zip(listOf(Quick.BUBBLE, Quick.COPY, Quick.STYLE, Quick.KEYBOARD)).forEach { (id, q) -> icon(id, q) }
+                setOnClickPendingIntent(R.id.text, app)
+            }
+            Face.Week -> make(R.layout.widget_week) {
+                val zone = java.time.ZoneId.systemDefault()
+                val today = java.time.LocalDate.now()
+                val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
+                val words = d.history.groupBy { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.mapValues { (_, l) -> l.sumOf { it.text.split(Regex("\\s+")).size } }
+                val lang = ctx.resources.configuration.locales[0]
+                say(R.id.title, ctx.getString(R.string.w_week), muted = true)
+                say(R.id.text, ctx.getString(R.string.words_count, days.sumOf { words[it] ?: 0 }))
+                setImageViewBitmap(R.id.art, WidgetArt.week(ink, days.map { words[it] ?: 0 }, days.map { it.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, lang) }))
+                setOnClickPendingIntent(R.id.root, app)
+            }
+            is Face.Text -> make(R.layout.widget_text) {
+                say(R.id.title, ctx.getString(face.title), muted = true)
+                say(R.id.text, face.lines(ctx, d))
                 SLOTS.take(2).forEachIndexed { i, id -> face.actions.getOrNull(i)?.let { icon(id, it) } ?: setViewVisibility(id, View.GONE) }
-                setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, 90, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+                setOnClickPendingIntent(R.id.root, app)
             }
         }
     }

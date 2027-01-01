@@ -1,5 +1,7 @@
 package com.botillon.flowscribe.ai
 
+import kotlinx.coroutines.channels.Channel
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.AudioFormat
@@ -32,57 +34,118 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
- * La reconnaissance vocale déjà installée sur le téléphone, par l'interface officielle d'Android.
- * Gratuite et sans clé. Android 13 a permis de lui donner un son déjà enregistré.
+ * Une écoute ouverte : le moteur vocal du téléphone reçoit la voix pendant qu'elle est dite, comme dans un navigateur.
+ * Le texte est donc presque prêt quand la personne se tait.
  */
-class SystemSpeech(private val ctx: Context) {
+class LiveSpeech internal constructor(private val scope: CoroutineScope) {
+    private val sound = Channel<ByteArray>(Channel.UNLIMITED)
+    internal val done = CompletableDeferred<String?>()
+    private val _partial = MutableStateFlow("")
+    val partial: StateFlow<String> = _partial.asStateFlow()
+    internal val parts = StringBuilder()
+    internal var close: () -> Unit = {}
+    val failed: Boolean get() = done.isCompleted && parts.isBlank()
+
+    internal fun shown(now: String) { _partial.value = (parts.toString() + now).trim() }
+
+    fun hear(pcm: ByteArray) { sound.trySend(pcm) }
+
+    internal fun pour(out: ParcelFileDescriptor) = scope.launch(Dispatchers.IO) {
+        runCatching { ParcelFileDescriptor.AutoCloseOutputStream(out).use { o -> for (b in sound) o.write(b) } }
+    }
+
+    /** Plus rien à dire : attend la fin du texte. */
+    suspend fun finish(ms: Long): String? {
+        sound.close()
+        val text = withTimeoutOrNull(ms) { done.await() } ?: _partial.value
+        close()
+        return text?.trim()?.ifBlank { null }
+    }
+
+    fun cancel() { sound.close(); done.complete(null); close() }
+}
+
+/**
+ * La reconnaissance vocale déjà installée sur le téléphone (Google sur la plupart), par l'interface officielle
+ * d'Android. Gratuite et sans clé. Android 13 a permis de lui donner le son au lieu de lui prêter le micro.
+ */
+class SystemSpeech(private val ctx: Context, private val scope: CoroutineScope) {
+    private val google = ComponentName("com.google.android.tts", "com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService")
+    private val services: List<ComponentName> by lazy { ctx.packageManager.queryIntentServices(Intent("android.speech.RecognitionService"), 0).map { ComponentName(it.serviceInfo.packageName, it.serviceInfo.name) } }
+
+    /** Les moteurs à essayer, le meilleur d'abord ; celui qui a déjà répondu passe devant. null = celui choisi dans les réglages du téléphone. */
+    private val ways: List<String> by lazy {
+        buildList {
+            if (google in services) add("google")
+            add("default")
+            if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) add("device")
+        }
+    }
+    @Volatile private var good: String? = null
+
     val possible: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && SpeechRecognizer.isRecognitionAvailable(ctx)
 
+    /** @return null si ce téléphone ne sait pas écouter un son qu'on lui donne. */
+    suspend fun open(language: String, way: String = good ?: ways.first()): LiveSpeech? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !possible) return null
+        val (read, write) = ParcelFileDescriptor.createPipe()
+        val live = LiveSpeech(scope)
+        val recognizer = withContext(Dispatchers.Main) {
+            runCatching {
+                when (way) {
+                    "google" -> SpeechRecognizer.createSpeechRecognizer(ctx, google)
+                    "device" -> SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
+                    else -> SpeechRecognizer.createSpeechRecognizer(ctx)
+                }.apply {
+                    setRecognitionListener(object : RecognitionListener {
+                        private fun words(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+                        private fun take(b: Bundle?) { words(b).let { if (it.isNotBlank()) live.parts.append(it).append(' ') }; live.shown("") }
+                        private fun end() { good = way; live.done.complete(live.parts.toString()) }
+                        override fun onResults(b: Bundle?) { take(b); end() }
+                        override fun onSegmentResults(b: Bundle) = take(b)
+                        override fun onEndOfSegmentedSession() = end()
+                        override fun onPartialResults(b: Bundle?) { words(b).let { if (it.isNotBlank()) live.shown(it) } }
+                        // Le dernier partiel vaut mieux que rien quand le moteur s'arrête avant d'avoir conclu.
+                        override fun onError(code: Int) { live.done.complete(live.partial.value.ifBlank { null }) }
+                        override fun onReadyForSpeech(b: Bundle?) = Unit
+                        override fun onBeginningOfSpeech() = Unit
+                        override fun onRmsChanged(v: Float) = Unit
+                        override fun onBufferReceived(b: ByteArray?) = Unit
+                        override fun onEndOfSpeech() = Unit
+                        override fun onEvent(t: Int, b: Bundle?) = Unit
+                    })
+                    startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (language == "auto" || language.isBlank()) Locale.getDefault().toLanguageTag() else language)
+                        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                        putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)
+                        putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                        putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                        putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, WavEncoder.SAMPLE_RATE)
+                        putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
+                        putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+                    })
+                }
+            }.getOrNull()
+        }
+        if (recognizer == null) { runCatching { read.close() }; runCatching { write.close() }; return null }
+        live.close = { scope.launch(Dispatchers.Main) { runCatching { recognizer.destroy() }; runCatching { read.close() } } }
+        live.pour(write)
+        return live
+    }
+
+    /** Un son déjà enregistré : chaque moteur du téléphone est essayé à son tour. */
     suspend fun transcribe(r: SpeechRequest): ProviderOutcome {
         val started = System.currentTimeMillis()
-        fun failed(e: String, late: Boolean = false) = ProviderOutcome.failure(Provider.SYSTEM, "system", e, 0, latencyMs = System.currentTimeMillis() - started, timedOut = late)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !possible) return failed("Android 13+")
-        val (read, write) = ParcelFileDescriptor.createPipe()
-        val done = CompletableDeferred<String?>()
-        val parts = StringBuilder()
-        val recognizer = withContext(Dispatchers.Main) {
-            val local = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
-            (if (local) SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx) else SpeechRecognizer.createSpeechRecognizer(ctx)).apply {
-                setRecognitionListener(object : RecognitionListener {
-                    private fun take(b: Bundle?) { b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { if (it.isNotBlank()) parts.append(it.trim()).append(' ') } }
-                    override fun onResults(b: Bundle?) { take(b); done.complete(parts.toString()) }
-                    override fun onSegmentResults(b: Bundle) = take(b)
-                    override fun onEndOfSegmentedSession() { done.complete(parts.toString()) }
-                    override fun onError(code: Int) { done.complete(parts.toString().ifBlank { null }) }
-                    override fun onReadyForSpeech(b: Bundle?) = Unit
-                    override fun onBeginningOfSpeech() = Unit
-                    override fun onRmsChanged(v: Float) = Unit
-                    override fun onBufferReceived(b: ByteArray?) = Unit
-                    override fun onEndOfSpeech() = Unit
-                    override fun onPartialResults(b: Bundle?) = Unit
-                    override fun onEvent(t: Int, b: Bundle?) = Unit
-                })
-                startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (r.auto) Locale.getDefault().toLanguageTag() else r.language)
-                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)
-                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
-                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
-                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, WavEncoder.SAMPLE_RATE)
-                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
-                    putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
-                })
-            }
+        if (!possible) return ProviderOutcome.failure(Provider.SYSTEM, "system", "Android 13+", 0)
+        for (way in (listOfNotNull(good) + ways).distinct()) {
+            val live = open(r.language, way) ?: continue
+            try {
+                live.hear(r.wav.copyOfRange(44, r.wav.size))
+                live.finish(r.timeoutMs)?.let { return ProviderOutcome.ok(Provider.SYSTEM, "system", it, System.currentTimeMillis() - started, audioSeconds = r.seconds) }
+            } finally { live.cancel() }
         }
-        thread(name = "speech-pipe") { runCatching { ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(r.wav, 44, r.wav.size - 44) } } }
-        try {
-            val text = withTimeoutOrNull(r.timeoutMs) { done.await() }
-            return if (text.isNullOrBlank()) failed("", late = !done.isCompleted)
-            else ProviderOutcome.ok(Provider.SYSTEM, "system", text.trim(), System.currentTimeMillis() - started, audioSeconds = r.seconds)
-        } finally {
-            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { runCatching { recognizer.destroy() } }
-            runCatching { read.close() }
-        }
+        return ProviderOutcome.failure(Provider.SYSTEM, "system", "", 0, latencyMs = System.currentTimeMillis() - started)
     }
 }
 

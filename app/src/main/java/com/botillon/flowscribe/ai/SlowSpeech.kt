@@ -6,6 +6,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonArrayBuilder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,7 +30,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * Plus longs qu'une réponse directe, donc plutôt des relais.
  */
 object SlowSpeech {
-    val providers = setOf(Provider.SPEECHMATICS, Provider.GLADIA, Provider.ASSEMBLYAI, Provider.HUGGINGFACE)
+    val providers = setOf(Provider.SPEECHMATICS, Provider.GLADIA, Provider.ASSEMBLYAI, Provider.HUGGINGFACE, Provider.COHERE, Provider.QWEN)
 
     private val json = Json { ignoreUnknownKeys = true }
     private val WAV = "audio/wav".toMediaType()
@@ -45,7 +46,9 @@ object SlowSpeech {
                     Provider.SPEECHMATICS -> speechmatics(r)
                     Provider.GLADIA -> gladia(r)
                     Provider.ASSEMBLYAI -> assembly(r)
-                    else -> space(r)
+                    Provider.COHERE -> space(r, "coherelabs-cohere-transcribe-03-2026", "transcribe") { add(spoken(r)) }
+                    Provider.QWEN -> space(r, "qwen-qwen3-asr-demo", "asr_inference") { add(r.vocabulary.joinToString(", ")); add(if (r.auto || r.language !in QWEN) "auto" else r.language); add(false) }
+                    else -> space(r, "openai-whisper", "predict") { add("transcribe") }
                 }
             }.trim()
             if (text.isBlank()) failed("", 200) else ProviderOutcome.ok(p, r.model, text, System.currentTimeMillis() - started, audioSeconds = r.seconds)
@@ -141,20 +144,23 @@ object SlowSpeech {
         }
     }
 
-    /** Espace public « openai/whisper », sans clé. Un jeton facultatif donne sa propre part de temps. */
-    private suspend fun space(r: SpeechRequest): String {
-        val base = "https://openai-whisper.hf.space/gradio_api"
+    private val COHERE = setOf("en", "fr", "de", "es", "pt", "it", "nl", "pl", "el", "ar", "vi", "zh", "ja", "ko")
+    private val QWEN = setOf("zh", "en", "ja", "ko", "es", "fr", "de", "ar", "it", "ru", "pt")
+
+    /** Cohere veut connaître la langue : celle choisie, sinon celle du téléphone. */
+    private fun spoken(r: SpeechRequest): String = (if (r.auto) java.util.Locale.getDefault().language else r.language).takeIf { it in COHERE } ?: throw Refused(415, "Cohere")
+
+    /** Démonstration publique chez Hugging Face, sans clé. Un jeton facultatif donne sa propre part de temps. */
+    private suspend fun space(r: SpeechRequest, name: String, work: String, more: JsonArrayBuilder.() -> Unit): String {
+        val base = "https://$name.hf.space/gradio_api"
         val key = if (r.secret.isBlank() || r.secret == ApiNoKey) null else "Authorization" to "Bearer ${r.secret}"
         val path = (json.parseToJsonElement(send("$base/upload", key, file("files", r))).jsonArray.first() as JsonPrimitive).content
         val order = buildJsonObject {
-            putJsonArray("data") {
-                addJsonObject { put("path", path); putJsonObject("meta") { put("_type", "gradio.FileData") } }
-                add("transcribe")
-            }
+            putJsonArray("data") { addJsonObject { put("path", path); putJsonObject("meta") { put("_type", "gradio.FileData") } }; more() }
         }
-        val id = parse(send("$base/call/predict", key, order.toString().toRequestBody(JSON))).text("event_id")
+        val id = parse(send("$base/call/$work", key, order.toString().toRequestBody(JSON))).text("event_id")
         // La réponse est un flux d'événements : « complete » porte le texte, « error » un refus (souvent : trop de monde).
-        val lines = send("$base/call/predict/$id", key).lines()
+        val lines = send("$base/call/$work/$id", key).lines()
         val end = lines.indexOfLast { it.startsWith("event: complete") }
         if (end < 0) throw Refused(429, "Hugging Face")
         return (json.parseToJsonElement(lines[end + 1].removePrefix("data:").trim()) as JsonArray).firstOrNull()?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()

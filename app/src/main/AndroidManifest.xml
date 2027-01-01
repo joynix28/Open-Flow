@@ -151,6 +151,22 @@
         </receiver>
 
         <!-- widgets -->
+        <receiver android:name=".service.OrbWidget" android:exported="false" android:label="@string/w_orb">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/orb_widget" />
+        </receiver>
+        <receiver android:name=".service.HubWidget" android:exported="false" android:label="@string/w_hub">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hub_widget" />
+        </receiver>
+        <receiver android:name=".service.WeekWidget" android:exported="false" android:label="@string/w_week">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/week_widget" />
+        </receiver>
+        <receiver android:name=".service.EnginesWidget" android:exported="false" android:label="@string/tab_providers">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/engines_widget" />
+        </receiver>
         <receiver android:name=".service.DictateWidget" android:exported="false" android:label="@string/quick_dictate">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/dictate_widget" />

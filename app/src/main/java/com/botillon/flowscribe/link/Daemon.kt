@@ -79,10 +79,23 @@ object Daemon {
         val user = Process.myUid() / 100_000
         val holder = type.getMethod("getContentProviderExternal", String::class.java, Int::class.javaPrimitiveType, IBinder::class.java, String::class.java).invoke(manager, name, user, token, "openflow") ?: error("closed")
         val provider = holder.javaClass.getField("provider").get(holder) ?: error("no provider")
-        Class.forName("android.content.IContentProvider")
+        val back = Class.forName("android.content.IContentProvider")
             .getMethod("call", AttributionSource::class.java, String::class.java, String::class.java, String::class.java, Bundle::class.java)
-            .invoke(provider, AttributionSource.Builder(Process.myUid()).build(), name, METHOD, null, Bundle().apply { putBinder(KEY, service.asBinder()); if (ticket != null) putString(TICKET, ticket) })
+            .invoke(provider, AttributionSource.Builder(Process.myUid()).build(), name, METHOD, null, Bundle().apply { putBinder(KEY, service.asBinder()); if (ticket != null) putString(TICKET, ticket) }) as? Bundle
+        back?.getBinder(LIFE)?.let { life -> runCatching { life.linkToDeath({ thread(isDaemon = true, name = "relève") { revive(app, service) } }, 0) } }
         runCatching { type.getMethod("removeContentProviderExternalAsUser", String::class.java, IBinder::class.java, Int::class.javaPrimitiveType).invoke(manager, name, token, user) }
+    }
+
+    /**
+     * L'application vient de mourir. Si la pastille était voulue, se présenter à nouveau suffit : Android rouvre
+     * l'application pour répondre. Un arrêt forcé par l'utilisateur est respecté.
+     */
+    private fun revive(app: String, service: ShellService) {
+        if (!service.watching) return
+        Thread.sleep(1_500)
+        val info = runCatching { Shell.context().packageManager.getApplicationInfo(app, 0) }.getOrNull() ?: exitProcess(0)
+        if (info.flags and android.content.pm.ApplicationInfo.FLAG_STOPPED != 0) return
+        runCatching { hand(app, service, null) }.onFailure { Log.w("OpenFlowShell", it.toString()) }
     }
 
     private val plain = Regex("[A-Za-z0-9._-]+")
@@ -120,7 +133,7 @@ class LinkDoor : ContentProvider() {
         if (method != Daemon.METHOD || Binder.getCallingUid().let { it != 0 && it != 2000 }) return null
         val b = extras?.getBinder(Daemon.KEY) ?: return Bundle()
         val ticket = extras.getString(Daemon.TICKET)
-        (if (ticket == null) null else waiting.remove(ticket))?.invoke(b) ?: SystemLink.arrived(b)
+        (if (ticket == null) null else waiting.remove(ticket))?.invoke(b) ?: SystemLink.arrived(b, context)
         return Bundle().apply { putBinder(Daemon.LIFE, life) }
     }
     override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null

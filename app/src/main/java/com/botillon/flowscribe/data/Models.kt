@@ -74,6 +74,9 @@ enum class Provider(
         "huggingface", "Hugging Face · Whisper", "Hugging Face", "hf_…", "https://huggingface.co/settings/tokens",
         "whisper-large-v3", listOf("whisper-large-v3"), requiresKey = false, free = true, prefix = "hf_", keyOptional = true,
     ),
+    /** Deux autres démonstrations publiques, ouvertes de la même façon. */
+    COHERE("cohere", "Cohere Transcribe", "Cohere", "", "https://huggingface.co/spaces/CohereLabs/cohere-transcribe-03-2026", "cohere-transcribe", emptyList(), requiresKey = false, free = true),
+    QWEN("qwen", "Qwen3 ASR", "Qwen", "", "https://huggingface.co/spaces/Qwen/Qwen3-ASR-Demo", "qwen3-asr", emptyList(), requiresKey = false, free = true),
     /** N'importe quel serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper… */
     CUSTOM("custom", "OpenAI API", "Custom", "…", "", "whisper-1", emptyList(), requiresKey = false, free = true, keyOptional = true),
     /** Reconnaissance vocale fournie par le téléphone (Google, Samsung, Xiaomi…). */
@@ -137,6 +140,9 @@ enum class KeyStyle(@StringRes val label: Int) { GLASS(R.string.keys_glass), SOL
 
 /** Qui prête les droits du système. AUTO prend le premier qui répond. */
 enum class LinkWay(@StringRes val label: Int) { AUTO(R.string.link_auto), PHONE(R.string.link_phone), SHIZUKU(R.string.link_shizuku), OWN(R.string.link_own) }
+
+/** L'allure des widgets. */
+enum class WidgetLook(@StringRes val label: Int) { GLASS(R.string.keys_glass), VIVID(R.string.widget_vivid), SOLID(R.string.keys_solid), BARE(R.string.keys_plain) }
 
 /** Ce que fait un toucher sur la notification. */
 enum class NotifTap(@StringRes val label: Int) { DICTATE(R.string.quick_dictate), BUBBLE(R.string.quick_bubble), OPEN(R.string.quick_open) }
@@ -282,6 +288,21 @@ data class AppSettings(
     /** Répare conjugaisons, accords et mots mal dits, sans changer le sens. */
     val correct: Boolean = false,
     val linkWay: LinkWay = LinkWay.AUTO,
+    /** Se relier et poser les autorisations sans rien demander. */
+    val linkAuto: Boolean = true,
+    /** Coller par la liaison là où rien d'autre ne peut écrire. */
+    val linkPaste: Boolean = true,
+    /** Valider après l'écriture : envoie le message. */
+    val sendAfter: Boolean = false,
+    /** Les autres sons se taisent pendant la dictée. */
+    val hush: Boolean = true,
+    /** Écouter avec le moteur vocal du téléphone pendant que l'on parle. */
+    val liveVoice: Boolean = true,
+    val widgetLook: WidgetLook = WidgetLook.GLASS,
+    val widgetAlpha: Float = 0.82f,
+    val widgetRound: Int = 28,
+    /** Onde colorée autour de la pastille pendant l'écoute. */
+    val bubbleHalo: Boolean = true,
     /** Micro ouvert par la liaison : marche aussi quand une autre application s'en sert. */
     val sharedMic: Boolean = false,
     /** Passe un instant par notre clavier là où le reste est refusé. */
@@ -377,7 +398,7 @@ data class AppSettings(
     companion object {
         val DEFAULT_ORDER = listOf(
             Provider.GROQ, Provider.GEMINI, Provider.MISTRAL, Provider.CLOUDFLARE, Provider.AZURE, Provider.DEEPGRAM, Provider.ELEVENLABS,
-            Provider.OPENAI, Provider.SPEECHMATICS, Provider.GLADIA, Provider.ASSEMBLYAI, Provider.CUSTOM, Provider.SYSTEM, Provider.HUGGINGFACE,
+            Provider.OPENAI, Provider.SPEECHMATICS, Provider.GLADIA, Provider.ASSEMBLYAI, Provider.CUSTOM, Provider.SYSTEM, Provider.COHERE, Provider.QWEN, Provider.HUGGINGFACE,
             Provider.LOCAL, Provider.APERTURE,
         )
         const val GUIDE = 2

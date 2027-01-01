@@ -14,7 +14,7 @@ to_finish	Por terminar
 bubble	Burbuja flotante
 bubble_why	Dictar encima de cualquier aplicación
 no_key	Añade una clave gratuita
-no_key_why	Groq o Gemini: más rápido y preciso que los de reserva sin clave.
+no_key_why	Todo funciona ya sin clave. Una clave gratuita de Groq o Gemini hace el dictado más rápido y preciso.
 styles	Estilos
 history_empty	Tus dictados aparecerán aquí.
 history_clear	Borrar el historial
@@ -93,7 +93,7 @@ provider_not_set	Sin configurar
 provider_free	Gratis
 keys_count	%d clave(s)
 about_aperture	Sin clave ni cuenta. Menos preciso: déjalo de reserva.
-about_system	Sin clave, con el reconocimiento de voz del teléfono. Android 13 o posterior.
+about_system	Sin clave: el reconocimiento de voz del teléfono, normalmente el de Google. Escucha mientras hablas, así que el texto está listo casi al momento. Android 13 o posterior.
 about_local	Nada sale del teléfono y nada está limitado. Elige tu idioma en los ajustes y el modelo ligero para ir rápido.
 about_custom	Cualquier servidor compatible con OpenAI: whisper.cpp, LocalAI, faster-whisper. Dirección https.
 model	Modelo
@@ -351,13 +351,11 @@ link_close	Desconectar
 link_connect	Conectar
 link_cut	Enlace cortado
 link_cut_ok	Los permisos ya dados se quedan. El micrófono compartido espera el enlace.
-link_cut_text	Conecta una de las vías de abajo.
+link_cut_text	Nada que hacer si la conexión es automática.
 link_gains	Lo que ganas
 link_on	Enlace activo
 link_phone	Teléfono (Yet Another Dialer)
-link_redo	El enlace no vuelve solo: hace falta tu permiso.
 link_shizuku	Shizuku
-link_test	Comprobar
 link_trying	Conectando…
 link_ways	Quién presta los permisos
 local_tiny	Instantáneo, menos preciso
@@ -451,7 +449,6 @@ key_tips	Desliza en la barra espaciadora para mover el cursor. La flecha quita e
 key_styles	Idioma y estilos arriba
 on_keyboard	El panel de dictado
 on_keyboard_text	Un botón grande para hablar y lo justo para terminar la frase. Funciona en todas partes, incluso en una app bancaria.
-phone_old	Reconocido por su firma, pero esta versión aún no sabe prestar su enlace a Open Flow. Necesita una actualización.
 bubble_capture_why_pc	Tú la sigues viendo, pero las capturas y la pantalla compartida no la muestran.
 hotkey	Atajo de teclado
 on_hotkey	Un atajo, en todas partes
@@ -462,3 +459,31 @@ drop_text	Suelta aquí un archivo de sonido o vídeo, o haz clic: se vuelve text
 rewrite_text	Pega un texto en la página Estilos: sale en el estilo elegido.
 open	Abrir
 order_title	Orden
+link_start_shizuku	Shizuku está detenido. Inícialo una vez: Open Flow se conectará solo y seguirá conectado aunque se detenga.
+phone_key	Tu app Teléfono está reconocida, pero solo presta su enlace a las apps con su misma firma. Open Flow tiene la suya: usa Shizuku o el emparejamiento, una sola vez.
+link_pair_once	Empareja una sola vez, abajo. Después Open Flow se conecta solo, incluso tras reiniciar.
+link_self	Conectarse solo
+link_self_text	Al abrir, al encender el teléfono y tras una actualización. Los permisos se conceden a la vez.
+link_paste	Escribir por el enlace
+link_paste_text	Pega el texto donde ni la accesibilidad ni el teclado pudieron escribir.
+send_after	Enviar después de escribir
+send_after_text	Pulsa Intro por ti. Necesita el teclado Open Flow o el enlace.
+gain_alive	Una burbuja que vuelve
+gain_alive_text	Si Android cierra Open Flow, el enlace lo reabre enseguida. Un cierre forzado se respeta.
+widget_look	Aspecto de los widgets
+widget_vivid	Vivo
+w_orb	Botón grande
+w_hub	Panel
+w_week	Tu semana
+words_count	%d palabras
+bubble_halo	Color líquido
+bubble_halo_text	El color fluye en la burbuja mientras hablas.
+live_voice	Escuchar a la vez con el teléfono
+live_voice_text	El motor de voz del teléfono, normalmente el de Google, muestra el texto mientras hablas. Sin clave.
+hush	Pausar la música
+hush_text	Los demás sonidos se detienen mientras dictas y luego siguen.
+keys_slots	%1$d de %2$d claves
+keys_test_all	Probar todas
+keys_how	Varias claves se turnan: cuando una llega a su límite, sigue la siguiente. Puedes pegar varias a la vez, una por línea.
+about_cohere	Sin clave: el espacio público de Cohere en Hugging Face, muy rápido. Tu voz se envía allí. Catorce idiomas; conviene elegir el tuyo.
+about_qwen	Sin clave: el espacio público de Qwen en Hugging Face, preciso y algo más lento. Tu voz se envía allí.

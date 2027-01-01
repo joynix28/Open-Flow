@@ -49,12 +49,16 @@ class QuickActivity : Activity() {
             Quick.KEYBOARD -> if (!SystemLink.switchKeyboard(this)) Permissions.showInputMethodPicker(applicationContext)
             Quick.CAPTURE -> if (DictationAccessibilityService.instance?.captureCleanly() != true) Toast.makeText(app, R.string.need_accessibility, Toast.LENGTH_LONG).show()
             Quick.OPEN -> open()
-            // Vérifie la liaison pour de vrai, la refait si elle est tombée, et n'ouvre l'application que s'il faut votre accord.
+            // Refait la liaison si elle est tombée. S'il manque un geste que seul Android ou Shizuku accepte, on l'ouvre directement.
             Quick.LINK -> edit {
                 val ok = SystemLink.open(app)
+                if (ok) SystemLink.auto(app)
                 runOnUiThread {
-                    Toast.makeText(app, if (ok) app.getString(R.string.link_alive, app.getString(SystemLink.state.value.by?.label ?: R.string.set_link)) else app.getString(R.string.link_redo), Toast.LENGTH_LONG).show()
-                    if (!ok) runCatching { app.startActivity(Intent(app, MainActivity::class.java).putExtra("page", "link").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    Toast.makeText(app, if (ok) app.getString(R.string.link_alive, app.getString(SystemLink.state.value.by?.label ?: R.string.set_link)) else app.getString(SystemLink.why(app)), Toast.LENGTH_LONG).show()
+                    if (!ok) runCatching {
+                        val next = if (SystemLink.state.value.way == SystemLink.Way.SHIZUKU_OFF) app.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")!! else Intent(app, MainActivity::class.java).putExtra("page", "link")
+                        app.startActivity(next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
                 }
             }
         }

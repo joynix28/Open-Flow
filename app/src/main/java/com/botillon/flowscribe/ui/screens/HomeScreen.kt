@@ -69,6 +69,11 @@ import com.botillon.flowscribe.ui.components.springy
 import com.botillon.flowscribe.ui.theme.LocalMotion
 import java.text.DateFormat
 import java.util.Date
+import com.botillon.flowscribe.ui.theme.Liquid
+import com.botillon.flowscribe.ui.theme.liquidPossible
+import com.botillon.flowscribe.ui.theme.rememberFlow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -148,7 +153,25 @@ fun OrbButton(live: OverlayState, wide: androidx.compose.ui.unit.Dp, enabled: Bo
     val turn = if ((recording || busy) && !motion.still) rememberInfiniteTransition(label = "turn").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "angle").value else 0f
     val label = stringResource(if (recording) R.string.finish else R.string.quick_dictate)
         Box(Modifier.size(wide).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.springy(source, 0.93f).clickable(source, null, enabled = enabled && !busy, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(wide)) {
+            if (liquidPossible) {
+                val flow = rememberFlow(recording || busy, idle = enabled)
+                Liquid(Modifier.size(wide), Triple(from, scheme.tertiary, if (recording) scheme.errorContainer else scheme.primaryContainer), flow, { level }, { petals })
+                // La voix, en couronne : chaque trait est un instant de ce qui vient d'être dit.
+                val crown by animateFloatAsState(if (recording) 1f else 0f, motion.spatial(), label = "crown")
+                if (crown > 0.01f) Canvas(Modifier.size(wide)) {
+                    val heard = live.amplitudes
+                    val count = 72
+                    val base = size.minDimension / 2 * 0.86f
+                    for (i in 0 until count) {
+                        val mirrored = if (i <= count / 2) i else count - i
+                        val v = heard.getOrElse(heard.size - 1 - mirrored * 29 / (count / 2)) { 0f }.coerceIn(0f, 1f)
+                        val angle = (i * 360f / count - 90) * PI.toFloat() / 180
+                        val length = size.minDimension / 2 * (0.012f + 0.11f * v) * crown
+                        val way = Offset(cos(angle), sin(angle))
+                        drawLine(androidx.compose.ui.graphics.lerp(from, scheme.tertiary, mirrored / (count / 2f)).copy(alpha = (0.35f + v) .coerceAtMost(1f) * crown), center + way * base, center + way * (base + length), size.minDimension * 0.011f, StrokeCap.Round)
+                    }
+                }
+            } else Canvas(Modifier.size(wide)) {
                 fun flower(radius: Float, depth: Float, count: Int, angle: Float) = Path().apply {
                     for (d in 0..360 step 3) {
                         val a = d * PI / 180
@@ -173,7 +196,7 @@ fun Orb(live: OverlayState, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OrbButton(live, 216.dp, onClick = onClick)
         Text(
-            when { live.phase == BubblePhase.RECORDING -> duration(live.elapsedMs); live.phase == BubblePhase.PROCESSING -> stringResource(R.string.state_writing); live.phase == BubblePhase.ERROR -> live.errorText; else -> stringResource(R.string.home_hint) },
+            when { live.phase == BubblePhase.RECORDING -> live.partialText.takeLast(90).ifBlank { duration(live.elapsedMs) }; live.phase == BubblePhase.PROCESSING -> stringResource(R.string.state_writing); live.phase == BubblePhase.ERROR -> live.errorText; else -> stringResource(R.string.home_hint) },
             Modifier.height(48.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2,
         )
     }

@@ -36,6 +36,10 @@ class ShellService : IShell.Stub() {
 
     override fun version(): Int = BuildConfig.VERSION_CODE
 
+    @Volatile var watching = false
+        private set
+    override fun watch(on: Boolean) { check(); watching = on }
+
     override fun run(command: String): String {
         check()
         return runCatching {

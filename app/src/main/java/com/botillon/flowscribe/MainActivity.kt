@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); read(intent) }
     private fun read(i: Intent?) { i?.getStringExtra("page")?.let { p -> wanted = SettingsPage.entries.firstOrNull { it.name.equals(p, true) } } }
-    override fun onResume() { super.onResume(); vm.refreshPermissions() }
+    override fun onResume() { super.onResume(); SystemLink.visible(this); vm.refreshPermissions() }
 
     /** Demande une autorisation au moment où elle sert, et ouvre le bon écran quand Android n'a pas de fenêtre pour elle. */
     fun request(kind: PermKind) {

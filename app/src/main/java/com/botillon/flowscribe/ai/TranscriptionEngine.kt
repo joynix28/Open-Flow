@@ -28,6 +28,8 @@ data class EngineInput(
     val streamingSegment: Boolean = false,
     val appName: String = "",
     val appPackage: String = "",
+    /** L'écoute du téléphone commencée avec la dictée : elle a déjà le texte, ou presque. */
+    val live: LiveSpeech? = null,
 )
 
 data class UsageInfo(
@@ -125,7 +127,7 @@ class TranscriptionEngine(
         val chain = ready(settings).let { if (input.preview) it.take(1) else it }
         if (chain.isEmpty()) return EngineResult.Failure(ctx.getString(R.string.error_no_provider))
 
-        val outcome = relay(chain, if (input.preview) RelayMode.RELAY else settings.relay, settings.hedgeDelayMs) { call(it, request, settings) }
+        val outcome = relay(chain, if (input.preview) RelayMode.RELAY else settings.relay, settings.hedgeDelayMs) { call(it, request, settings, input.live) }
         if (!outcome.ok) return EngineResult.Failure(explain(outcome))
         val heard = outcome.text.trim()
         if (outcome.noSpeechProb >= 0.75 || heard.count { it.isLetterOrDigit() } < 2 || Phantom.said(heard)) return EngineResult.Failure(ctx.getString(R.string.error_silence))
@@ -147,10 +149,13 @@ class TranscriptionEngine(
         )
     }
 
-    private suspend fun call(p: Provider, base: SpeechRequest, settings: AppSettings): ProviderOutcome {
+    private suspend fun call(p: Provider, base: SpeechRequest, settings: AppSettings, live: LiveSpeech?): ProviderOutcome {
         val r = base.copy(model = settings.model(p))
         return when (p) {
-            Provider.SYSTEM -> system.transcribe(r)
+            Provider.SYSTEM -> {
+                val started = System.currentTimeMillis()
+                live?.finish(6_000L)?.let { ProviderOutcome.ok(p, "live", it, System.currentTimeMillis() - started, audioSeconds = r.seconds) } ?: system.transcribe(r)
+            }
             Provider.LOCAL -> local.transcribe(r.copy(model = settings.localModel, timeoutMs = 180_000L))
             else -> withKeys(p, settings, r)
         }
@@ -158,13 +163,16 @@ class TranscriptionEngine(
 
     private suspend fun withKeys(p: Provider, settings: AppSettings, r: SpeechRequest): ProviderOutcome {
         var last = ProviderOutcome.failure(p, r.model, "", 0)
-        for (key in keyStore.usableKeys(p, settings.dailyKeyRequestLimit).take(2)) {
+        // Ces démonstrations publiques partagent le jeton facultatif de Hugging Face.
+        val shared = if (p == Provider.COHERE || p == Provider.QWEN) keyStore.keys(Provider.HUGGINGFACE).firstOrNull { it.enabled }?.secret else null
+        // Toutes les clés y passent avant de changer de moteur : un refus prend un instant.
+        for (key in keyStore.usableKeys(p, settings.dailyKeyRequestLimit)) {
             keyStore.touch(p, key.id)
             val out = when (p) {
                 Provider.GEMINI -> gemini.transcribe(key.secret, r.model, r.wav, r.instruction, r.timeoutMs)
                 Provider.CLOUDFLARE -> cloudflare.transcribe(key.secret, r.model, r.wav, r.language, r.timeoutMs)
                 Provider.APERTURE -> aperture.transcribe(r.wav, r.language, r.timeoutMs)
-                in SlowSpeech.providers -> SlowSpeech.transcribe(p, r.copy(secret = key.secret))
+                in SlowSpeech.providers -> SlowSpeech.transcribe(p, r.copy(secret = shared ?: key.secret))
                 else -> CloudSpeech.transcribe(p, r.copy(secret = key.secret))
             }
             if (out.ok) {

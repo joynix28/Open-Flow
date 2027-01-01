@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp">
-    <ImageView android:id="@+id/icon" android:layout_width="48dp" android:layout_height="match_parent" android:padding="11dp" android:scaleType="centerInside" android:src="@drawable/ic_w_mic" android:background="@drawable/widget_accent" />
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
-        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="@string/quick_dictate" android:textColor="@color/widget_muted" android:textSize="12sp" />
-        <TextView android:id="@+id/text" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="@string/state_ready" android:textColor="@color/widget_text" android:textSize="15sp" android:textStyle="bold" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/pane" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_bg" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="9dp" android:paddingVertical="7dp">
+        <FrameLayout android:layout_width="50dp" android:layout_height="50dp">
+            <ImageView android:id="@+id/icon" android:layout_width="match_parent" android:layout_height="match_parent"  android:adjustViewBounds="false" android:scaleType="fitCenter" android:src="@drawable/ic_w_mic" />
+            <ProgressBar android:id="@+id/wave" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:importantForAccessibility="no" android:indeterminateDrawable="@drawable/wave_anim" android:indeterminateOnly="true" android:visibility="gone" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/quick_dictate" android:textColor="@color/widget_muted" android:textSize="12sp"  />
+            <TextView android:id="@+id/text" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/state_ready" android:textColor="@color/widget_text" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

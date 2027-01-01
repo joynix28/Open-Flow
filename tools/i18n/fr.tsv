@@ -14,7 +14,7 @@ to_finish	À terminer
 bubble	Pastille flottante
 bubble_why	Dicter par-dessus toutes les applications
 no_key	Ajoutez une clé gratuite
-no_key_why	Groq ou Gemini : plus rapide et plus juste que les secours sans clé.
+no_key_why	Tout marche déjà sans clé. Une clé gratuite de Groq ou Gemini rend la dictée plus rapide et plus juste.
 styles	Styles
 history_empty	Vos dictées apparaîtront ici.
 history_clear	Effacer l’historique
@@ -93,7 +93,7 @@ provider_not_set	À configurer
 provider_free	Gratuit
 keys_count	%d clé(s)
 about_aperture	Sans clé ni compte. Moins précis : gardez-le en secours.
-about_system	Sans clé, avec la reconnaissance vocale installée sur le téléphone. Android 13 ou plus récent.
+about_system	Sans clé : la reconnaissance vocale du téléphone, celle de Google en général. Elle écoute pendant que vous parlez, donc le texte est prêt presque aussitôt. Android 13 ou plus récent.
 about_local	Rien ne quitte le téléphone et rien n’est limité. Choisissez votre langue dans les réglages, et le modèle léger pour aller vite.
 about_custom	Tout serveur compatible OpenAI : whisper.cpp, LocalAI, faster-whisper. Adresse en https.
 model	Modèle
@@ -351,13 +351,11 @@ link_close	Couper
 link_connect	Relier
 link_cut	Liaison coupée
 link_cut_ok	Les autorisations déjà posées restent. Le micro partagé, lui, attend la liaison.
-link_cut_text	Reliez une des voies ci-dessous.
+link_cut_text	Rien à faire si la connexion est automatique.
 link_gains	Ce que vous y gagnez
 link_on	Liaison active
 link_phone	Téléphone (Yet Another Dialer)
-link_redo	La liaison ne revient pas seule : votre accord est nécessaire.
 link_shizuku	Shizuku
-link_test	Vérifier
 link_trying	Liaison en cours…
 link_ways	Qui prête les droits
 local_tiny	Instantané, moins juste
@@ -451,7 +449,6 @@ key_tips	Glissez sur la barre d’espace pour déplacer le curseur. La flèche e
 key_styles	Langue et styles au-dessus
 on_keyboard	Le pavé de dictée
 on_keyboard_text	Un grand bouton pour parler, et de quoi finir la phrase. Marche partout, même dans une application bancaire.
-phone_old	Reconnu à sa signature, mais cette version ne sait pas encore prêter sa liaison à Open Flow. Il lui faut une mise à jour.
 bubble_capture_why_pc	Vous la voyez toujours, mais les captures et le partage d’écran ne la montrent pas.
 hotkey	Raccourci clavier
 on_hotkey	Un raccourci, partout
@@ -462,3 +459,31 @@ drop_text	Déposez un fichier son ou vidéo ici, ou cliquez : il devient du text
 rewrite_text	Collez un texte dans la page Styles : il en ressort dans le style choisi.
 open	Ouvrir
 order_title	Ordre
+link_start_shizuku	Shizuku est arrêté. Démarrez-le une fois : Open Flow se reliera tout seul, et restera relié même s’il s’arrête.
+phone_key	Votre Téléphone est reconnu, mais il ne prête sa liaison qu’aux applications qui portent sa signature. Open Flow a la sienne : passez par Shizuku ou le jumelage, une seule fois.
+link_pair_once	Jumelez une seule fois, ci-dessous. Ensuite Open Flow se relie tout seul, même après un redémarrage.
+link_self	Se relier tout seul
+link_self_text	Au lancement, au démarrage du téléphone et après une mise à jour. Les autorisations se posent en même temps.
+link_paste	Écrire par la liaison
+link_paste_text	Colle le texte là où ni l’accessibilité ni le clavier n’ont pu écrire.
+send_after	Envoyer après avoir écrit
+send_after_text	Appuie sur Entrée à votre place. Demande le clavier Open Flow ou la liaison.
+gain_alive	Une pastille qui revient
+gain_alive_text	Si Android ferme Open Flow, la liaison le rouvre aussitôt. Un arrêt forcé reste un arrêt.
+widget_look	Allure des widgets
+widget_vivid	Vif
+w_orb	Grand bouton
+w_hub	Tableau de bord
+w_week	Votre semaine
+words_count	%d mots
+bubble_halo	Couleur liquide
+bubble_halo_text	La couleur coule dans la pastille pendant que vous parlez.
+live_voice	Écouter avec le téléphone en même temps
+live_voice_text	Le moteur vocal du téléphone, celui de Google en général, montre le texte au fil de la voix. Sans clé.
+hush	Mettre la musique en pause
+hush_text	Les autres sons s’arrêtent pendant la dictée, puis reprennent.
+keys_slots	%1$d clés sur %2$d
+keys_test_all	Tout essayer
+keys_how	Plusieurs clés se relaient : quand l’une atteint sa limite, la suivante prend sa place. Vous pouvez en coller plusieurs d’un coup, une par ligne.
+about_cohere	Sans clé : l’espace public de Cohere chez Hugging Face, très rapide. Votre voix y est envoyée. Quatorze langues ; mieux vaut choisir la vôtre.
+about_qwen	Sans clé : l’espace public de Qwen chez Hugging Face, précis et un peu plus lent. Votre voix y est envoyée.

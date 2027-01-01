@@ -37,6 +37,7 @@ def texts():
 
 # Classe, nom, mise en page, largeur et hauteur en cases
 WIDGETS = [
+    ("OrbWidget", "w_orb", "orb", 2, 2), ("HubWidget", "w_hub", "hub", 4, 3), ("WeekWidget", "w_week", "week", 3, 2), ("EnginesWidget", "tab_providers", "text", 3, 2),
     ("DictateWidget", "quick_dictate", "button", 1, 1), ("DictatePillWidget", "w_pill", "pill", 3, 1),
     ("BubbleWidget", "quick_bubble", "button", 1, 1), ("BubblePillWidget", "w_bubble_pill", "pill", 2, 1),
     ("ShowWidget", "quick_show", "button", 1, 1), ("HideWidget", "quick_hide", "button", 1, 1),
@@ -57,7 +58,7 @@ def widgets():
     entries = ""
     for cls, name, layout, w, h in WIDGETS:
         dp = lambda n: 70 * n - 30
-        tall = layout == "text"
+        tall = layout in ("text", "orb", "hub", "week")
         (RES / f"xml/{re.sub(r'(?<!^)(?=[A-Z])', '_', cls).lower()}.xml").write_text(
             f'{HEAD}<appwidget-provider {NS}\n    android:minWidth="{dp(w)}dp" android:minHeight="{dp(h)}dp"\n    android:minResizeWidth="{dp(1 if layout == "button" else 2)}dp" android:minResizeHeight="{dp(2 if tall else 1)}dp"\n'
             f'    android:maxResizeWidth="{530 if layout != "button" else 250}dp" android:maxResizeHeight="{530 if tall else 180}dp"\n    android:targetCellWidth="{w}" android:targetCellHeight="{h}"\n'
