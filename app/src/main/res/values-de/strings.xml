@@ -503,4 +503,11 @@
     <string name="voice_allow_text">Erlauben Sie im kleinen Fenster das Mikrofon. Nur einmal.</string>
     <string name="voice_no">Dieser Browser hört nicht zu</string>
     <string name="voice_no_text">Wählen Sie in Open Flow Chrome oder Edge.</string>
+    <string name="web_install">Auf dem Startbildschirm installieren</string>
+    <string name="web_install_text">Open Flow öffnet sich dann wie eine App, auch ohne Netz.</string>
+    <string name="web_install_apple">Tippen Sie in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Open Flow öffnet sich dann wie eine App.</string>
+    <string name="web_install_other">Wählen Sie im Browsermenü „Installieren“ oder „Zum Startbildschirm hinzufügen“.</string>
+    <string name="voice_web">Bereit. Der Browser fragt beim ersten Diktat nach dem Mikrofon.</string>
+    <string name="voice_web_no">Dieser Browser hat keine Spracherkennung. Die anderen Dienste ohne Schlüssel übernehmen.</string>
+    <string name="voice_web_about">Ohne Schlüssel, ohne Konto: die Spracherkennung Ihres Geräts. Google in Chrome, Microsoft in Edge, Apple auf dem iPhone. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.</string>
 </resources>

@@ -503,4 +503,11 @@
     <string name="voice_allow_text">En la ventanita, autoriza el micrófono. Solo una vez.</string>
     <string name="voice_no">Este navegador no escucha</string>
     <string name="voice_no_text">Elige Chrome o Edge en Open Flow.</string>
+    <string name="web_install">Instalar en la pantalla de inicio</string>
+    <string name="web_install_text">Open Flow se abre entonces como una app, incluso sin conexión.</string>
+    <string name="web_install_apple">En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Open Flow se abre entonces como una app.</string>
+    <string name="web_install_other">En el menú del navegador, elige «Instalar» o «Añadir a pantalla de inicio».</string>
+    <string name="voice_web">Lista. El navegador pedirá el micrófono en el primer dictado.</string>
+    <string name="voice_web_no">Este navegador no tiene reconocimiento de voz. Los otros motores sin clave toman el relevo.</string>
+    <string name="voice_web_about">Sin clave ni cuenta: el reconocimiento de voz de tu dispositivo. Google en Chrome, Microsoft en Edge, Apple en iPhone. El texto aparece mientras hablas. Tu voz se les envía.</string>
 </resources>

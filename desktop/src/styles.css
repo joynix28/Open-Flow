@@ -128,3 +128,6 @@ progress { width: 100%; accent-color: var(--main); }
   #toast { inset-inline: 16px; inset-block-end: 100px; }
 }
 .ring i{width:8px;height:8px;border-radius:50%;background:var(--line,#8886)}.ring i.on{width:12px;height:12px;background:var(--main)}.ring i.bad{width:12px;height:12px;background:var(--bad,#d3203a)}
+/* Téléphones à encoche, et page posée sur l'écran d'accueil. */
+html[data-web] main{padding-top:max(20px,env(safe-area-inset-top))}html[data-web] body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+@media (max-width:760px){html[data-web] nav{margin-bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px))}html[data-web] :is(input,textarea,select){font-size:16px}}

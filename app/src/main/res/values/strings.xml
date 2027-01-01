@@ -503,4 +503,11 @@
     <string name="voice_allow_text">In the small window, allow the microphone. Just once.</string>
     <string name="voice_no">This browser cannot listen</string>
     <string name="voice_no_text">Choose Chrome or Edge in Open Flow.</string>
+    <string name="web_install">Install on the home screen</string>
+    <string name="web_install_text">Open Flow then opens like an app, even offline.</string>
+    <string name="web_install_apple">In Safari, tap Share, then “Add to Home Screen”. Open Flow then opens like an app.</string>
+    <string name="web_install_other">In the browser menu, choose “Install” or “Add to Home screen”.</string>
+    <string name="voice_web">Ready. The browser will ask for the microphone on your first dictation.</string>
+    <string name="voice_web_no">This browser has no speech recognition. The other keyless engines step in.</string>
+    <string name="voice_web_about">No key, no account: your device’s own speech recognition. Google in Chrome, Microsoft in Edge, Apple on iPhone. The text appears as you speak. Your voice is sent to them.</string>
 </resources>

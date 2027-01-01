@@ -47,6 +47,9 @@ function toast(text) { $("toast").textContent = text; $("toast").hidden = false;
 // ── Réglages ───────────────────────────────────────────────────────────────
 let settings = {};
 let info = {};
+/** Dans un navigateur ou sur iPhone : ni raccourci clavier, ni pastille, ni écriture ailleurs. */
+const web = () => ["web", "ios"].includes(info.os);
+const homed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 async function set(change, redraw = false) {
   settings = await invoke("save_settings", { settings: { ...settings, ...change } });
   dress();
@@ -357,7 +360,7 @@ const TAGS = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-PT", de: "de-DE", 
 const MAX_KEYS = 9;
 /** Les clés d'un moteur : une par ligne dans les réglages. */
 const keysOf = (id) => (settings.keys[id] || "").split("\n").map((k) => k.trim()).filter(Boolean);
-const nameOf = (id) => ENGINES[id][0] || t("provider_custom");
+const nameOf = (id) => id === "browser" && web() && voice.browsers[0]?.voice || ENGINES[id][0] || t("provider_custom");
 const short = (id) => nameOf(id).split(/ (?:·|Whisper|Voxtral|Workers|Speech|Nova|Scribe|Solaria|Universal|Transcribe|ASR)/)[0].replace(/^(Google|Microsoft) /, "");
 let voice = { browsers: [], open: false, ready: false };
 const FREE = ["aperture", "huggingface", "cohere", "qwen"];
@@ -422,6 +425,7 @@ async function wantVoice(on, browser) {
   setTimeout(watchVoice, 300); draw();
 }
 function voiceBox() {
+  if (web()) return el("p", { className: `row ${voice.ready ? "accent" : "soft"}`, textContent: t(voice.ready ? "voice_web" : "voice_web_no") });
   if (!voice.browsers.length) return el("p", { className: "row soft", textContent: t("voice_none") });
   const used = voice.browsers.find((b) => b.id === settings.voice_browser) || voice.browsers[0];
   return el("div", {}, el("div", { className: "row" }, ...voice.browsers.map((b) => el("button", { className: "chip", textContent: b.id === "chrome" ? "Chrome · Google" : "Edge · Microsoft", attrs: { "aria-pressed": !!settings.voice_on && b.id === used.id }, onclick: () => wantVoice(true, b.id) }))),
@@ -475,7 +479,7 @@ function drawEngines() {
       el("summary", { className: "line" }, el("span", { className: `rank${on ? " on" : ""}`, textContent: on ? ready.indexOf(id) + 1 : "–" }), text,
         el("input", { type: "checkbox", className: "switch", checked: !settings.disabled.includes(id), attrs: { "aria-label": name }, onclick: (e) => e.stopPropagation(), onchange: (e) => set({ disabled: e.target.checked ? settings.disabled.filter((d) => d !== id) : [...settings.disabled, id] }, true) }), grip));
     box.dataset.id = id;
-    if (ABOUT[id]) box.append(el("p", { className: "row soft", textContent: t(ABOUT[id]) }));
+    if (ABOUT[id]) box.append(el("p", { className: "row soft", textContent: t(id === "browser" && web() ? "voice_web_about" : ABOUT[id]) }));
     if (id === "custom") box.append(el("div", { className: "row" }, el("input", { type: "text", value: settings.custom_url, placeholder: "https://…/v1", attrs: { "aria-label": "URL" }, onchange: (e) => set({ custom_url: e.target.value.trim() }, true) })));
     if (offered.length > 1) box.append(el("p", { className: "row soft", textContent: live[id]?.length ? t("models_live") : t("model") }), el("div", { className: "row" }, ...offered.map((m) => el("button", { className: "chip", textContent: m.split("/").pop(), attrs: { "aria-pressed": model === m }, onclick: () => set({ models: { ...settings.models, [id]: m } }, true) }))));
     if (id === "browser") box.append(voiceBox());
@@ -608,19 +612,28 @@ async function drawSettings() {
       toggle("glass", "glass"), toggle("ambient", "ambient", "ambient_why"), toggle("motion", "motion"),
       range("round", "round", 6, 36, 1, (v) => `${v} px`), range("text_scale", "text_size", 0.85, 1.3, 0.05, (v) => `${Math.round(v * 100)} %`),
       line(t("app_language"), "", select("ui_language", [["", t("language_auto")], ...Object.keys(I18N).map((l) => [l, tongue(l)])])))),
-    group("bubble", card(toggle("bubble_enabled", "bubble_visible", "bubble_why"),
+    web() && !homed() && info.os === "web" ? group("web_install", el("div", { className: "card" }, installCard())) : "",
+    web() ? "" : group("bubble", card(toggle("bubble_enabled", "bubble_visible", "bubble_why"),
       info.os === "linux" ? "" : toggle("hide_on_capture", "bubble_capture", "bubble_capture_why_pc"),
       line(t("hotkey"), "", keys, el("input", { type: "checkbox", className: "switch", checked: settings.hotkey_enabled, attrs: { "aria-label": t("hotkey") }, onchange: (e) => bind(settings.hotkey, e.target.checked) })))),
-    group("set_voice", card(line(t("microphones"), t("microphones_why"), el("select", { onchange: (e) => set({ mic_device: e.target.value }) }, el("option", { value: "", textContent: t("theme_system") }), ...mics.map((m) => el("option", { value: m.name, textContent: m.name, selected: m.name === settings.mic_device })))),
-      toggle("streaming", "quick_live", "live_why"), range("auto_stop", "auto_stop", 0, 8, 1, (v) => (v ? `${v} s` : "–")))),
-    group("insert", card(toggle("insert_enabled", "bubble_direct"), toggle("always_copy", "always_copy")), el("div", { className: "card" }, choice("insert_mode", [["type", t("insert_field")], ["clipboard", t("insert_paste")]]))),
-    group("set_background", card(el("label", { className: "line" }, label(t("autostart")), el("input", { type: "checkbox", className: "switch", checked: settings.autostart, onchange: async (e) => { try { await invoke("set_autostart", { enabled: e.target.checked }); await set({ autostart: e.target.checked }); } catch (x) { toast(explain(x)); draw(); } } })), toggle("close_to_tray", "keep_alive"))),
-    group("set_updates", el("div", { className: "card" }, line(`Open Flow ${info.version}`, found ? t("update_found", found.version) : "", look), bar, toggle("check_updates", "update_auto"))),
+    group("set_voice", card(line(t("microphones"), t("microphones_why"), el("select", { onchange: (e) => set({ mic_device: e.target.value }) }, el("option", { value: "", textContent: t("theme_system") }), ...mics.map((m) => el("option", { value: m.name, textContent: m.title || m.name, selected: m.name === settings.mic_device })))),
+      web() ? "" : toggle("streaming", "quick_live", "live_why"), range("auto_stop", "auto_stop", 0, 8, 1, (v) => (v ? `${v} s` : "–")))),
+    web() ? group("insert", card(toggle("always_copy", "always_copy"))) : group("insert", card(toggle("insert_enabled", "bubble_direct"), toggle("always_copy", "always_copy")), el("div", { className: "card" }, choice("insert_mode", [["type", t("insert_field")], ["clipboard", t("insert_paste")]]))),
+    web() ? "" : group("set_background", card(el("label", { className: "line" }, label(t("autostart")), el("input", { type: "checkbox", className: "switch", checked: settings.autostart, onchange: async (e) => { try { await invoke("set_autostart", { enabled: e.target.checked }); await set({ autostart: e.target.checked }); } catch (x) { toast(explain(x)); draw(); } } })), toggle("close_to_tray", "keep_alive"))),
+    web() ? "" : group("set_updates", el("div", { className: "card" }, line(`Open Flow ${info.version}`, found ? t("update_found", found.version) : "", look), bar, toggle("check_updates", "update_auto"))),
     group("set_about", card(line(t("guide"), t("guide_text_pc"), el("button", { className: "btn", textContent: t("open"), onclick: () => guide() })), line(t("about_ai"), t("about_ai_text")), line(t("source_code"), "github.com/joynix28/Open-Flow", el("button", { className: "btn", textContent: t("open"), onclick: () => invoke("open_url", { url: "https://github.com/joynix28/Open-Flow" }) })), el("div", { className: "row" }, el("button", { className: "btn", textContent: t("quit"), onclick: () => invoke("quit_app") })))),
   ];
-  const sift = () => groups.forEach((g) => { g.hidden = !g.textContent.toLowerCase().includes(sought.trim().toLowerCase()); });
+  const sift = () => groups.filter(Boolean).forEach((g) => { g.hidden = !g.textContent.toLowerCase().includes(sought.trim().toLowerCase()); });
   sift();
   $("settings").replaceChildren(head("tab_settings"), el("input", { type: "text", value: sought, placeholder: t("search_settings"), attrs: { "aria-label": t("search_settings") }, oninput: (e) => { sought = e.target.value; sift(); } }), ...groups);
+}
+/** Poser l'application sur l'écran d'accueil : un bouton là où le navigateur le permet, le geste ailleurs. */
+let installer = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; if (current === "settings") draw(); guide.show?.(); });
+function installCard() {
+  const apple = /iPhone|iPad/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform);
+  return el("div", {}, el("p", { className: "row soft", textContent: t(installer ? "web_install_text" : apple ? "web_install_apple" : "web_install_other") }),
+    installer ? el("div", { className: "row" }, el("button", { className: "btn main", textContent: t("web_install"), onclick: async () => { await installer.prompt(); installer = null; draw(); guide.show?.(); } })) : null);
 }
 
 // ── Le guide ───────────────────────────────────────────────────────────────
@@ -631,15 +644,15 @@ function guide() {
   const finish = async () => { box.close(); await set({ guide: GUIDE, onboarding_done: true }, true); };
   const steps = [
     () => [el("img", { src: "icon.svg", width: 128, height: 128, alt: "" }), el("h1", { textContent: "Open Flow" }), el("p", { className: "soft", textContent: t("on_hello") })],
-    () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t("about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
+    () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t(web() ? "voice_web_about" : "about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
     () => [el("h1", { textContent: t("on_key") }), el("p", { className: "soft", textContent: t("on_key_text") }), myKeys(),
       el("p", { className: "soft", textContent: t(Object.values(settings.keys).some(Boolean) ? "key_more" : "key_first") }),
       el("div", { className: "row" }, ...["groq", "gemini", "azure", "elevenlabs", "cloudflare", "speechmatics"].map((id) => el("button", { className: "chip", textContent: short(id) + (settings.keys[id] ? " ✓" : ""), attrs: { "aria-pressed": engine === id }, onclick: () => { engine = id; show(); } }))),
       settings.keys[engine] ? el("p", { className: "accent", textContent: t("key_has", short(engine)) }) : "", addKey(engine)],
-    () => { const k = el("button", { className: "btn main big", textContent: hotkey(), onclick: () => capture(k, show) }); return [el("h1", { textContent: t("on_hotkey") }), el("p", { className: "soft", textContent: t("on_hotkey_text") }), k, demo()]; },
+    web() ? (info.os === "web" && !homed() ? () => [el("h1", { textContent: t("web_install") }), installCard()] : null) : () => { const k = el("button", { className: "btn main big", textContent: hotkey(), onclick: () => capture(k, show) }); return [el("h1", { textContent: t("on_hotkey") }), el("p", { className: "soft", textContent: t("on_hotkey_text") }), k, demo()]; },
     () => [el("h1", { textContent: t("on_look") }), el("p", { className: "soft", textContent: t("on_look_text") }), el("div", { className: "row" }, ...["persimmon", "violet", "ocean", "forest", "gold", "rose", "graphite"].map((p) => el("button", { className: "chip", textContent: t(`palette_${p}`), attrs: { "aria-pressed": settings.palette === p }, onclick: () => set({ palette: p }).then(show) }))), el("div", { className: "row" }, ...["system", "dark", "light"].map((p) => el("button", { className: "chip", textContent: t(`theme_${p}`), attrs: { "aria-pressed": settings.theme === p }, onclick: () => set({ theme: p }).then(show) })))],
     () => [el("h1", { textContent: t("on_more") }), card(line(t("share_audio"), t("drop_text")), line(t("share_rewrite"), t("rewrite_text")), line(t("correct"), t("correct_why")), line(t("translate"), t("translate_why")))],
-  ];
+  ].filter(Boolean);
   const show = () => {
     const moved = box.dataset.at !== String(at); box.dataset.at = at;
     const body = el("div", { className: `lesson${moved ? " arrive" : ""}` }, ...steps[at]());
@@ -727,6 +740,7 @@ $("redo").onclick = async () => {
   try { $("transcript").value = await invoke("rewrite", { text: $("transcript").value, style: settings.style }); } catch (e) { toast(explain(e)); } finally { $("redo").disabled = false; }
 };
 $("orb").onclick = () => toggleDictation("internal");
+$("share").onclick = () => invoke("share_text", { text: $("transcript").value });
 $("copy").onclick = async () => { await invoke("copy_text", { text: $("transcript").value }); $("note").textContent = t("copied"); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dictation.phase === "recording") cancel(); });
 listen("toggle-dictation", () => toggleDictation("external"));
@@ -736,6 +750,8 @@ listen("update-progress", (e) => { if (drawSettings.bar) drawSettings.bar.value 
 (async () => {
   [settings, info] = await Promise.all([invoke("load_settings"), invoke("app_info")]);
   dress();
+  document.documentElement.toggleAttribute("data-web", web());
+  $("share").hidden = !(info.os === "ios" || web() && navigator.share);
   page("home");
   history(await invoke("history_list"));
   await watchVoice();

@@ -27,3 +27,7 @@ desktop/src-tauri/target/
 core/target/
 core/Cargo.lock
 app/src/main/jniLibs/
+/ios/site
+/ios/*.xcodeproj
+/ios/Info.plist
+/site

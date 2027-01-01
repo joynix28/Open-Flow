@@ -500,3 +500,10 @@ voice_allow	Autorizar o microfone
 voice_allow_text	Na janela pequena, autorize o microfone. Uma só vez.
 voice_no	Este navegador não ouve
 voice_no_text	Escolha Chrome ou Edge no Open Flow.
+web_install	Instalar no ecrã inicial
+web_install_text	O Open Flow abre então como uma app, mesmo sem rede.
+web_install_apple	No Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal». O Open Flow abre então como uma app.
+web_install_other	No menu do navegador, escolha «Instalar» ou «Adicionar ao ecrã inicial».
+voice_web	Pronta. O navegador pedirá o microfone no primeiro ditado.
+voice_web_no	Este navegador não tem reconhecimento de voz. Os outros motores sem chave assumem.
+voice_web_about	Sem chave nem conta: o reconhecimento de voz do seu dispositivo. Google no Chrome, Microsoft no Edge, Apple no iPhone. O texto aparece enquanto fala. A sua voz é enviada a eles.

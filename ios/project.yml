@@ -1,0 +1,25 @@
+name: OpenFlow
+options: { bundleIdPrefix: com.botillon, deploymentTarget: { iOS: "16.0" } }
+settings:
+  base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "${VERSION}", CURRENT_PROJECT_VERSION: "${BUILD}", CODE_SIGNING_ALLOWED: NO, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, ENABLE_USER_SCRIPT_SANDBOXING: YES }
+targets:
+  OpenFlow:
+    type: application
+    platform: iOS
+    sources: [App.swift, Assets.xcassets, { path: site, type: folder }, { path: fr.lproj, optional: true }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.botillon.openflow, PRODUCT_NAME: OpenFlow } }
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Open Flow
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [fr, en, es, pt, de]
+        CFBundleURLTypes: [{ CFBundleURLName: com.botillon.openflow, CFBundleURLSchemes: [openflow] }]
+        NSMicrophoneUsageDescription: "Open Flow écoute votre dictée et l'écrit. · Open Flow listens to your dictation and writes it down."
+        NSSpeechRecognitionUsageDescription: "La reconnaissance vocale d'Apple écrit ce que vous dites, sans clé. · Apple's speech recognition writes what you say, without a key."
+        UILaunchScreen: { UIColorName: Launch }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+schemes: { OpenFlow: { build: { targets: { OpenFlow: all } } } }
