@@ -74,90 +74,31 @@ function dress() {
 const hotkey = () => settings.hotkey.replace("Super", info.os === "macos" ? "⌘" : "Win").split("+").join(" + ");
 
 // ── Le cœur : une goutte de verre où la couleur coule, et votre voix en couronne ──
-const canvas = $("flower");
-const LIQUID = `precision highp float;
-uniform vec2 size; uniform float time, level, energy, seed; uniform vec3 a, b, k; uniform float heard[30];
-float at30(float i) { for (int n = 0; n < 30; n++) if (abs(float(n) - i) < 0.5) return heard[n]; return 0.0; }
-void main() {
-  float unit = min(size.x, size.y) * 0.5;
-  vec2 p = (gl_FragCoord.xy - size * 0.5) / unit; p.y = -p.y;
-  float r = length(p), an = atan(p.y, p.x + 0.00001);
-  float wave = sin(an * 3.0 + time * 1.3) + 0.6 * sin(an * 5.0 - time * 1.9) + 0.35 * sin(an * 8.0 + time * 2.7);
-  float edge = 0.68 + level * 0.09 + (0.012 + energy * 0.014 + level * 0.040) * wave;
-  float d = r - edge, px = 1.5 / unit, inside = smoothstep(px, -px, d);
-  vec2 q = p * 1.35; float t = time * 0.55;
-  q += 0.55 * vec2(sin(q.y * 1.9 + t), cos(q.x * 1.7 - t * 0.8));
-  q += 0.38 * vec2(sin(q.y * 2.6 - t * 1.3 + 1.7), cos(q.x * 2.9 + t * 1.1));
-  q += (0.22 + level * 0.22) * vec2(sin(q.y * 4.1 + t * 1.9), cos(q.x * 3.7 - t * 1.6));
-  float f = 0.5 + 0.5 * sin(q.x * 1.6 + q.y * 1.2), g = 0.5 + 0.5 * sin(q.x * 1.1 - q.y * 2.1 + 1.2);
-  vec3 c = mix(a, b, smoothstep(0.12, 0.88, f));
-  c = mix(c, k, smoothstep(0.52, 1.0, g) * 0.75) + 0.10 * pow(max(1.0 - abs(f - g) * 2.4, 0.0), 3.0);
-  float body = clamp(r / edge, 0.0, 1.0), z = sqrt(max(1.0 - body * body, 0.0));
-  float facing = dot(normalize(vec3(p / edge, z) + 0.0001), normalize(vec3(-0.45, -0.72, 0.55)));
-  c *= 0.80 + 0.30 * clamp(facing, 0.0, 1.0);
-  vec2 s = (p - vec2(-0.20, -0.36)) * vec2(1.5, 2.6);
-  c += 0.34 * exp(-dot(s, s) * 5.0);
-  vec2 way = normalize(p + 0.0001);
-  c += smoothstep(0.80, 1.0, body) * (0.34 * pow(max(dot(way, normalize(vec2(-0.5, -0.85))), 0.0), 2.0) + 0.20 * pow(max(dot(way, normalize(vec2(0.5, 0.85))), 0.0), 3.0));
-  float halo = exp(-max(d, 0.0) * (9.0 - level * 4.0)) * (0.16 + energy * 0.16 + level * 0.42) * smoothstep(0.98, 0.80, r);
-  // La couronne : soixante traits, chacun un instant de la voix.
-  float turn = (an + 1.5708) / 6.28319, seat = fract(turn) * 60.0, n = min(floor(seat), 59.0 - floor(seat));
-  float v = at30(floor(n)), side = abs(fract(seat) - 0.5) / 60.0 * 6.28319 * r, far = 0.85 + 0.012 + 0.11 * v;
-  float ray = energy * smoothstep(0.011, 0.011 - px, side) * smoothstep(0.85 - px, 0.85, r) * smoothstep(far + px, far, r) * min(1.0, 0.35 + v);
-  float alpha = max(max(inside, halo), ray);
-  gl_FragColor = vec4(mix(mix(a, k, f), clamp(c, 0.0, 1.0), inside) * alpha, alpha);
-}`;
-const gl = (() => {
-  const g = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-  if (!g) return null;
-  const made = (type, text) => { const x = g.createShader(type); g.shaderSource(x, text); g.compileShader(x); return x; };
-  const program = g.createProgram();
-  g.attachShader(program, made(g.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }")); g.attachShader(program, made(g.FRAGMENT_SHADER, LIQUID));
-  g.linkProgram(program);
-  if (!g.getProgramParameter(program, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(program)); return null; }
-  g.useProgram(program);
-  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-  g.enableVertexAttribArray(0); g.bindAttribLocation(program, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(program, "p"), 2, g.FLOAT, false, 0, 0);
-  return { g, at: (n) => g.getUniformLocation(program, n) };
-})();
+const canvas = $("flower"), drop = Drop(canvas);
 let flow = 3, shown = 0, aim = 0, energy = 0, heard = Array(30).fill(0), running = 0;
 /** Les couleurs du thème, en nombres. */
 function inks() {
-  const key = [settings.palette, settings.hue, settings.theme, matchMedia("(prefers-color-scheme: dark)").matches, dictation.phase === "recording"].join();
+  const own = settings.colors?.length === 3 ? settings.colors.map(rgb) : null, listening = rgb(settings.listen_color || "#e6304a");
+  if (own) return dictation.phase === "recording" ? [listening, own[1], own[0]] : own;
+  const key = [settings.palette, settings.hue, settings.listen_color, settings.theme, matchMedia("(prefers-color-scheme: dark)").matches, dictation.phase === "recording"].join();
   if (inks.key === key) return inks.now;
   const dot = el("canvas", { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const read = (name) => { const probe = el("i"); probe.style.color = `var(${name})`; document.body.append(probe); dot.fillStyle = getComputedStyle(probe).color; probe.remove(); dot.fillRect(0, 0, 1, 1); return [...dot.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
   const main = read("--main"), third = read("--third");
   inks.key = key;
-  return inks.now = dictation.phase === "recording" ? [[0.90, 0.19, 0.29], third, main] : [main, third, main.map((v) => Math.min(1, v * 0.55 + 0.45))];
+  return inks.now = dictation.phase === "recording" ? [listening, third, main] : [main, third, main.map((v) => Math.min(1, v * 0.55 + 0.45))];
 }
 function frame(now) {
   const live = dictation.phase !== "idle";
   const step = Math.min(0.08, (now - (frame.last || now)) / 1000); frame.last = now;
-  flow += step * (live ? 1.5 : 0.45);
+  flow += step * (live ? 1.5 : 0.45) * settings.flow_speed;
   shown += (aim - shown) * Math.min(1, step * 14); energy += ((live ? 1 : 0) - energy) * Math.min(1, step * 7);
   draws();
   // Au repos la goutte bouge lentement, et s'arrête dès qu'on ne la voit plus.
   running = settings.motion && !document.hidden && current === "home" ? (live ? requestAnimationFrame(frame) : setTimeout(() => requestAnimationFrame(frame), 24)) : 0;
 }
-function draws() {
-  const [a, b, k] = inks();
-  if (gl) {
-    const { g, at } = gl;
-    g.viewport(0, 0, canvas.width, canvas.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-    g.uniform2f(at("size"), canvas.width, canvas.height); g.uniform1f(at("time"), flow); g.uniform1f(at("level"), shown); g.uniform1f(at("energy"), energy);
-    g.uniform3fv(at("a"), a); g.uniform3fv(at("b"), b); g.uniform3fv(at("k"), k); g.uniform1fv(at("heard"), heard);
-    g.drawArrays(g.TRIANGLES, 0, 3);
-    return;
-  }
-  // Sans carte graphique : la même goutte, en aplat.
-  const g = canvas.getContext("2d"), w = canvas.width, r = w / 2, css = (c) => `rgb(${c.map((v) => v * 255).join()})`;
-  g.clearRect(0, 0, w, w);
-  const fill = g.createLinearGradient(w * 0.2, w * 0.15, w * 0.85, w * 0.9); fill.addColorStop(0, css(a)); fill.addColorStop(1, css(b)); g.fillStyle = fill;
-  g.beginPath();
-  for (let d = 0; d <= 360; d += 2) { const x = d * Math.PI / 180, q = r * (0.68 + shown * 0.1) * (1 + 0.03 * Math.sin(3 * x + flow)); g.lineTo(r + q * Math.cos(x), r + q * Math.sin(x)); }
-  g.closePath(); g.fill();
-}
+const look = () => ({ motif: settings.motif, form: settings.form, sway: settings.flow_sway });
+function draws() { drop({ ...look(), colors: inks(), time: flow, level: shown, energy, heard }); }
 function paint(level) {
   aim = level;
   if (dictation.phase === "recording") { heard.unshift(level); heard.length = 30; } else heard.fill(0);
@@ -172,7 +113,7 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 function say(text, bad = false) { $("status").textContent = text; $("status").classList.toggle("bad", bad); }
 function tellBubble(level = 0) {
   const seconds = dictation.phase === "idle" ? 0 : (Date.now() - dictation.at) / 1000;
-  invoke("dictation_state", { payload: { phase: dictation.phase, level, seconds, words: { ready: t("quick_dictate"), writing: t("state_writing") }, palette: settings.palette, hue: settings.hue, theme: settings.theme } }).catch(() => {});
+  invoke("dictation_state", { payload: { phase: dictation.phase, level, seconds, words: { ready: t("quick_dictate"), writing: t("state_writing") }, palette: settings.palette, hue: settings.hue, theme: settings.theme, look: { ...look(), colors: inks(), speed: settings.flow_speed, motion: settings.motion } } }).catch(() => {});
 }
 function phase(next) {
   dictation.phase = next;
@@ -186,6 +127,7 @@ async function start(origin) {
   if (web()) document.querySelector("dialog.guide")?.close();
   Object.assign(dictation, { origin, at: Date.now(), segmentAt: Date.now(), speechAt: Date.now(), heard: false, voiceAt: 0, floor: 0.004, busy: false, text: "", provider: "", model: "" });
   try { await invoke("record_start"); } catch (e) {
+    if (web() && /^error_mic_(page|permission)/.test(String(e))) return micHelp(String(e).startsWith("error_mic_page"));
     say(explain(e), true);
     if (origin === "external") { page("home"); window.__TAURI__.window.getCurrentWindow().show().catch(() => {}); }
     return;
@@ -202,6 +144,7 @@ async function start(origin) {
 async function poll() {
   const s = await invoke("record_status").catch(() => null);
   if (!s || dictation.phase !== "recording") return;
+  if (s.refused) { cancel(); return micHelp(false); }
   paint(Math.min(1, s.level * 3.4));
   const said = dictation.voice ? await invoke("voice_partial").catch(() => "") : "";
   if (dictation.phase !== "recording") return;
@@ -589,6 +532,35 @@ function sheet(name, parts, action, onDone) {
   document.body.append(box); box.showModal();
 }
 
+/** L'atelier : chaque animation et chaque forme montrées telles qu'elles seront. */
+const sample = el("canvas", { width: 128, height: 128 });
+let brush;
+function swatch(more, text, on, pick) {
+  const c = el("canvas", { width: 128, height: 128 }), o = { ...look(), colors: inks(), ...more };
+  (brush ??= Drop(sample, true))({ ...o, time: 7.3, level: 0.3, energy: 1 });
+  c.getContext("2d").drawImage(sample, 0, 0); c.style.clipPath = clipOf(o.form);
+  return el("button", { className: "swatch", attrs: { "aria-pressed": on }, onclick: pick }, c, el("small", { textContent: text }));
+}
+const hex = (v) => `#${v.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("")}`;
+function inkLine(name, value, save) {
+  const code = el("input", { type: "text", className: "code", value, maxLength: 7, spellcheck: false, attrs: { "aria-label": `${t(name)}, ${t("color_hex")}` }, onchange: (e) => { const v = `#${e.target.value.replace(/[^0-9a-f]/gi, "")}`.toLowerCase(); if (v.length === 7) save(v); else e.target.value = value; } });
+  return el("div", { className: "line" }, el("b", { className: "grow", textContent: t(name) }), code, el("input", { type: "color", value, attrs: { "aria-label": t(name) }, onchange: (e) => save(e.target.value) }));
+}
+const MIXES = ["7a52e0 d63e9c ffb3e1", "ff9a3d c02468 ffd29e", "2bc4c4 1b4fa0 b8f3ff", "18b26b 0b4b33 b8f55a", "ffc83d f0622b fff1b8", "ff5c8a 7a1fa2 ffd0e0", "3df0c2 1c2a33 e2fff7", "ff512f 2a0845 ffb347", "00b4db 3b1d73 a6f4ff", "d4af37 3a2a08 fff3c4", "c9f24b 0e7c6b f4ffd1", "f2f2f2 6b7280 ffffff"].map((m) => m.split(" ").map((c) => `#${c}`));
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+function studio() {
+  const mine = settings.colors?.length === 3 ? settings.colors : inks().map(hex), save = (change) => set(change, true);
+  return el("div", { className: "card" },
+    el("div", { className: "row" }, el("button", { className: "btn main", textContent: t("random"), onclick: () => save({ motif: any(MOTIFS), form: any(FORMS), colors: any(MIXES), flow_speed: 0.6 + Math.round(Math.random() * 14) / 10, flow_sway: Math.round(Math.random() * 15) / 10 }) }),
+      el("button", { className: "btn", textContent: t("look_reset"), onclick: () => save({ motif: "ink", form: "circle", colors: [], flow_speed: 1, flow_sway: 1, listen_color: "#e6304a" }) })),
+    el("h3", { textContent: t("motif") }), el("div", { className: "swatches" }, ...MOTIFS.map((m) => swatch({ motif: m }, t(`motif_${m}`), settings.motif === m, () => save({ motif: m })))),
+    range("flow_speed", "flow_speed", 0, 3, 0.1, (v) => (v ? `× ${v}` : t("flow_stop"))), range("flow_sway", "flow_sway", 0, 2, 0.1, (v) => `${Math.round(v * 100)} %`),
+    el("h3", { textContent: t("shape") }), el("div", { className: "swatches" }, ...FORMS.map((f) => swatch({ form: f }, t(`shape_${f}`), settings.form === f, () => save({ form: f })))),
+    el("h3", { textContent: t("colors") }), el("div", { className: "swatches" }, ...MIXES.map((m) => swatch({ colors: m.map(rgb) }, "", m.join() === settings.colors.join(), () => save({ colors: m })))),
+    ...["color_first", "color_second", "color_third"].map((n, i) => inkLine(n, mine[i], (v) => save({ colors: mine.map((x, j) => (j === i ? v : x)) }))),
+    inkLine("color_listen", settings.listen_color, (v) => save({ listen_color: v })));
+}
+
 let found = null;
 let sought = "";
 async function drawSettings() {
@@ -614,6 +586,7 @@ async function drawSettings() {
       toggle("glass", "glass"), toggle("ambient", "ambient", "ambient_why"), toggle("motion", "motion"),
       range("round", "round", 6, 36, 1, (v) => `${v} px`), range("text_scale", "text_size", 0.85, 1.3, 0.05, (v) => `${Math.round(v * 100)} %`),
       line(t("app_language"), "", select("ui_language", [["", t("language_auto")], ...Object.keys(I18N).map((l) => [l, tongue(l)])])))),
+    group("studio", studio()),
     web() && !homed() && info.os === "web" ? group("web_install", el("div", { className: "card" }, installCard())) : "",
     web() ? "" : group("bubble", card(toggle("bubble_enabled", "bubble_visible", "bubble_why"),
       info.os === "linux" ? "" : toggle("hide_on_capture", "bubble_capture", "bubble_capture_why_pc"),
@@ -638,6 +611,20 @@ function installCard() {
     installer ? el("div", { className: "row" }, el("button", { className: "btn main", textContent: t("web_install"), onclick: async () => { await installer.prompt(); installer = null; draw(); guide.show?.(); } })) : null);
 }
 
+/** Le micro ne s'ouvre pas : dire pourquoi, et donner un chemin qui marche quand même. */
+function micHelp(page) {
+  const box = el("dialog", { className: "help" }), close = () => box.close();
+  const recorder = el("input", { type: "file", accept: "audio/*", hidden: true, attrs: { capture: "microphone" }, onchange: (e) => { const f = e.target.files[0]; close(); if (f) readFile(f); } });
+  const online = el("button", { className: "btn main big", hidden: true, textContent: t("mic_online"), onclick: () => invoke("open_url", { url: HOME }) });
+  box.append(el("h1", { textContent: t(page ? "mic_page" : "mic_denied") }), el("p", { className: "soft", textContent: t(page ? "mic_page_text" : "mic_denied_text") }), recorder,
+    el("div", { className: "row" }, online, page ? null : el("button", { className: "btn main big", textContent: t("retry"), onclick: () => { close(); start("orb"); } }), el("button", { className: page ? "btn main big" : "btn big", textContent: t("mic_capture"), onclick: () => recorder.click() }), el("button", { className: "btn big", textContent: t("close"), onclick: close })));
+  // La version en ligne n'est proposée que si elle répond.
+  if (page) fetch(HOME, { method: "HEAD" }).then((a) => { online.hidden = !a.ok; }).catch(() => {});
+  box.onclose = () => box.remove();
+  document.body.append(box); box.showModal();
+}
+const HOME = "https://joynix28.github.io/Open-Flow/";
+
 // ── Le guide ───────────────────────────────────────────────────────────────
 const GUIDE = 2;
 function guide() {
@@ -646,6 +633,13 @@ function guide() {
   const finish = async () => { box.close(); await set({ guide: GUIDE, onboarding_done: true }, true); };
   const steps = [
     () => [el("img", { src: "icon.svg", width: 128, height: 128, alt: "" }), el("h1", { textContent: "Open Flow" }), el("p", { className: "soft", textContent: t(web() ? "on_hello_web" : "on_hello") })],
+    web() && info.os === "web" ? () => {
+      const say = el("p", { className: "soft", textContent: t("mic_ask_text") }), ask = el("button", { className: "btn main big", textContent: t("mic_ask"), onclick: async () => {
+        try { await invoke("mic_ask"); ask.textContent = t("mic_ok"); ask.disabled = true; say.textContent = ""; } catch (e) { micHelp(String(e).startsWith("error_mic_page")); }
+      } });
+      invoke("mic_state").then((v) => { if (v === "granted") { ask.textContent = t("mic_ok"); ask.disabled = true; say.textContent = ""; } });
+      return [el("h1", { textContent: t("microphones") }), say, ask];
+    } : null,
     () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t(web() ? "voice_web_about" : "about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
     () => [el("h1", { textContent: t("on_key") }), el("p", { className: "soft", textContent: t("on_key_text") }), myKeys(),
       el("p", { className: "soft", textContent: t(Object.values(settings.keys).some(Boolean) ? "key_more" : "key_first") }),
@@ -700,11 +694,11 @@ function page(name) {
 }
 
 // ── La goutte : elle vient sous la souris tenue, la suit et s'étire ────────
-const drop = $("drop");
+const slider = $("drop");
 const rail = [...document.querySelectorAll("nav button")];
 let slid = false;
 const wideNav = () => getComputedStyle($("nav")).flexDirection === "column";
-function dropTo(b) { if (b) Object.assign(drop.style, { translate: `${b.offsetLeft}px ${b.offsetTop}px`, width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, scale: "" }); }
+function dropTo(b) { if (b) Object.assign(slider.style, { translate: `${b.offsetLeft}px ${b.offsetTop}px`, width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, scale: "" }); }
 $("nav").onpointerdown = (e) => {
   if (e.button || !e.target.closest("button")) return;
   slid = false;
@@ -712,20 +706,20 @@ $("nav").onpointerdown = (e) => {
   let last = start, near = null;
   const follow = (m) => {
     if (!slid && Math.hypot(m.clientX - start[0], m.clientY - start[1]) < 6) return;
-    slid = true; drop.classList.add("held");
+    slid = true; slider.classList.add("held");
     const tall = wideNav(), first = rail[0], end = rail[rail.length - 1];
     const x = tall ? first.offsetLeft : Math.max(first.offsetLeft, Math.min(end.offsetLeft, m.clientX - nav.left - first.offsetWidth / 2));
     const y = tall ? Math.max(first.offsetTop, Math.min(end.offsetTop, m.clientY - nav.top - first.offsetHeight / 2)) : first.offsetTop;
     const pull = Math.min(0.35, Math.hypot(m.clientX - last[0], m.clientY - last[1]) / 70);
-    drop.style.translate = `${x}px ${y}px`;
-    drop.style.scale = tall ? `${1.03 - pull * 0.2} ${1.08 + pull}` : `${1.06 + pull} ${1.06 - pull * 0.2}`;
+    slider.style.translate = `${x}px ${y}px`;
+    slider.style.scale = tall ? `${1.03 - pull * 0.2} ${1.08 + pull}` : `${1.06 + pull} ${1.06 - pull * 0.2}`;
     last = [m.clientX, m.clientY];
     near = rail.reduce((a, b) => { const c = (q) => { const o = q.getBoundingClientRect(); return tall ? Math.abs(o.top + o.height / 2 - m.clientY) : Math.abs(o.left + o.width / 2 - m.clientX); }; return c(b) < c(a) ? b : a; });
     rail.forEach((b) => b.classList.toggle("near", b === near));
   };
   const end = () => {
     window.removeEventListener("pointermove", follow); window.removeEventListener("pointerup", end);
-    drop.classList.remove("held"); rail.forEach((b) => b.classList.remove("near"));
+    slider.classList.remove("held"); rail.forEach((b) => b.classList.remove("near"));
     if (slid && near) page(near.dataset.page);
   };
   window.addEventListener("pointermove", follow); window.addEventListener("pointerup", end);

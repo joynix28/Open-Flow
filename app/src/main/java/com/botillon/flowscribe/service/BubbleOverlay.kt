@@ -82,14 +82,18 @@ import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.AppSettings
 import com.botillon.flowscribe.data.BubbleGesture
 import com.botillon.flowscribe.data.BubbleIcon
-import com.botillon.flowscribe.data.BubbleShape
+import com.botillon.flowscribe.data.FigureKind
 import com.botillon.flowscribe.data.PromptPreset
 import com.botillon.flowscribe.ui.components.BigButton
 import com.botillon.flowscribe.ui.components.Chip
 import com.botillon.flowscribe.ui.components.Waves
 import com.botillon.flowscribe.ui.theme.Liquid
 import com.botillon.flowscribe.ui.theme.LocalMotion
-import com.botillon.flowscribe.ui.theme.liquidPossible
+import com.botillon.flowscribe.ui.theme.FigureImage
+import com.botillon.flowscribe.ui.theme.Look
+import com.botillon.flowscribe.ui.theme.bubbleInks
+import com.botillon.flowscribe.ui.theme.hexOrNull
+import com.botillon.flowscribe.ui.theme.shape
 import com.botillon.flowscribe.ui.theme.rememberFlow
 import com.botillon.flowscribe.ui.theme.OpenFlowTheme
 import kotlinx.coroutines.flow.StateFlow
@@ -224,39 +228,32 @@ fun BubbleIcon.vector(): ImageVector = when (this) {
     BubbleIcon.DOT -> Icons.Rounded.FiberManualRecord
 }
 
-fun BubbleShape.shape(size: Dp): Shape = when (this) {
-    BubbleShape.CIRCLE -> CircleShape
-    BubbleShape.SQUIRCLE -> RoundedCornerShape(size * 0.34f)
-    BubbleShape.DROP -> RoundedCornerShape(topStart = size / 2, topEnd = size / 2, bottomEnd = size * 0.14f, bottomStart = size / 2)
-}
-
 /** L'apparence seule : aussi montrée en direct dans les réglages. */
 @Composable
 fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier, phase: BubblePhase = BubblePhase.IDLE) {
     val size = s.bubbleSizeDp.dp
-    val shape = s.bubbleShape.shape(size)
+    val shape = s.bubbleShape.shape()
     val motion = LocalMotion.current
     // Pendant l'écoute, la pastille respire avec la voix.
     val swell by animateFloatAsState(if (recording) 0.9f + level.coerceIn(0f, 1f) * 0.2f else 0.94f, motion.fast(), label = "swell")
-    val base = Color(s.bubbleAccent.base)
-    val deep = Color(s.bubbleAccent.deep)
-    val glow = Color(s.bubbleAccent.glow)
+    val (main, deep, light) = s.bubbleInks()
     val lively = recording || phase == BubblePhase.PROCESSING
-    val tint by androidx.compose.animation.animateColorAsState(if (recording) Color(0xFFE5304A) else glow, motion.effects(), label = "tint")
+    val tint by androidx.compose.animation.animateColorAsState(if (recording) hexOrNull(s.listenColor) ?: main else main, motion.effects(), label = "tint")
+    val ink = hexOrNull(s.bubbleInk) ?: Color.White
     Box(
         modifier.size(size).graphicsLayer { scaleX = swell; scaleY = swell; alpha = s.bubbleOpacity }
-            .shadow(if (recording) 18.dp else 8.dp, shape, ambientColor = glow, spotColor = glow).clip(shape)
-            .background(Brush.linearGradient(if (recording) listOf(Color(0xFFFF8A80), Color(0xFFD3203A)) else listOf(base, glow, deep)))
-            // Reflet du haut et liseré : une goutte de verre teinté, lisible sur tout fond.
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.34f), 0.45f to Color.Transparent))
-            .border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.12f))), shape),
+            .shadow(if (recording) 18.dp else 8.dp, shape, ambientColor = tint, spotColor = tint).clip(shape),
         contentAlignment = Alignment.Center,
     ) {
-        // La couleur coule pendant l'écoute ; au repos elle est posée, et ne coûte rien.
-        if (liquidPossible && s.bubbleHalo) Liquid(Modifier.size(size), Triple(tint, if (recording) Color(0xFFFF8A65) else base, deep), rememberFlow(lively, idle = false), { swell.let { (it - 0.9f) * 5f }.coerceIn(0f, 1f) }, { if (lively) 1f else 0f }, filled = true)
-        Box(Modifier.size(size).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.10f))), shape))
-        if (phase == BubblePhase.PROCESSING) androidx.compose.material3.CircularProgressIndicator(Modifier.size(size * 0.5f), color = Color.White, strokeWidth = 3.dp)
-        else Icon(if (recording) Icons.Rounded.Stop else if (phase == BubblePhase.RESULT) Icons.Rounded.Check else s.bubbleIcon.vector(), null, Modifier.size(size * 0.46f), tint = Color.White)
+        // La couleur coule pendant l'écoute ; au repos elle est posée et ne coûte rien, sauf demande.
+        Liquid(Modifier.size(size), Triple(tint, deep, if (recording) androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f) else light), rememberFlow(lively, idle = s.flowIdle, pace = s.flowSpeed), { ((swell - 0.9f) * 5f).coerceIn(0f, 1f) }, { if (lively) 1f else 0f }, filled = true, look = Look(s.flow, s.bubbleShape, s.flowSway))
+        if (s.bubbleRing) Box(Modifier.size(size).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.10f))), shape))
+        when {
+            phase == BubblePhase.PROCESSING -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(size * 0.5f), color = ink, strokeWidth = 3.dp)
+            recording || phase == BubblePhase.RESULT -> Icon(if (recording) Icons.Rounded.Stop else Icons.Rounded.Check, null, Modifier.size(size * 0.46f), tint = ink)
+            s.figure.kind == FigureKind.BASE -> Icon(s.bubbleIcon.vector(), null, Modifier.size(size * s.figureSize), tint = ink)
+            else -> FigureImage(s.figure, ink, size * s.figureSize)
+        }
     }
 }
 

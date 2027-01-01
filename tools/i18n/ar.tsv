@@ -512,3 +512,68 @@ link_need_shizuku	ثبّت Shizuku وشغّله مرة واحدة: سيرتبط 
 phone_asleep	تطبيق الهاتف موجود، لكن ربطه الخاص متوقف. أعد تشغيله هناك: سيتبعه Open Flow تلقائيًا.
 old_app	الإصدار القديم ما زال موجودًا
 old_app_text	لن يُحدَّث بعد الآن. انسخ مفاتيحك ثم المس هنا لإزالته.
+mic_ask	السماح بالميكروفون
+mic_ok	الميكروفون جاهز
+mic_ask_text	سيسألك المتصفح. اختر السماح.
+mic_page	لا يمكن لهذه الصفحة فتح الميكروفون
+mic_page_text	لا يمنح المتصفح الميكروفون إلا لموقع آمن، لا لملف مفتوح على الهاتف. سجّل بهاتفك وسيظهر النص هنا.
+mic_capture	تسجيل صوتي
+mic_online	فتح النسخة على الإنترنت
+mic_denied	الميكروفون محظور
+mic_denied_text	المس الأيقونة بجوار عنوان الصفحة، وافتح الأذونات، ثم اسمح بالميكروفون. تأكد أيضًا من إذن المتصفح في إعدادات الجهاز.
+studio	الاستوديو
+studio_text	الحركات والأشكال والأيقونات والألوان والاختصارات
+st_button	الزر
+st_icons	الاختصارات
+st_ideas	أفكار
+random	عشوائي
+motif	الحركة
+motif_ink	حبر
+motif_waves	أمواج
+motif_lava	حمم
+motif_aurora	شفق
+motif_ripples	تموجات
+motif_spiral	لولب
+motif_sparks	شرارات
+motif_plain	سادة
+flow_speed	السرعة
+flow_stop	ثابت
+flow_sway	تموج الحافة
+flow_idle	يتحرك أثناء السكون أيضًا
+flow_idle_text	يستهلك بطارية أكثر قليلًا. يتوقف في وضع توفير الطاقة.
+shape_hexagon	سداسي
+shape_flower	زهرة
+shape_cookie	بسكويت
+shape_diamond	معين
+shape_pebble	حصاة
+colors	الألوان
+color_first	الأول
+color_second	الثاني
+color_third	اللمعان
+color_ink	الرسم
+color_listen	أثناء الاستماع
+color_hex	رمز سداسي عشري
+saturation	التشبع
+brightness	السطوع
+fig_base	أساسية
+fig_symbol	رموز
+fig_emoji	إيموجي
+fig_picture	صورة
+fig_none	بدون
+fig_choose	اختيار صورة
+fig_type	إيموجي أو بضعة أحرف
+icon_size	حجم الأيقونة
+ring	حافة زجاجية
+button_same	مثل الفقاعة
+button_same_text	نفس الألوان والأيقونة، وإلا فألوان التطبيق.
+button_size	حجم الزر
+own_icons_text	أنشئ أيقونة لكل إجراء وضعها على الشاشة الرئيسية. يمكن تغييرها لاحقًا.
+own_icon_new	أيقونة جديدة
+own_icon_does	ما تفعله
+own_icon_place	وضع على الشاشة الرئيسية
+own_icon_changed	تم تحديث الأيقونة
+own_icon_refused	شاشتك الرئيسية لا تقبل الاختصارات.
+widget_colors	ألواني
+widget_back	الخلفية
+look_reset	العودة إلى الشكل الأصلي
+name_it	الاسم

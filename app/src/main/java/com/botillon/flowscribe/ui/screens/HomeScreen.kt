@@ -5,12 +5,8 @@ import com.botillon.flowscribe.data.title
 import com.botillon.flowscribe.ui.components.Badge
 import com.botillon.flowscribe.ui.theme.card
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,8 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,9 +65,15 @@ import com.botillon.flowscribe.ui.theme.LocalMotion
 import java.text.DateFormat
 import java.util.Date
 import com.botillon.flowscribe.ui.theme.Liquid
-import com.botillon.flowscribe.ui.theme.liquidPossible
+import com.botillon.flowscribe.ui.theme.FigureImage
+import com.botillon.flowscribe.ui.theme.LocalLook
+import com.botillon.flowscribe.ui.theme.bubbleInks
+import com.botillon.flowscribe.ui.theme.hexOrNull
 import com.botillon.flowscribe.ui.theme.rememberFlow
+import com.botillon.flowscribe.service.vector
+import com.botillon.flowscribe.data.FigureKind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import kotlin.math.PI
 import kotlin.math.cos
@@ -118,7 +118,7 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf(SettingsPage.LANGUAGES, SettingsPage.KEYBOARD, SettingsPage.LINK, SettingsPage.GUARDED, SettingsPage.WIDGETS, SettingsPage.STATS)) { p ->
+                items(listOf(SettingsPage.STUDIO, SettingsPage.LANGUAGES, SettingsPage.KEYBOARD, SettingsPage.LINK, SettingsPage.GUARDED, SettingsPage.WIDGETS, SettingsPage.STATS)) { p ->
                     val source = remember { MutableInteractionSource() }
                     Column(Modifier.springy(source).size(124.dp, 104.dp).card().clickable(source, null, role = Role.Button) { onPage(p) }.padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                         Badge(p.icon, 36.dp)
@@ -155,45 +155,34 @@ fun OrbButton(live: OverlayState, wide: androidx.compose.ui.unit.Dp, enabled: Bo
     val busy = live.phase == BubblePhase.PROCESSING
     val level by animateFloatAsState(if (recording) live.level.coerceIn(0f, 1f) else 0f, motion.fast(), label = "level")
     val petals by animateFloatAsState(if (recording) 1f else if (busy) 0.7f else 0.35f, motion.spatial(), label = "petals")
-    val from by animateColorAsState(if (recording) scheme.error else scheme.primary, motion.effects(), label = "from")
-    // La rotation ne tourne que pendant la dictée : au repos, l'écran ne coûte rien.
-    val turn = if ((recording || busy) && !motion.still) rememberInfiniteTransition(label = "turn").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "angle").value else 0f
+    // Ses couleurs : celles de l'application, ou celles de la pastille si l'utilisateur les veut pareilles.
+    val s = LocalLook.current
+    val own = s.orbSame
+    val inks = if (own) s.bubbleInks() else Triple(scheme.primary, scheme.tertiary, if (recording) scheme.errorContainer else scheme.primaryContainer)
+    val from by animateColorAsState(if (!recording) inks.first else if (own) hexOrNull(s.listenColor) ?: scheme.error else scheme.error, motion.effects(), label = "from")
     val label = stringResource(if (recording) R.string.finish else R.string.quick_dictate)
         Box(Modifier.size(wide).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.springy(source, 0.93f).clickable(source, null, enabled = enabled && !busy, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-            if (liquidPossible) {
-                val flow = rememberFlow(recording || busy, idle = enabled)
-                Liquid(Modifier.size(wide), Triple(from, scheme.tertiary, if (recording) scheme.errorContainer else scheme.primaryContainer), flow, { level }, { petals })
-                // La voix, en couronne : chaque trait est un instant de ce qui vient d'être dit.
-                val crown by animateFloatAsState(if (recording) 1f else 0f, motion.spatial(), label = "crown")
-                if (crown > 0.01f) Canvas(Modifier.size(wide)) {
-                    val heard = live.amplitudes
-                    val count = 72
-                    val base = size.minDimension / 2 * 0.86f
-                    for (i in 0 until count) {
-                        val mirrored = if (i <= count / 2) i else count - i
-                        val v = heard.getOrElse(heard.size - 1 - mirrored * 29 / (count / 2)) { 0f }.coerceIn(0f, 1f)
-                        val angle = (i * 360f / count - 90) * PI.toFloat() / 180
-                        val length = size.minDimension / 2 * (0.012f + 0.11f * v) * crown
-                        val way = Offset(cos(angle), sin(angle))
-                        drawLine(androidx.compose.ui.graphics.lerp(from, scheme.tertiary, mirrored / (count / 2f)).copy(alpha = (0.35f + v) .coerceAtMost(1f) * crown), center + way * base, center + way * (base + length), size.minDimension * 0.011f, StrokeCap.Round)
-                    }
+            val flow = rememberFlow(recording || busy, idle = enabled)
+            Liquid(Modifier.size(wide), inks.copy(first = from), flow, { level }, { petals })
+            // La voix, en couronne : chaque trait est un instant de ce qui vient d'être dit.
+            val crown by animateFloatAsState(if (recording) 1f else 0f, motion.spatial(), label = "crown")
+            if (crown > 0.01f) Canvas(Modifier.size(wide)) {
+                val heard = live.amplitudes
+                val count = 72
+                val base = size.minDimension / 2 * 0.86f
+                for (i in 0 until count) {
+                    val mirrored = if (i <= count / 2) i else count - i
+                    val v = heard.getOrElse(heard.size - 1 - mirrored * 29 / (count / 2)) { 0f }.coerceIn(0f, 1f)
+                    val angle = (i * 360f / count - 90) * PI.toFloat() / 180
+                    val length = size.minDimension / 2 * (0.012f + 0.11f * v) * crown
+                    val way = Offset(cos(angle), sin(angle))
+                    drawLine(androidx.compose.ui.graphics.lerp(from, inks.second, mirrored / (count / 2f)).copy(alpha = (0.35f + v).coerceAtMost(1f) * crown), center + way * base, center + way * (base + length), size.minDimension * 0.011f, StrokeCap.Round)
                 }
-            } else Canvas(Modifier.size(wide)) {
-                fun flower(radius: Float, depth: Float, count: Int, angle: Float) = Path().apply {
-                    for (d in 0..360 step 3) {
-                        val a = d * PI / 180
-                        val r = radius * (1 + depth * cos(count * a + angle * PI / 180).toFloat())
-                        val x = center.x + r * cos(a).toFloat()
-                        val y = center.y + r * sin(a).toFloat()
-                        if (d == 0) moveTo(x, y) else lineTo(x, y)
-                    }
-                    close()
-                }
-                val r = size.minDimension / 2
-                drawPath(flower(r * (0.80f + level * 0.14f), 0.05f * petals, 9, turn * 2), scheme.primaryContainer.copy(alpha = 0.55f))
-                drawPath(flower(r * (0.68f + level * 0.10f), 0.06f * petals, 7, -turn * 3), Brush.linearGradient(listOf(from, scheme.tertiary)))
             }
-            Icon(if (recording) Icons.Rounded.Stop else Icons.Rounded.Mic, null, Modifier.size(wide * 0.3f), tint = if (recording) scheme.onError else scheme.onPrimary)
+            val ink = if (own) hexOrNull(s.bubbleInk) ?: Color.White else if (recording) scheme.onError else scheme.onPrimary
+            if (recording) Icon(Icons.Rounded.Stop, null, Modifier.size(wide * 0.3f), tint = ink)
+            else if (own && s.figure.kind != FigureKind.BASE) FigureImage(s.figure, ink, wide * 0.3f)
+            else Icon(if (own) s.bubbleIcon.vector() else Icons.Rounded.Mic, null, Modifier.size(wide * 0.3f), tint = ink)
         }
 }
 
@@ -201,7 +190,7 @@ fun OrbButton(live: OverlayState, wide: androidx.compose.ui.unit.Dp, enabled: Bo
 @Composable
 fun Orb(live: OverlayState, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OrbButton(live, 216.dp, onClick = onClick)
+        OrbButton(live, LocalLook.current.orbSize.dp, onClick = onClick)
         Text(
             when { live.phase == BubblePhase.RECORDING -> live.partialText.takeLast(90).ifBlank { duration(live.elapsedMs) }; live.phase == BubblePhase.PROCESSING -> stringResource(R.string.state_writing); live.phase == BubblePhase.ERROR -> live.errorText; else -> stringResource(R.string.home_hint) },
             Modifier.height(48.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2,

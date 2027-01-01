@@ -9,7 +9,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 version = re.search(r'versionName = "([^"]+)"', (ROOT / "app/build.gradle.kts").read_text())[1]
 rust = (ROOT / "desktop/src-tauri/src/settings.rs").read_text("utf-8")
 styles = dict(re.findall(r'^    \("(\w+)", "((?:[^"\\]|\\.)*)"\),$', rust, re.M)); assert len(styles) == 4, styles
-for n in ("styles.css", "app.js", "i18n.js", "icons.svg", "icon.svg"): shutil.copy(SRC / n, OUT / n)
+for n in ("styles.css", "app.js", "i18n.js", "shade.js", "liquid.js", "icons.svg", "icon.svg"): shutil.copy(SRC / n, OUT / n)
 for n in ("icon-192.png", "icon-512.png", "icon-180.png", "icon-mask.png"): shutil.copy(ROOT / "web" / n, OUT / n)
 (OUT / "bridge.js").write_text((ROOT / "web/bridge.js").read_text("utf-8").replace("/*STYLES*/{}", json.dumps(styles, ensure_ascii=False)).replace("/*VERSION*/", version), "utf-8")
 page = (SRC / "index.html").read_text("utf-8")
@@ -30,7 +30,7 @@ files = ["./"] + sorted(p.name for p in OUT.iterdir() if p.name not in ("sw.js",
 # Tout en un seul fichier, à garder où l'on veut : une page ouverte du disque n'a pas le droit de lire ses voisines.
 icons = (OUT / "icons.svg").read_text("utf-8")
 one = page.replace('<link rel="stylesheet" href="styles.css" />', f"<style>{(OUT / 'styles.css').read_text('utf-8')}</style>").replace('<link rel="manifest" href="manifest.webmanifest" />', "")
-for n in ("i18n.js", "bridge.js", "app.js"): one = one.replace(f'<script src="{n}"></script>', "<script>" + (OUT / n).read_text("utf-8").replace("icons.svg#", "#").replace("</script", "<\\/script") + "</script>")
+for n in ("i18n.js", "shade.js", "liquid.js", "bridge.js", "app.js"): one = one.replace(f'<script src="{n}"></script>', "<script>" + (OUT / n).read_text("utf-8").replace("icons.svg#", "#").replace("</script", "<\\/script") + "</script>")
 logo = "data:image/svg+xml;base64," + base64.b64encode((OUT / "icon.svg").read_bytes()).decode()
 one = one.replace("icons.svg#", "#").replace("icon.svg", logo).replace('href="icon-180.png"', f'href="{logo}"').replace("<body>", "<body>\n" + re.sub(r"<svg ", '<svg style="display:none" ', re.sub(r"<\?xml.*?\?>", "", icons), count=1), 1)
 (OUT / "open-flow.html").write_text(one, "utf-8")

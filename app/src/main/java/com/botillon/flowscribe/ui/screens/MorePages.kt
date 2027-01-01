@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -64,9 +65,7 @@ import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.AppSettings
 import com.botillon.flowscribe.data.HistoryEntry
 import com.botillon.flowscribe.data.LinkWay
-import com.botillon.flowscribe.data.WidgetLook
 import com.botillon.flowscribe.service.size as faceSize
-import com.botillon.flowscribe.ui.components.Range
 import com.botillon.flowscribe.data.NotifTap
 import com.botillon.flowscribe.data.Provider
 import com.botillon.flowscribe.link.PairingService
@@ -82,9 +81,9 @@ import com.botillon.flowscribe.ui.PermissionState
 import com.botillon.flowscribe.ui.components.Badge
 import com.botillon.flowscribe.ui.components.BigButton
 import com.botillon.flowscribe.ui.components.Choice
+import com.botillon.flowscribe.ui.components.Reveal
 import com.botillon.flowscribe.ui.components.Group
 import com.botillon.flowscribe.ui.components.Line
-import com.botillon.flowscribe.ui.components.Reveal
 import com.botillon.flowscribe.ui.components.Toggle
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -201,7 +200,7 @@ internal fun LazyListScope.notification(vm: AppViewModel, s: AppSettings) {
 
 /** Une vue d'Android telle qu'elle sera sur l'écran d'accueil ou dans le volet. */
 @Composable
-private fun Remote(modifier: Modifier, vararg keys: Any?, make: () -> android.widget.RemoteViews?) {
+internal fun Remote(modifier: Modifier, vararg keys: Any?, make: () -> android.widget.RemoteViews?) {
     AndroidView({ FrameLayout(it) }, modifier) { box ->
         if (box.tag != keys.toList()) {
             box.tag = keys.toList()
@@ -211,15 +210,9 @@ private fun Remote(modifier: Modifier, vararg keys: Any?, make: () -> android.wi
     }
 }
 
-internal fun LazyListScope.widgets(vm: AppViewModel, s: AppSettings) {
+internal fun LazyListScope.widgets(vm: AppViewModel, s: AppSettings, studio: () -> Unit) {
     item { Lead(R.string.widgets_why) }
-    item {
-        Group(stringResource(R.string.widget_look)) {
-            Choice("", WidgetLook.entries, s.widgetLook, { stringResource(it.label) }) { vm.set { copy(widgetLook = it) } }
-            Reveal(s.widgetLook == WidgetLook.GLASS || s.widgetLook == WidgetLook.VIVID) { Range(stringResource(R.string.opacity), s.widgetAlpha, 0.2f..1f, show = { "${(it * 100).toInt()} %" }) { vm.set { copy(widgetAlpha = it) } } }
-            Range(stringResource(R.string.round), s.widgetRound.toFloat(), 8f..40f, show = { "${it.toInt()} dp" }) { vm.set { copy(widgetRound = it.toInt()) } }
-        }
-    }
+    item { Group { Line(stringResource(R.string.widget_look), stringResource(R.string.studio_text), Icons.Rounded.AutoFixHigh, onClick = studio) } }
     items(Widgets.all, key = { it.javaClass.name }) { w ->
         val ctx = LocalContext.current
         val live by vm.bubbleRunning.collectAsStateWithLifecycle()

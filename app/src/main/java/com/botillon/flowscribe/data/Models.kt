@@ -255,7 +255,37 @@ enum class BubbleIcon(@StringRes val label: Int) { MIC(R.string.icon_mic), SPARK
 
 enum class BubbleGesture(@StringRes val label: Int) { TAP(R.string.gesture_tap), HOLD(R.string.gesture_hold) }
 
-enum class BubbleShape(@StringRes val label: Int) { CIRCLE(R.string.shape_circle), SQUIRCLE(R.string.shape_squircle), DROP(R.string.shape_drop) }
+/** Dans l'ordre de outline() dans tools/liquid.glsl. */
+enum class BubbleShape(@StringRes val label: Int) {
+    CIRCLE(R.string.shape_circle), SQUIRCLE(R.string.shape_squircle), DROP(R.string.shape_drop), HEXAGON(R.string.shape_hexagon),
+    FLOWER(R.string.shape_flower), COOKIE(R.string.shape_cookie), DIAMOND(R.string.shape_diamond), PEBBLE(R.string.shape_pebble),
+}
+
+/** Ce qui bouge dans la goutte, dans l'ordre de inner() dans tools/liquid.glsl. */
+enum class Motif(@StringRes val label: Int) {
+    INK(R.string.motif_ink), WAVES(R.string.motif_waves), LAVA(R.string.motif_lava), AURORA(R.string.motif_aurora),
+    RIPPLES(R.string.motif_ripples), SPIRAL(R.string.motif_spiral), SPARKS(R.string.motif_sparks), PLAIN(R.string.motif_plain),
+}
+
+enum class FigureKind(@StringRes val label: Int) { BASE(R.string.fig_base), SYMBOL(R.string.fig_symbol), EMOJI(R.string.fig_emoji), PICTURE(R.string.fig_picture), NONE(R.string.fig_none) }
+
+/** Le dessin au milieu. [path] garde le tracé du symbole : rien à relire pour afficher la pastille. */
+@Serializable
+data class Figure(val kind: FigureKind = FigureKind.BASE, val value: String = "", val path: String = "")
+
+/** Une icône posée sur l'écran d'accueil : ce qu'elle fait, et de quoi elle a l'air. */
+@Serializable
+data class HomeIcon(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String = "",
+    /** Le nom d'un Quick. */
+    val does: String = "DICTATE",
+    val figure: Figure = Figure(),
+    val colors: List<String> = emptyList(),
+    val ink: String = "#ffffff",
+    val size: Float = 1f,
+    val motif: Motif = Motif.INK,
+)
 
 @Serializable
 data class DictionaryEntry(
@@ -303,6 +333,27 @@ data class AppSettings(
     val widgetRound: Int = 28,
     /** Onde colorée autour de la pastille pendant l'écoute. */
     val bubbleHalo: Boolean = true,
+    val motif: Motif = Motif.INK,
+    /** 0 : tout est posé. */
+    val flowSpeed: Float = 1f,
+    val flowSway: Float = 1f,
+    /** La pastille bouge aussi au repos. */
+    val flowIdle: Boolean = false,
+    /** Trois couleurs à soi, en hexadécimal ; vide = [bubbleAccent]. */
+    val bubbleColors: List<String> = emptyList(),
+    val bubbleInk: String = "#ffffff",
+    val listenColor: String = "#e6304a",
+    val figure: Figure = Figure(),
+    /** Part de la pastille prise par le dessin. */
+    val figureSize: Float = 0.46f,
+    val bubbleRing: Boolean = true,
+    /** Le grand bouton, à l'accueil et au clavier. */
+    val orbShape: BubbleShape = BubbleShape.CIRCLE,
+    val orbSame: Boolean = false,
+    val orbSize: Int = 216,
+    /** Fond, accent et texte des widgets ; vide = couleurs de l'application. */
+    val widgetColors: List<String> = emptyList(),
+    val homeIcons: List<HomeIcon> = emptyList(),
     /** Micro ouvert par la liaison : marche aussi quand une autre application s'en sert. */
     val sharedMic: Boolean = false,
     /** Passe un instant par notre clavier là où le reste est refusé. */
@@ -392,6 +443,8 @@ data class AppSettings(
         return if (order.lastOrNull() == Provider.APERTURE) order.dropLast(1) + new + Provider.APERTURE else order + new
     }
     val active: List<Provider> get() = ranked.filter { it !in disabled }
+    /** L'ancien réglage « couleur liquide » coupé équivaut à une couleur unie. */
+    val flow: Motif get() = if (bubbleHalo) motif else Motif.PLAIN
     val primary: Provider get() = active.firstOrNull() ?: Provider.APERTURE
     fun model(p: Provider): String = models[p]?.takeIf { it.isNotBlank() } ?: p.defaultModel
 

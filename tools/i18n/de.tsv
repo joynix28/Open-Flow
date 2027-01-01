@@ -512,3 +512,68 @@ link_need_shizuku	Shizuku installieren und einmal starten: Open Flow verbindet s
 phone_asleep	Die Telefon-App ist da, aber ihre eigene Verbindung ist aus. Dort wieder einschalten: Open Flow folgt von selbst.
 old_app	Die alte Version ist noch da
 old_app_text	Sie wird nicht mehr aktualisiert. Kopieren Sie Ihre Schlüssel und tippen Sie hier zum Deinstallieren.
+mic_ask	Mikrofon erlauben
+mic_ok	Mikrofon bereit
+mic_ask_text	Ihr Browser fragt gleich nach. Wählen Sie Zulassen.
+mic_page	Diese Seite kann das Mikrofon nicht öffnen
+mic_page_text	Ein Browser gibt das Mikrofon nur sicheren Websites, nicht einer auf dem Telefon geöffneten Datei. Nehmen Sie mit dem Telefon auf: Der Text erscheint hier.
+mic_capture	Stimme aufnehmen
+mic_online	Online-Version öffnen
+mic_denied	Das Mikrofon ist gesperrt
+mic_denied_text	Tippen Sie auf das Symbol links neben der Adresse, öffnen Sie die Berechtigungen und erlauben Sie das Mikrofon. Prüfen Sie auch die Geräteeinstellungen des Browsers.
+studio	Atelier
+studio_text	Animationen, Formen, Symbole, Farben und Verknüpfungen
+st_button	Knopf
+st_icons	Verknüpfungen
+st_ideas	Ideen
+random	Zufällig
+motif	Animation
+motif_ink	Tinte
+motif_waves	Wellen
+motif_lava	Lava
+motif_aurora	Polarlicht
+motif_ripples	Ringe
+motif_spiral	Spirale
+motif_sparks	Funken
+motif_plain	Einfarbig
+flow_speed	Geschwindigkeit
+flow_stop	Still
+flow_sway	Randbewegung
+flow_idle	Bewegt sich auch in Ruhe
+flow_idle_text	Braucht etwas mehr Akku. Hält im Energiesparmodus an.
+shape_hexagon	Sechseck
+shape_flower	Blume
+shape_cookie	Keks
+shape_diamond	Raute
+shape_pebble	Kiesel
+colors	Farben
+color_first	Erste
+color_second	Zweite
+color_third	Glanz
+color_ink	Zeichnung
+color_listen	Beim Zuhören
+color_hex	Hex-Code
+saturation	Sättigung
+brightness	Helligkeit
+fig_base	Standard
+fig_symbol	Symbole
+fig_emoji	Emoji
+fig_picture	Bild
+fig_none	Keines
+fig_choose	Bild auswählen
+fig_type	Ein Emoji oder ein paar Buchstaben
+icon_size	Symbolgröße
+ring	Glasrand
+button_same	Wie die Blase
+button_same_text	Gleiche Farben und gleiches Symbol. Sonst die der App.
+button_size	Knopfgröße
+own_icons_text	Erstellen Sie ein Symbol für jede Aktion und legen Sie es auf den Startbildschirm. Später änderbar.
+own_icon_new	Neues Symbol
+own_icon_does	Was es tut
+own_icon_place	Auf den Startbildschirm
+own_icon_changed	Symbol aktualisiert
+own_icon_refused	Ihr Startbildschirm nimmt keine Verknüpfungen an.
+widget_colors	Eigene Farben
+widget_back	Hintergrund
+look_reset	Ursprüngliches Aussehen
+name_it	Name

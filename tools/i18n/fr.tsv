@@ -512,3 +512,68 @@ link_need_shizuku	Installez Shizuku et démarrez-le une fois : Open Flow se reli
 phone_asleep	Le Téléphone est là, mais sa propre liaison est coupée. Rallumez-la chez lui : Open Flow suivra tout seul.
 old_app	L’ancienne version est encore là
 old_app_text	Elle ne se mettra plus à jour. Notez vos clés, puis touchez ici pour la désinstaller.
+mic_ask	Autoriser le micro
+mic_ok	Micro prêt
+mic_ask_text	Votre navigateur va poser la question. Choisissez Autoriser.
+mic_page	Cette page ne peut pas ouvrir le micro
+mic_page_text	Un navigateur ne prête le micro qu’à un site sécurisé, pas à un fichier ouvert sur le téléphone. Enregistrez avec votre téléphone : le texte s’écrit ici.
+mic_capture	Enregistrer ma voix
+mic_online	Ouvrir la version en ligne
+mic_denied	Le micro est refusé
+mic_denied_text	Touchez l’icône à gauche de l’adresse de la page, ouvrez les autorisations, puis autorisez le micro. Vérifiez aussi que le navigateur y a droit dans les réglages de l’appareil.
+studio	Atelier
+studio_text	Animations, formes, icônes, couleurs et raccourcis
+st_button	Bouton
+st_icons	Raccourcis
+st_ideas	Idées
+random	Au hasard
+motif	Animation
+motif_ink	Encre
+motif_waves	Vagues
+motif_lava	Lave
+motif_aurora	Aurore
+motif_ripples	Ondes
+motif_spiral	Spirale
+motif_sparks	Étincelles
+motif_plain	Uni
+flow_speed	Vitesse
+flow_stop	Immobile
+flow_sway	Ondulation du bord
+flow_idle	Bouge aussi au repos
+flow_idle_text	Demande un peu plus de batterie. S’arrête en économie d’énergie.
+shape_hexagon	Hexagone
+shape_flower	Fleur
+shape_cookie	Biscuit
+shape_diamond	Losange
+shape_pebble	Galet
+colors	Couleurs
+color_first	Première
+color_second	Deuxième
+color_third	Reflets
+color_ink	Dessin
+color_listen	Pendant l’écoute
+color_hex	Code hexadécimal
+saturation	Intensité
+brightness	Luminosité
+fig_base	De base
+fig_symbol	Symboles
+fig_emoji	Emoji
+fig_picture	Image
+fig_none	Aucune
+fig_choose	Choisir une image
+fig_type	Un emoji ou quelques lettres
+icon_size	Taille de l’icône
+ring	Liseré de verre
+button_same	Comme la pastille
+button_same_text	Mêmes couleurs et même icône. Sinon, celles de l’application.
+button_size	Taille du bouton
+own_icons_text	Créez une icône pour chaque geste et posez-la sur l’écran d’accueil. Elle change aussi après coup.
+own_icon_new	Nouvelle icône
+own_icon_does	Ce qu’elle fait
+own_icon_place	Poser sur l’écran d’accueil
+own_icon_changed	Icône mise à jour
+own_icon_refused	Votre écran d’accueil n’accepte pas les raccourcis.
+widget_colors	Mes couleurs
+widget_back	Fond
+look_reset	Revenir à l’allure d’origine
+name_it	Nom

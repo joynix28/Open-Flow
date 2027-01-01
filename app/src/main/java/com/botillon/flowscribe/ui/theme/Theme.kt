@@ -91,6 +91,8 @@ class Motion(private val level: MotionLevel) {
 }
 
 val LocalMotion = staticCompositionLocalOf { Motion(MotionLevel.EXPRESSIVE) }
+/** Les réglages d'apparence, pour ce qui se dessine lui-même : la goutte et ses dessins. */
+val LocalLook = staticCompositionLocalOf { AppSettings() }
 val LocalDark = staticCompositionLocalOf { false }
 /** Les lueurs du fond sont allumées : les cartes laissent alors passer un peu de lumière. */
 val LocalAmbient = staticCompositionLocalOf { false }
@@ -217,7 +219,7 @@ fun OpenFlowTheme(settings: AppSettings, dark: Boolean = isDark(settings), conte
     val shapes = remember(round) { FlowShapes.copy(large = RoundedCornerShape(round), extraLarge = RoundedCornerShape(round + 8.dp)) }
     val d = androidx.compose.ui.platform.LocalDensity.current
     CompositionLocalProvider(
-        LocalDark provides dark, LocalMotion provides motion, LocalAmbient provides settings.ambient,
+        LocalDark provides dark, LocalMotion provides motion, LocalAmbient provides settings.ambient, LocalLook provides settings,
         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale * settings.textScale),
     ) {
         MaterialTheme(colorScheme = colors, typography = FlowTypography, shapes = shapes, content = content)

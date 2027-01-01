@@ -9,15 +9,17 @@
     body { display: grid; place-items: center; user-select: none; }
     #pill { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 8px; border-radius: 26px; cursor: pointer; color: var(--ink); background: linear-gradient(170deg, color-mix(in oklch, white 26%, var(--card)), var(--card) 50%); border: 1px solid var(--line); box-shadow: inset 0 1px 0 color-mix(in oklch, white 45%, transparent), 0 3px 8px #0004; transition: scale var(--spring); }
     #pill:hover { scale: 1.03; } #pill:active { scale: 0.95; }
-    #dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--on-main); background: linear-gradient(140deg, var(--main), var(--third)); transition: border-radius var(--spring); }
-    .live #dot { border-radius: 12px; }
+    #dot { position: relative; width: 38px; height: 38px; display: grid; place-items: center; color: white; }
+    #dot canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #dot svg { position: relative; filter: drop-shadow(0 1px 1px #0006); }
     #bars { display: none; align-items: center; gap: 3px; height: 28px; } .live #bars { display: flex; }
     #bars i { width: 3px; border-radius: 2px; background: var(--main); transition: height 80ms linear; }
     #label { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   </style>
 </head>
 <body>
-  <div id="pill" role="button" tabindex="-1"><span id="dot"><svg><use id="glyph" href="icons.svg#mic" /></svg></span><span id="bars" aria-hidden="true"></span><span id="label"></span></div>
+  <div id="pill" role="button" tabindex="-1"><span id="dot"><canvas id="ink" width="114" height="114" aria-hidden="true"></canvas><svg><use id="glyph" href="icons.svg#mic" /></svg></span><span id="bars" aria-hidden="true"></span><span id="label"></span></div>
+  <script src="shade.js"></script>
+  <script src="liquid.js"></script>
   <script src="bubble.js"></script>
 </body>
 </html>

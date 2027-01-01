@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BubbleChart
@@ -103,6 +104,7 @@ import kotlinx.coroutines.launch
 enum class Section(val title: Int) { LOOK(R.string.sec_look), DICTATION(R.string.sec_dictation), PHONE(R.string.sec_phone), YOURS(R.string.sec_yours) }
 
 enum class SettingsPage(val section: Section, val title: Int, val text: Int, val icon: ImageVector) {
+    STUDIO(Section.LOOK, R.string.studio, R.string.studio_text, Icons.Rounded.AutoFixHigh),
     LOOK(Section.LOOK, R.string.set_look, R.string.set_look_text, Icons.Rounded.Palette),
     BUBBLE(Section.LOOK, R.string.bubble, R.string.set_bubble_text, Icons.Rounded.BubbleChart),
     KEYBOARD(Section.LOOK, R.string.quick_keyboard, R.string.set_keyboard_text, Icons.Rounded.Keyboard),
@@ -139,10 +141,12 @@ fun SettingsScreen(vm: AppViewModel, page: SettingsPage?, request: (PermKind) ->
         }
         return
     }
+    if (page == SettingsPage.STUDIO) { StudioScreen(vm, s) { onPage(null) }; return }
     Page(stringResource(page.title), onBack = { onPage(null) }) {
         when (page) {
+            SettingsPage.STUDIO -> Unit
             SettingsPage.LOOK -> look(vm, s)
-            SettingsPage.BUBBLE -> bubble(vm, s, perms)
+            SettingsPage.BUBBLE -> bubble(vm, s, perms) { onPage(SettingsPage.STUDIO) }
             SettingsPage.LANGUAGES -> languages(vm, s)
             SettingsPage.VOICE -> voice(vm, s)
             SettingsPage.TEXT -> text(vm, s)
@@ -151,7 +155,7 @@ fun SettingsScreen(vm: AppViewModel, page: SettingsPage?, request: (PermKind) ->
             SettingsPage.GUARDED -> guarded(vm, s, perms, request)
             SettingsPage.BACKGROUND -> background(vm, s, perms, request)
             SettingsPage.LINK -> link(vm, s)
-            SettingsPage.WIDGETS -> widgets(vm, s)
+            SettingsPage.WIDGETS -> widgets(vm, s) { onPage(SettingsPage.STUDIO) }
             SettingsPage.UPDATES -> updates(vm, s)
             SettingsPage.HISTORY -> history(vm, history, query) { query = it }
             SettingsPage.STATS -> stats(vm, history, s)
@@ -215,18 +219,9 @@ private fun LazyListScope.look(vm: AppViewModel, s: AppSettings) {
     item { val ctx = LocalContext.current; Group { Line(stringResource(R.string.app_language), icon = Icons.Rounded.Language, onClick = { KeepAlive.openLanguage(ctx) }) } }
 }
 
-private fun LazyListScope.bubble(vm: AppViewModel, s: AppSettings, perms: PermissionState) {
-    item { Group { Box(Modifier.fillMaxWidth().height(116.dp), contentAlignment = Alignment.Center) { Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) { BubbleFace(s, false, 0f); BubbleFace(s, true, 0.5f) } } } }
-    item {
-        Group {
-            Choice(stringResource(R.string.color), BubbleAccent.entries, s.bubbleAccent, { it.name.lowercase().replaceFirstChar(Char::uppercase) }, swatch = { Color(it.glow) }) { vm.set { copy(bubbleAccent = it) } }
-            Choice(stringResource(R.string.shape), BubbleShape.entries, s.bubbleShape, { stringResource(it.label) }) { vm.set { copy(bubbleShape = it) } }
-            Choice(stringResource(R.string.icon), BubbleIcon.entries, s.bubbleIcon, { stringResource(it.label) }) { vm.set { copy(bubbleIcon = it) } }
-            if (com.botillon.flowscribe.ui.theme.liquidPossible) Toggle(stringResource(R.string.bubble_halo), stringResource(R.string.bubble_halo_text), s.bubbleHalo) { vm.set { copy(bubbleHalo = it) } }
-            Range(stringResource(R.string.size), s.bubbleSizeDp.toFloat(), 40f..88f, show = { "${it.toInt()} dp" }) { vm.set { copy(bubbleSizeDp = it.toInt()) } }
-            Range(stringResource(R.string.opacity), s.bubbleOpacity, 0.35f..1f, show = { "${(it * 100).toInt()} %" }) { vm.set { copy(bubbleOpacity = it) } }
-        }
-    }
+private fun LazyListScope.bubble(vm: AppViewModel, s: AppSettings, perms: PermissionState, studio: () -> Unit) {
+    item { Group { Box(Modifier.fillMaxWidth().height(128.dp), contentAlignment = Alignment.Center) { Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) { BubbleFace(s, false, 0f); BubbleFace(s, true, 0.5f) } } } }
+    item { Group { Line(stringResource(R.string.studio), stringResource(R.string.studio_text), Icons.Rounded.AutoFixHigh, onClick = studio) } }
     item {
         Group {
             Toggle(stringResource(R.string.bubble_visible), stringResource(R.string.bubble_visible_why), s.bubbleVisible) { vm.set { copy(bubbleVisible = it) } }

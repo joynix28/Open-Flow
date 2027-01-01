@@ -512,3 +512,68 @@ link_need_shizuku	Install Shizuku and start it once: Open Flow will connect by i
 phone_asleep	The Phone app is here, but its own link is off. Turn it back on there: Open Flow will follow by itself.
 old_app	The old version is still here
 old_app_text	It will no longer update. Copy your keys, then tap here to uninstall it.
+mic_ask	Allow the microphone
+mic_ok	Microphone ready
+mic_ask_text	Your browser will ask. Choose Allow.
+mic_page	This page cannot open the microphone
+mic_page_text	A browser only lends the microphone to a secure site, not to a file opened on the phone. Record with your phone instead: the text appears here.
+mic_capture	Record my voice
+mic_online	Open the online version
+mic_denied	The microphone is blocked
+mic_denied_text	Tap the icon to the left of the page address, open permissions, then allow the microphone. Also check that the browser may use it in the device settings.
+studio	Studio
+studio_text	Animations, shapes, icons, colours and shortcuts
+st_button	Button
+st_icons	Shortcuts
+st_ideas	Ideas
+random	Surprise me
+motif	Animation
+motif_ink	Ink
+motif_waves	Waves
+motif_lava	Lava
+motif_aurora	Aurora
+motif_ripples	Ripples
+motif_spiral	Spiral
+motif_sparks	Sparks
+motif_plain	Plain
+flow_speed	Speed
+flow_stop	Still
+flow_sway	Edge sway
+flow_idle	Moves at rest too
+flow_idle_text	Uses a little more battery. Stops in power saving.
+shape_hexagon	Hexagon
+shape_flower	Flower
+shape_cookie	Cookie
+shape_diamond	Diamond
+shape_pebble	Pebble
+colors	Colours
+color_first	First
+color_second	Second
+color_third	Highlights
+color_ink	Drawing
+color_listen	While listening
+color_hex	Hex code
+saturation	Intensity
+brightness	Brightness
+fig_base	Basic
+fig_symbol	Symbols
+fig_emoji	Emoji
+fig_picture	Picture
+fig_none	None
+fig_choose	Choose a picture
+fig_type	An emoji or a few letters
+icon_size	Icon size
+ring	Glass edge
+button_same	Same as the bubble
+button_same_text	Same colours and icon. Otherwise, those of the app.
+button_size	Button size
+own_icons_text	Make an icon for each action and put it on the home screen. You can change it afterwards.
+own_icon_new	New icon
+own_icon_does	What it does
+own_icon_place	Put on the home screen
+own_icon_changed	Icon updated
+own_icon_refused	Your home screen does not accept shortcuts.
+widget_colors	My colours
+widget_back	Background
+look_reset	Back to the original look
+name_it	Name

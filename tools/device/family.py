@@ -7,7 +7,7 @@ def adb(*a, **k): return subprocess.run(["adb", *a], capture_output=True, timeou
 def sh(c): return adb("shell", c).decode("utf-8", "replace")
 def shot(n): (OUT / f"{n}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 def granted(): return "WRITE_SECURE_SETTINGS: granted=true" in sh(f"dumpsys package {PKG}")
-def part(): return [l for l in sh("ps -A -o USER,PID,NAME,ARGS").splitlines() if PKG in l and l.split()[0] in ("shell", "root") and "app_process" in l]
+def part(): return [l for l in sh("ps -A -o USER,PID,NAME,ARGS").splitlines() if f"{PKG}:" in l and l.split()[0] in ("shell", "root")]
 bad = []
 print("parts du Téléphone :", [l for l in sh("ps -A -o USER,PID,NAME").splitlines() if PHONE in l])
 print(adb("install", "-r", sys.argv[1]).decode().strip()); adb("logcat", "-c")

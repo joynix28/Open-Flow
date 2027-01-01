@@ -6,6 +6,7 @@ Code venu d'ailleurs, inclus dans ce dépôt :
   whisper.cpp et ggml, par Georgi Gerganov et ses contributeurs (MIT), dans hearing/. Voir hearing/NOTICE.
   La barre en goutte de verre, le verre et hearing/ viennent de Yet Another Dialer, du même auteur
     (https://github.com/joynix28/yet-another-dialer, GPL-3.0-or-later ; réutilisés ici par leur auteur).
+  Les symboles de l'atelier : Phosphor Icons, Copyright (c) 2023 Phosphor Icons (MIT), dans app/src/main/assets/symbols.txt.
   Le modèle optique du verre suit QWEA0/Liquid-Glass-Android (MIT).
 
 Bibliothèques, téléchargées à la compilation :

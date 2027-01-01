@@ -32,6 +32,9 @@ def texts():
         body = "".join(f'    <string name="{k}">{xml(v)}</string>\n' for k, v in t.items())
         (d / "strings.xml").write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Écrit par tools/generate.py -->\n<resources>\n{body}</resources>\n', "utf-8")
     out = {l: {**base, **read(l)} for l in langs}
+    liquid = (ROOT / "tools/liquid.glsl").read_text("utf-8")
+    (ROOT / "app/src/main/java/com/botillon/flowscribe/ui/theme/LiquidCode.kt").write_text("package com.botillon.flowscribe.ui.theme\n\n// Écrit par tools/generate.py depuis tools/liquid.glsl\ninternal const val LIQUID_BODY = \"\"\"\n" + re.sub(r"\bvec([234])\b", r"float\1", liquid) + "\"\"\"\n", "utf-8")
+    (ROOT / "desktop/src/shade.js").write_text("// Écrit par tools/generate.py depuis tools/liquid.glsl\nwindow.LIQUID = " + json.dumps(liquid, ensure_ascii=False) + ";\n", "utf-8")
     (ROOT / "desktop/src/i18n.js").write_text("// Écrit par tools/generate.py\nwindow.I18N = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", "utf-8")
     (RES / "resources.properties").write_text("unqualifiedResLocale=en\n")
 

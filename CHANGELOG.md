@@ -1,5 +1,20 @@
 # Nouveautés
 
+## 4.1.0
+
+**L'atelier**, dans les réglages, avec le résultat toujours sous les yeux.
+- **Huit animations** : encre, vagues qui montent avec la voix, lave, aurore, ondes, spirale, étincelles, ou rien qui bouge. La vitesse et l'ondulation se règlent, jusqu'à l'arrêt complet.
+- **Huit formes** : rond, carré doux, goutte, hexagone, fleur, biscuit, losange, galet.
+- **Toutes les couleurs**, avec leur code hexadécimal, et un bouton pour tirer une allure au hasard.
+- Sur Android : plus de 1 400 symboles, des emoji ou votre image au milieu de la pastille, sa taille, celle du bouton et celle du clavier.
+- Sur Android : **vos propres icônes sur l'écran d'accueil**, une pour chaque geste, et vos couleurs pour les widgets.
+- Les mêmes animations d'Android 9 à Android 17, sur ordinateur, sur iPhone et sur le web.
+
+**Le micro de la version web**
+- Le guide demande l'autorisation dès le début, et la page la redemande si elle manque.
+- Micro refusé, ou page ouverte depuis un fichier du téléphone : elle dit pourquoi, et propose d'enregistrer avec le téléphone. Le texte s'écrit ensuite normalement.
+- Le fichier ouvert sur un ordinateur ne redemande plus le micro à chaque dictée.
+
 ## 4.0.0
 
 JoynixScribe devient **Open Flow**. Tout est refait, sur Android, Windows, macOS et Linux, et il y a maintenant une version pour iPhone et une pour le web. L'application s'installe par-dessus l'ancienne et garde vos réglages et vos clés.

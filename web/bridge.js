@@ -25,7 +25,7 @@
     return new Response(a.status === 204 ? null : a.body, { status: a.status });
   };
 
-  const DEFAULTS = { order: ["groq", "gemini", "mistral", "deepgram", "elevenlabs", "openai", "azure", "speechmatics", "gladia", "assemblyai", "custom", "browser", "cohere", "qwen", "huggingface"], disabled: [], keys: {}, models: {}, voice_on: true, voice_browser: "", relay: "hedge", custom_url: "", vocabulary: [], languages: [], mixed: true, correct: false, translate_to: "", style: "clean", styles: [], auto_stop: 0, always_copy: true, hide_on_capture: false, ui_language: "", palette: "persimmon", glass: true, motion: !matchMedia("(prefers-reduced-motion: reduce)").matches, ambient: true, hue: 245, round: 24, text_scale: 1, guide: 0, check_updates: false, language: "auto", prompt: "Transcris fidèlement la dictée. Corrige la ponctuation et les majuscules, ne résume pas, n'ajoute aucun commentaire.", streaming: false, insert_enabled: false, insert_mode: "clipboard", theme: "system", bubble_enabled: false, autostart: false, close_to_tray: false, hotkey: "", hotkey_enabled: false, mic_device: "", onboarding_done: false };
+  const DEFAULTS = { order: ["groq", "gemini", "mistral", "deepgram", "elevenlabs", "openai", "azure", "speechmatics", "gladia", "assemblyai", "custom", "browser", "cohere", "qwen", "huggingface"], disabled: [], keys: {}, models: {}, voice_on: true, voice_browser: "", relay: "hedge", custom_url: "", vocabulary: [], languages: [], mixed: true, correct: false, translate_to: "", style: "clean", styles: [], auto_stop: 0, always_copy: true, hide_on_capture: false, ui_language: "", palette: "persimmon", glass: true, motion: !matchMedia("(prefers-reduced-motion: reduce)").matches, ambient: true, hue: 245, round: 24, text_scale: 1, motif: "ink", form: "circle", flow_speed: 1, flow_sway: 1, colors: [], listen_color: "#e6304a", guide: 0, check_updates: false, language: "auto", prompt: "Transcris fidèlement la dictée. Corrige la ponctuation et les majuscules, ne résume pas, n'ajoute aucun commentaire.", streaming: false, insert_enabled: false, insert_mode: "clipboard", theme: "system", bubble_enabled: false, autostart: false, close_to_tray: false, hotkey: "", hotkey_enabled: false, mic_device: "", onboarding_done: false };
   let settings = { ...DEFAULTS, ...memory.get(KEY) };
   settings.order = [...settings.order.filter((e) => DEFAULTS.order.includes(e)), ...DEFAULTS.order.filter((e) => !settings.order.includes(e))];
 
@@ -39,7 +39,7 @@
     let here = ""; rec = new Ear(); rec.lang = lang; rec.continuous = !apple; rec.interimResults = true;
     rec.onresult = (e) => { here = [...e.results].map((r) => r[0].transcript.trim()).join(" "); ear.text = `${done} ${here}`.trim(); ear.level = 0.10 + Math.random() * 0.08; };
     rec.onspeechend = () => { ear.level = 0.01; };
-    rec.onerror = (e) => { if (["not-allowed", "service-not-allowed"].includes(e.error)) { want = false; ear.can = false; } };
+    rec.onerror = (e) => { if (["not-allowed", "service-not-allowed"].includes(e.error)) { want = false; ear.ended = true; if (mic.solo) mic.refused = true; else ear.can = false; } };
     rec.onend = () => { done = `${done} ${here}`.trim(); here = ""; if (want) setTimeout(() => want && listen(lang), 60); else { ear.ended = true; } };
     try { rec.start(); } catch { ear.ended = true; }
   }
@@ -47,12 +47,34 @@
   // ── Le micro ──
   const mic = { running: false, level: 0, at: 0, parts: [], rate: 48000 };
   /** Sur un téléphone, la page et la reconnaissance ne peuvent pas écouter ensemble : le premier moteur décide. */
-  const alone = () => phone && !NATIVE && ear.on;
+  const alone = () => mic.solo;
+  const solo = () => phone && !NATIVE && ear.can && settings.voice_on && ready()[0] === "browser";
+  // Un fichier ouvert du disque redemande le micro à chaque fois : il est gardé, coupé, entre deux dictées.
+  const held = location.protocol === "file:"; let idle = 0;
+  const release = (stream) => stream?.getTracks().forEach((t) => t.stop());
+  const micState = async () => { if (NATIVE) return "granted"; if (!navigator.mediaDevices?.getUserMedia) return "page"; try { return (await navigator.permissions.query({ name: "microphone" })).state; } catch { return "prompt"; } };
+  /** Pose la question d'Android, de Chrome ou de Safari, et rend le son. */
+  async function micOpen() {
+    if (!navigator.mediaDevices?.getUserMedia) throw "error_mic_page|";
+    clearTimeout(idle);
+    if (mic.kept?.active) { mic.kept.getTracks().forEach((t) => { t.enabled = true; }); return mic.kept; }
+    const wish = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const ask = (audio) => navigator.mediaDevices.getUserMedia({ audio });
+    try { return await ask(settings.mic_device ? { ...wish, deviceId: settings.mic_device } : wish); } catch (e) {
+      if (["NotAllowedError", "SecurityError"].includes(e.name)) throw window.isSecureContext && window.top === window ? "error_mic_permission|" : "error_mic_page|";
+      // Un micro débranché ou un réglage refusé : le micro de base, sans rien exiger.
+      try { return await ask(true); } catch { throw "error_mic_busy|"; }
+    }
+  }
   async function micStart() {
-    Object.assign(mic, { parts: [], at: Date.now(), level: 0, cut: 0 });
+    Object.assign(mic, { parts: [], at: Date.now(), level: 0, cut: 0, refused: false, solo: solo() });
     if (NATIVE) { try { await native("start", { lang: ear.lang || "", voice: ear.on }); } catch { throw "error_mic_permission|"; } mic.running = true; return; }
-    if (alone()) { mic.running = true; return; }
-    try { mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(settings.mic_device ? { deviceId: settings.mic_device } : {}) } }); } catch { throw "error_mic_permission|"; }
+    if (mic.solo) {
+      // La reconnaissance du navigateur ne pose pas toujours la question : la page la pose, puis lui laisse le micro.
+      if (await micState() !== "granted") release(await micOpen());
+      mic.at = Date.now(); mic.running = true; return;
+    }
+    mic.stream = await micOpen(); mic.at = Date.now();
     mic.room = new (window.AudioContext || window.webkitAudioContext)(); await mic.room.resume(); mic.rate = mic.room.sampleRate;
     const code = "registerProcessor('tap',class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})";
     const hear = (part) => { mic.parts.push(part); let s = 0; for (const v of part) s += v * v; mic.level = Math.max(Math.sqrt(s / part.length), mic.level * 0.9); };
@@ -64,7 +86,11 @@
     mic.room.createMediaStreamSource(mic.stream).connect(tap); tap.connect(mic.room.destination);
     mic.running = true;
   }
-  function micStop() { mic.running = false; mic.stream?.getTracks().forEach((t) => t.stop()); mic.room?.close(); mic.stream = mic.room = null; }
+  function micStop() {
+    mic.running = false; mic.room?.close();
+    if (held && mic.stream) { mic.kept = mic.stream; mic.kept.getTracks().forEach((t) => { t.enabled = false; }); idle = setTimeout(() => { release(mic.kept); mic.kept = null; }, 300000); } else release(mic.stream);
+    mic.stream = mic.room = null;
+  }
   async function sound() {
     const all = new Float32Array(mic.parts.reduce((n, p) => n + p.length, 0)); let at = 0;
     for (const p of mic.parts) { all.set(p, at); at += p.length; }
@@ -199,15 +225,17 @@
     voice_state: () => ({ browsers: ear.can ? [{ id: "page", voice: LABELS.browser }] : [], open: true, ready: ear.can, text: ear.text }),
     voice_start: ({ language }) => {
       // Sur un téléphone, la voix du navigateur prend le micro pour elle seule : elle ne sert que si elle est première.
-      ear.on = ear.can && settings.voice_on && (!phone || !!NATIVE || ready()[0] === "browser");
+      ear.on = ear.can && settings.voice_on && (!phone || !!NATIVE || mic.solo);
       Object.assign(ear, { text: "", ended: false, used: ear.on, lang: language, level: 0 }); done = "";
       if (ear.on && !NATIVE) { want = true; listen(language); }
       return ear.on;
     },
     voice_stop: () => { want = false; if (NATIVE) return; try { rec?.stop(); } catch { ear.ended = true; } },
     voice_partial: () => ear.text,
+    mic_state: micState,
+    mic_ask: async () => { const s = await micOpen(); if (held) { mic.kept = s; s.getTracks().forEach((t) => { t.enabled = false; }); } else release(s); },
     record_start: micStart,
-    record_status: async () => { if (NATIVE) Object.assign(mic, await native("status")); return { running: mic.running, level: alone() ? (ear.level *= 0.94) : mic.level, seconds: (Date.now() - mic.at) / 1000 }; },
+    record_status: async () => { if (NATIVE) Object.assign(mic, await native("status")); return { running: mic.running, refused: mic.refused, level: alone() ? (ear.level *= 0.94) : mic.level, seconds: (Date.now() - mic.at) / 1000 }; },
     record_stop: async () => {
       const total = (Date.now() - mic.at) / 1000;
       if (NATIVE) { const r = await native("stop"); mic.running = false; return { wav_b64: r.wav, seconds: r.seconds, total_seconds: total, committed: 0 }; }

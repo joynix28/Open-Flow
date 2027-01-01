@@ -512,3 +512,68 @@ link_need_shizuku	Установите Shizuku и запустите один р
 phone_asleep	«Телефон» на месте, но его собственная связь выключена. Включите её там: Open Flow подключится сам.
 old_app	Старая версия ещё установлена
 old_app_text	Она больше не обновится. Скопируйте свои ключи и нажмите здесь, чтобы удалить её.
+mic_ask	Разрешить микрофон
+mic_ok	Микрофон готов
+mic_ask_text	Браузер задаст вопрос. Выберите «Разрешить».
+mic_page	Эта страница не может включить микрофон
+mic_page_text	Браузер даёт микрофон только защищённому сайту, а не файлу, открытому на телефоне. Запишите голос телефоном: текст появится здесь.
+mic_capture	Записать голос
+mic_online	Открыть онлайн-версию
+mic_denied	Доступ к микрофону запрещён
+mic_denied_text	Нажмите значок слева от адреса, откройте разрешения и включите микрофон. Проверьте также разрешение браузера в настройках устройства.
+studio	Мастерская
+studio_text	Анимации, формы, значки, цвета и ярлыки
+st_button	Кнопка
+st_icons	Ярлыки
+st_ideas	Идеи
+random	Случайно
+motif	Анимация
+motif_ink	Чернила
+motif_waves	Волны
+motif_lava	Лава
+motif_aurora	Сияние
+motif_ripples	Круги
+motif_spiral	Спираль
+motif_sparks	Искры
+motif_plain	Гладкий
+flow_speed	Скорость
+flow_stop	Неподвижно
+flow_sway	Колебание края
+flow_idle	Движется и в покое
+flow_idle_text	Расходует чуть больше заряда. Останавливается в режиме экономии.
+shape_hexagon	Шестиугольник
+shape_flower	Цветок
+shape_cookie	Печенье
+shape_diamond	Ромб
+shape_pebble	Галька
+colors	Цвета
+color_first	Первый
+color_second	Второй
+color_third	Блики
+color_ink	Рисунок
+color_listen	Во время записи
+color_hex	HEX-код
+saturation	Насыщенность
+brightness	Яркость
+fig_base	Основные
+fig_symbol	Символы
+fig_emoji	Эмодзи
+fig_picture	Картинка
+fig_none	Нет
+fig_choose	Выбрать картинку
+fig_type	Эмодзи или пара букв
+icon_size	Размер значка
+ring	Стеклянная кромка
+button_same	Как у кнопки на экране
+button_same_text	Те же цвета и значок. Иначе — как в приложении.
+button_size	Размер кнопки
+own_icons_text	Создайте значок для каждого действия и поместите его на главный экран. Его можно менять.
+own_icon_new	Новый значок
+own_icon_does	Что он делает
+own_icon_place	На главный экран
+own_icon_changed	Значок обновлён
+own_icon_refused	Ваш главный экран не принимает ярлыки.
+widget_colors	Свои цвета
+widget_back	Фон
+look_reset	Вернуть исходный вид
+name_it	Название

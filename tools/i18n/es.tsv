@@ -512,3 +512,68 @@ link_need_shizuku	Instala Shizuku e inícialo una vez: Open Flow se conectará s
 phone_asleep	La app Teléfono está, pero su propio enlace está apagado. Enciéndelo allí: Open Flow seguirá solo.
 old_app	La versión antigua sigue aquí
 old_app_text	Ya no se actualizará. Copia tus claves y toca aquí para desinstalarla.
+mic_ask	Permitir el micrófono
+mic_ok	Micrófono listo
+mic_ask_text	Tu navegador preguntará. Elige Permitir.
+mic_page	Esta página no puede abrir el micrófono
+mic_page_text	El navegador solo presta el micrófono a un sitio seguro, no a un archivo abierto en el teléfono. Graba con tu teléfono: el texto aparece aquí.
+mic_capture	Grabar mi voz
+mic_online	Abrir la versión en línea
+mic_denied	El micrófono está bloqueado
+mic_denied_text	Toca el icono a la izquierda de la dirección, abre los permisos y permite el micrófono. Comprueba también que el navegador tenga permiso en los ajustes del dispositivo.
+studio	Estudio
+studio_text	Animaciones, formas, iconos, colores y accesos directos
+st_button	Botón
+st_icons	Accesos directos
+st_ideas	Ideas
+random	Al azar
+motif	Animación
+motif_ink	Tinta
+motif_waves	Olas
+motif_lava	Lava
+motif_aurora	Aurora
+motif_ripples	Ondulaciones
+motif_spiral	Espiral
+motif_sparks	Chispas
+motif_plain	Liso
+flow_speed	Velocidad
+flow_stop	Inmóvil
+flow_sway	Ondulación del borde
+flow_idle	Se mueve también en reposo
+flow_idle_text	Gasta un poco más de batería. Se detiene en ahorro de energía.
+shape_hexagon	Hexágono
+shape_flower	Flor
+shape_cookie	Galleta
+shape_diamond	Rombo
+shape_pebble	Guijarro
+colors	Colores
+color_first	Primero
+color_second	Segundo
+color_third	Reflejos
+color_ink	Dibujo
+color_listen	Al escuchar
+color_hex	Código hexadecimal
+saturation	Intensidad
+brightness	Brillo
+fig_base	Básicos
+fig_symbol	Símbolos
+fig_emoji	Emoji
+fig_picture	Imagen
+fig_none	Ninguno
+fig_choose	Elegir una imagen
+fig_type	Un emoji o unas letras
+icon_size	Tamaño del icono
+ring	Borde de cristal
+button_same	Igual que la burbuja
+button_same_text	Mismos colores e icono. Si no, los de la aplicación.
+button_size	Tamaño del botón
+own_icons_text	Crea un icono para cada acción y ponlo en la pantalla de inicio. Puedes cambiarlo después.
+own_icon_new	Nuevo icono
+own_icon_does	Qué hace
+own_icon_place	Poner en la pantalla de inicio
+own_icon_changed	Icono actualizado
+own_icon_refused	Tu pantalla de inicio no acepta accesos directos.
+widget_colors	Mis colores
+widget_back	Fondo
+look_reset	Volver al aspecto original
+name_it	Nombre

@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent; OUT = Path(sys.argv[1])
-shader = re.search(r"const LIQUID = `(.*?)`;", (ROOT / "desktop/src/app.js").read_text("utf-8"), re.S)[1]
+shader = re.search(r"g.FRAGMENT_SHADER, `(.*?)`", (ROOT / "desktop/src/liquid.js").read_text("utf-8"), re.S)[1].replace("${window.LIQUID}", (ROOT / "tools/liquid.glsl").read_text("utf-8"))
 TEXT = {"fr": ("Parlez, c’est écrit.", "On se retrouve à 18 h devant la gare ?"), "en": ("Speak. It’s written.", "Shall we meet at 6 in front of the station?")}
 PAGE = """<!doctype html><meta charset=utf-8><style>*{margin:0;box-sizing:border-box}body{width:920px;height:300px;font-family:Inter,sans-serif;background:%(bg)s;color:%(ink)s;overflow:hidden}
 #b{position:absolute;inset:0;border-radius:36px;overflow:hidden;background:radial-gradient(60%% 120%% at 4%% 0,%(g1)s,transparent),radial-gradient(60%% 130%% at 100%% 100%%,%(g2)s,transparent),%(card)s;border:1.5px solid %(line)s}
@@ -18,7 +18,7 @@ const u=n=>g.getUniformLocation(p,n),T=%(said)s;
 window.at=(k,N)=>{const x=k/N,turn=2*Math.PI*x,talk=x<.62?1:0,voice=n=>talk*(.32+.30*Math.abs(Math.sin(n*1.7))+.25*Math.abs(Math.sin(n*.63+1)));
 // Le temps va et revient : la dernière image rejoint la première sans saut.
 g.viewport(0,0,568,568);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(u('size'),568,568);g.uniform1f(u('time'),7+2.6*Math.sin(turn));g.uniform1f(u('level'),voice(k)*.55*Math.min(1,x*9)*Math.min(1,Math.max(0,(.66-x)*9)));g.uniform1f(u('energy'),x<.62?Math.min(1,x*10):Math.max(0,1-(x-.62)*10));
-g.uniform3fv(u('a'),[.95,.27,.18]);g.uniform3fv(u('b'),[.56,.07,.42]);g.uniform3fv(u('k'),[1,.62,.38]);g.uniform1fv(u('heard'),[...Array(30)].map((_,i)=>voice(k-i*.9)));g.drawArrays(g.TRIANGLES,0,3);
+g.uniform1f(u('sway'),1);g.uniform3fv(u('a'),[.95,.27,.18]);g.uniform3fv(u('b'),[.56,.07,.42]);g.uniform3fv(u('k'),[1,.62,.38]);g.uniform1fv(u('heard'),[...Array(30)].map((_,i)=>voice(k-i*.9)));g.drawArrays(g.TRIANGLES,0,3);
 document.getElementById('s').textContent=T.slice(0,Math.round(T.length*Math.min(1,Math.max(0,(x-.04)/.58))));document.querySelector('i').style.opacity=x<.62||k%%8<4?1:0};</script>"""
 LOOK = {"": dict(bg="#ffffff", ink="#251310", card="#fff6f4", g1="#ffb59b88", g2="#d9a2cf77", line="#2513101a", field="#ffffffb0"), "-nuit": dict(bg="#0d1117", ink="#f6e6e2", card="#1a100e", g1="#8a2f1c77", g2="#5b1f5077", line="#ffffff1f", field="#ffffff12")}
 N = 46

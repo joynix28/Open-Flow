@@ -512,3 +512,68 @@ link_need_shizuku	Shizuku इंस्टॉल करें और एक ब�
 phone_asleep	फ़ोन ऐप मौजूद है, पर उसका अपना लिंक बंद है। उसे वहाँ चालू करें: Open Flow अपने आप जुड़ जाएगा।
 old_app	पुराना संस्करण अभी मौजूद है
 old_app_text	यह अब अपडेट नहीं होगा। अपनी कुंजियाँ कॉपी करें, फिर इसे हटाने के लिए यहाँ छुएँ।
+mic_ask	माइक की अनुमति दें
+mic_ok	माइक तैयार है
+mic_ask_text	आपका ब्राउज़र पूछेगा। अनुमति दें चुनें।
+mic_page	यह पेज माइक नहीं खोल सकता
+mic_page_text	ब्राउज़र माइक केवल सुरक्षित साइट को देता है, फ़ोन पर खुली फ़ाइल को नहीं। फ़ोन से रिकॉर्ड करें: टेक्स्ट यहीं आएगा।
+mic_capture	मेरी आवाज़ रिकॉर्ड करें
+mic_online	ऑनलाइन संस्करण खोलें
+mic_denied	माइक की अनुमति नहीं है
+mic_denied_text	पेज के पते के बाईं ओर का आइकन छुएँ, अनुमतियाँ खोलें और माइक की अनुमति दें। डिवाइस की सेटिंग में ब्राउज़र की अनुमति भी देखें।
+studio	स्टूडियो
+studio_text	ऐनिमेशन, आकार, आइकन, रंग और शॉर्टकट
+st_button	बटन
+st_icons	शॉर्टकट
+st_ideas	विचार
+random	कुछ भी चुनें
+motif	ऐनिमेशन
+motif_ink	स्याही
+motif_waves	लहरें
+motif_lava	लावा
+motif_aurora	ऑरोरा
+motif_ripples	तरंगें
+motif_spiral	सर्पिल
+motif_sparks	चिंगारियाँ
+motif_plain	सादा
+flow_speed	गति
+flow_stop	स्थिर
+flow_sway	किनारे की लहर
+flow_idle	आराम में भी चलता रहे
+flow_idle_text	थोड़ी ज़्यादा बैटरी लेता है। बिजली बचत में रुक जाता है।
+shape_hexagon	षट्भुज
+shape_flower	फूल
+shape_cookie	बिस्कुट
+shape_diamond	हीरा
+shape_pebble	कंकड़
+colors	रंग
+color_first	पहला
+color_second	दूसरा
+color_third	चमक
+color_ink	चित्र
+color_listen	सुनते समय
+color_hex	हेक्स कोड
+saturation	गहराई
+brightness	चमक का स्तर
+fig_base	मूल
+fig_symbol	प्रतीक
+fig_emoji	इमोजी
+fig_picture	तस्वीर
+fig_none	कोई नहीं
+fig_choose	तस्वीर चुनें
+fig_type	एक इमोजी या कुछ अक्षर
+icon_size	आइकन का आकार
+ring	काँच का किनारा
+button_same	बबल जैसा
+button_same_text	वही रंग और आइकन। नहीं तो ऐप वाले।
+button_size	बटन का आकार
+own_icons_text	हर काम के लिए आइकन बनाएँ और होम स्क्रीन पर रखें। बाद में बदल भी सकते हैं।
+own_icon_new	नया आइकन
+own_icon_does	यह क्या करता है
+own_icon_place	होम स्क्रीन पर रखें
+own_icon_changed	आइकन बदल गया
+own_icon_refused	आपकी होम स्क्रीन शॉर्टकट नहीं लेती।
+widget_colors	मेरे रंग
+widget_back	पृष्ठभूमि
+look_reset	मूल रूप पर लौटें
+name_it	नाम

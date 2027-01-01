@@ -512,3 +512,68 @@ link_need_shizuku	Instale o Shizuku e inicie-o uma vez: o Open Flow liga-se sozi
 phone_asleep	A app Telefone está cá, mas a ligação dela está desligada. Ligue-a lá: o Open Flow segue sozinho.
 old_app	A versão antiga ainda está cá
 old_app_text	Já não será atualizada. Copie as suas chaves e toque aqui para a desinstalar.
+mic_ask	Permitir o microfone
+mic_ok	Microfone pronto
+mic_ask_text	O seu navegador vai perguntar. Escolha Permitir.
+mic_page	Esta página não pode abrir o microfone
+mic_page_text	O navegador só empresta o microfone a um site seguro, não a um ficheiro aberto no telefone. Grave com o telefone: o texto aparece aqui.
+mic_capture	Gravar a minha voz
+mic_online	Abrir a versão online
+mic_denied	O microfone está bloqueado
+mic_denied_text	Toque no ícone à esquerda do endereço, abra as permissões e permita o microfone. Verifique também se o navegador tem permissão nas definições do dispositivo.
+studio	Estúdio
+studio_text	Animações, formas, ícones, cores e atalhos
+st_button	Botão
+st_icons	Atalhos
+st_ideas	Ideias
+random	Ao acaso
+motif	Animação
+motif_ink	Tinta
+motif_waves	Ondas
+motif_lava	Lava
+motif_aurora	Aurora
+motif_ripples	Círculos
+motif_spiral	Espiral
+motif_sparks	Faíscas
+motif_plain	Liso
+flow_speed	Velocidade
+flow_stop	Parado
+flow_sway	Ondulação da borda
+flow_idle	Mexe também em repouso
+flow_idle_text	Gasta um pouco mais de bateria. Para na poupança de energia.
+shape_hexagon	Hexágono
+shape_flower	Flor
+shape_cookie	Biscoito
+shape_diamond	Losango
+shape_pebble	Seixo
+colors	Cores
+color_first	Primeira
+color_second	Segunda
+color_third	Reflexos
+color_ink	Desenho
+color_listen	Ao ouvir
+color_hex	Código hexadecimal
+saturation	Intensidade
+brightness	Brilho
+fig_base	Básicos
+fig_symbol	Símbolos
+fig_emoji	Emoji
+fig_picture	Imagem
+fig_none	Nenhum
+fig_choose	Escolher uma imagem
+fig_type	Um emoji ou algumas letras
+icon_size	Tamanho do ícone
+ring	Contorno de vidro
+button_same	Igual à bolha
+button_same_text	Mesmas cores e ícone. Senão, os da aplicação.
+button_size	Tamanho do botão
+own_icons_text	Crie um ícone para cada ação e coloque-o no ecrã inicial. Pode mudá-lo depois.
+own_icon_new	Novo ícone
+own_icon_does	O que faz
+own_icon_place	Colocar no ecrã inicial
+own_icon_changed	Ícone atualizado
+own_icon_refused	O seu ecrã inicial não aceita atalhos.
+widget_colors	As minhas cores
+widget_back	Fundo
+look_reset	Voltar ao aspeto original
+name_it	Nome

@@ -13,11 +13,13 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.botillon.flowscribe.R
 import com.botillon.flowscribe.data.AppSettings
 import com.botillon.flowscribe.data.Palette
 import com.botillon.flowscribe.data.WidgetLook
+import com.botillon.flowscribe.ui.theme.hexOrNull
 import com.botillon.flowscribe.ui.theme.scheme
 
 /** Les couleurs d'un widget : celles de l'application, ou celles du fond d'écran si l'application les suit. */
@@ -26,9 +28,15 @@ class Ink(ctx: Context, val s: AppSettings) {
     private val k = scheme(s.palette, dark, s.customHue)
     private val wall = s.palette == Palette.DYNAMIC && Build.VERSION.SDK_INT >= 31
     private val vivid = s.widgetLook == WidgetLook.VIVID
-    private fun pick(id: Int, ours: Color, ctx: Context) = if (wall) Color(ctx.getColor(id)) else ours
+    /** Fond, accent et texte choisis à la main : ils passent avant tout le reste. */
+    private val own = s.widgetColors.mapNotNull(::hexOrNull).takeIf { it.size == 3 }
+    private fun pick(id: Int, ours: Color, ctx: Context): Color = if (own != null) when (id) {
+        R.color.widget_bg -> own[0]; R.color.widget_accent -> own[1]; R.color.widget_text -> own[2]
+        R.color.widget_muted -> own[2].copy(alpha = 0.72f); R.color.widget_soft -> lerp(own[0], own[1], 0.22f)
+        else -> if (own[1].luminance() > 0.45f) Color(0xFF161616) else Color.White
+    } else if (wall) Color(ctx.getColor(id)) else ours
     val accent = pick(R.color.widget_accent, k.primary, ctx)
-    val second = if (wall) lerp(accent, Color(ctx.getColor(R.color.widget_soft)), 0.35f) else k.tertiary
+    val second = if (own != null) lerp(accent, own[0], 0.35f) else if (wall) lerp(accent, Color(ctx.getColor(R.color.widget_soft)), 0.35f) else k.tertiary
     val onAccent = pick(R.color.widget_on_accent, k.onPrimary, ctx)
     val pane = pick(R.color.widget_bg, k.surfaceContainerLow, ctx)
     val soft = if (vivid) onAccent.copy(alpha = 0.16f) else pick(R.color.widget_soft, k.secondaryContainer, ctx).copy(alpha = 0.85f)
