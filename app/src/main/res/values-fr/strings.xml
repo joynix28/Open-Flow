@@ -580,4 +580,24 @@
     <string name="widget_back">Fond</string>
     <string name="look_reset">Revenir à l’allure d’origine</string>
     <string name="name_it">Nom</string>
+    <string name="service_pc">Rester prêt en arrière-plan</string>
+    <string name="service_pc_text">Fermer la fenêtre laisse Open Flow près de l’horloge : le raccourci marche toujours. Coupé, fermer la fenêtre quitte.</string>
+    <string name="autostart_pc">Démarrer avec l’ordinateur</string>
+    <string name="hk_mode">Façon de l’utiliser</string>
+    <string name="hk_auto">Les deux</string>
+    <string name="hk_toggle">Appuyer</string>
+    <string name="hk_hold">Maintenir</string>
+    <string name="hk_auto_text">Maintenez pour parler et lâchez pour écrire. Ou appuyez une fois pour commencer, une fois pour finir.</string>
+    <string name="bubble_live">Pastille pendant la dictée</string>
+    <string name="bubble_live_text">Elle apparaît quand vous utilisez le raccourci, montre votre voix, puis s’en va.</string>
+    <string name="bubble_always">Pastille toujours à l’écran</string>
+    <string name="notify_pc">Notification</string>
+    <string name="notify_pc_text">Vous prévient quand le texte est copié ou que quelque chose manque. Rien quand il s’écrit directement.</string>
+    <string name="access_pc">Autorisations</string>
+    <string name="typing_pc">Écrire dans les autres logiciels</string>
+    <string name="typing_mac">macOS le demande une fois : autorisez Open Flow dans Confidentialité et sécurité, Accessibilité.</string>
+    <string name="ready_ok">Prêt</string>
+    <string name="allow">Autoriser</string>
+    <string name="error_hotkey">%s est déjà pris par un autre logiciel. Choisissez-en un autre.</string>
+    <string name="wayland_hotkey">Sous Wayland, c’est votre bureau qui tient les raccourcis. Dans ses réglages du clavier, ajoutez-en un avec cette commande :</string>
 </resources>

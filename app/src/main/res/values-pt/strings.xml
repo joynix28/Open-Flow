@@ -580,4 +580,24 @@
     <string name="widget_back">Fundo</string>
     <string name="look_reset">Voltar ao aspeto original</string>
     <string name="name_it">Nome</string>
+    <string name="service_pc">Continuar pronto em segundo plano</string>
+    <string name="service_pc_text">Ao fechar a janela, o Open Flow fica junto ao relógio e o atalho funciona. Desligado, fechar a janela sai.</string>
+    <string name="autostart_pc">Iniciar com o computador</string>
+    <string name="hk_mode">Como usar</string>
+    <string name="hk_auto">Ambos</string>
+    <string name="hk_toggle">Premir</string>
+    <string name="hk_hold">Manter</string>
+    <string name="hk_auto_text">Mantenha para falar e solte para escrever. Ou prima uma vez para começar e outra para acabar.</string>
+    <string name="bubble_live">Bolha ao ditar</string>
+    <string name="bubble_live_text">Aparece ao usar o atalho, mostra a sua voz e desaparece.</string>
+    <string name="bubble_always">Bolha sempre no ecrã</string>
+    <string name="notify_pc">Notificação</string>
+    <string name="notify_pc_text">Avisa quando o texto é copiado ou falta algo. Nada quando é escrito diretamente.</string>
+    <string name="access_pc">Permissões</string>
+    <string name="typing_pc">Escrever noutros programas</string>
+    <string name="typing_mac">O macOS pede uma vez: permita o Open Flow em Privacidade e segurança, Acessibilidade.</string>
+    <string name="ready_ok">Pronto</string>
+    <string name="allow">Permitir</string>
+    <string name="error_hotkey">%s já é usado por outro programa. Escolha outro.</string>
+    <string name="wayland_hotkey">No Wayland, o ambiente de trabalho gere os atalhos. Nas definições do teclado, adicione um com este comando:</string>
 </resources>

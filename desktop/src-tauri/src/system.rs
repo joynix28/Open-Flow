@@ -5,6 +5,15 @@
 use crate::store;
 
 /// Le système parle-t-il français ? Pour le menu de la zone de notification.
+/// Un outil de Windows, sans sa fenêtre noire.
+#[cfg(target_os = "windows")]
+fn hidden(program: &str) -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    let mut c = std::process::Command::new(program);
+    c.creation_flags(0x0800_0000);
+    c
+}
+
 pub fn french() -> bool {
     #[cfg(target_os = "windows")]
     {
@@ -35,7 +44,7 @@ pub fn open_url(url: &str) -> Result<(), String> {
 fn spawn_opener(target: &str) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
+        hidden("cmd")
             .args(["/C", "start", "", target])
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -68,7 +77,7 @@ fn spawn_opener(target: &str) -> Result<(), String> {
 pub fn open_mic_settings() -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
+        hidden("cmd")
             .args(["/C", "start", "ms-settings:privacy-microphone"])
             .spawn()
             .map_err(|e| e.to_string())?;
@@ -140,7 +149,7 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let exe = exe.display().to_string();
         if enabled {
-            let status = std::process::Command::new("reg")
+            let status = hidden("reg")
                 .args([
                     "add",
                     r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
@@ -158,7 +167,7 @@ pub fn set_autostart(enabled: bool) -> Result<(), String> {
                 return Err("Windows a refusé l'ajout au démarrage.".into());
             }
         } else {
-            let _ = std::process::Command::new("reg")
+            let _ = hidden("reg")
                 .args([
                     "delete",
                     r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",

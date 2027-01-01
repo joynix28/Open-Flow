@@ -577,3 +577,23 @@ widget_colors	Mis colores
 widget_back	Fondo
 look_reset	Volver al aspecto original
 name_it	Nombre
+service_pc	Seguir listo en segundo plano
+service_pc_text	Al cerrar la ventana, Open Flow sigue junto al reloj y el atajo funciona. Desactivado, cerrar la ventana sale.
+autostart_pc	Iniciar con el ordenador
+hk_mode	Cómo usarlo
+hk_auto	Ambas
+hk_toggle	Pulsar
+hk_hold	Mantener
+hk_auto_text	Mantén para hablar y suelta para escribir. O pulsa una vez para empezar y otra para terminar.
+bubble_live	Burbuja al dictar
+bubble_live_text	Aparece al usar el atajo, muestra tu voz y se va.
+bubble_always	Burbuja siempre en pantalla
+notify_pc	Notificación
+notify_pc_text	Te avisa cuando el texto se copia o falta algo. Nada si se escribe directamente.
+access_pc	Permisos
+typing_pc	Escribir en otros programas
+typing_mac	macOS lo pide una vez: permite Open Flow en Privacidad y seguridad, Accesibilidad.
+ready_ok	Listo
+allow	Permitir
+error_hotkey	%s ya lo usa otro programa. Elige otro.
+wayland_hotkey	En Wayland, tu escritorio gestiona los atajos. En sus ajustes de teclado, añade uno con este comando:

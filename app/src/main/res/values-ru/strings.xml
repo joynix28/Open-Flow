@@ -580,4 +580,24 @@
     <string name="widget_back">Фон</string>
     <string name="look_reset">Вернуть исходный вид</string>
     <string name="name_it">Название</string>
+    <string name="service_pc">Оставаться готовым в фоне</string>
+    <string name="service_pc_text">Если закрыть окно, Open Flow останется у часов, и сочетание клавиш работает. Выключено — закрытие завершает программу.</string>
+    <string name="autostart_pc">Запускать вместе с компьютером</string>
+    <string name="hk_mode">Как использовать</string>
+    <string name="hk_auto">Оба способа</string>
+    <string name="hk_toggle">Нажать</string>
+    <string name="hk_hold">Удерживать</string>
+    <string name="hk_auto_text">Удерживайте, чтобы говорить, отпустите, чтобы написать. Или нажмите раз для начала и раз для конца.</string>
+    <string name="bubble_live">Кнопка во время диктовки</string>
+    <string name="bubble_live_text">Появляется при сочетании клавиш, показывает голос и исчезает.</string>
+    <string name="bubble_always">Кнопка всегда на экране</string>
+    <string name="notify_pc">Уведомление</string>
+    <string name="notify_pc_text">Сообщает, когда текст скопирован или чего-то не хватает. Молчит, если текст вписан сразу.</string>
+    <string name="access_pc">Разрешения</string>
+    <string name="typing_pc">Писать в других программах</string>
+    <string name="typing_mac">macOS спросит один раз: разрешите Open Flow в разделе «Конфиденциальность и безопасность», «Универсальный доступ».</string>
+    <string name="ready_ok">Готово</string>
+    <string name="allow">Разрешить</string>
+    <string name="error_hotkey">%s уже занято другой программой. Выберите другое.</string>
+    <string name="wayland_hotkey">В Wayland сочетаниями управляет рабочий стол. Добавьте в его настройках клавиатуры сочетание с этой командой:</string>
 </resources>

@@ -80,6 +80,7 @@ pub fn save_settings(
     }
     crate::set_bubble_visible(&app, s.bubble_enabled && s.onboarding_done);
     crate::shield_bubble(&app, s.hide_on_capture);
+    crate::tray::sync(&app, &s);
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.set_always_on_top(s.always_on_top);
     }
@@ -148,11 +149,8 @@ pub fn apply_hotkey(app: &tauri::AppHandle) -> Result<(), String> {
                     crate::HOTKEY_OK.store(true, Ordering::Relaxed);
                 }
             }
-            Err(format!(
-                "Raccourci {} indisponible : il est probablement déjà utilisé \
-                 par une autre application. Choisis-en un autre. ({e})",
-                hotkey::display(&settings.hotkey)
-            ))
+            eprintln!("[hotkey] {e}");
+            Err(format!("error_hotkey|{}", hotkey::display(&settings.hotkey)))
         }
     }
 }
@@ -518,7 +516,65 @@ pub fn bubble_hide(app: tauri::AppHandle) {
 /// État de dictée diffusé par la fenêtre principale vers la bulle.
 #[tauri::command]
 pub fn dictation_state(app: tauri::AppHandle, payload: serde_json::Value) {
+    static LAST: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    let phase = payload["phase"].as_str().unwrap_or("idle").to_string();
+    let changed = LAST.lock().map(|mut l| std::mem::replace(&mut *l, phase.clone()) != phase).unwrap_or(false);
+    if changed {
+        crate::tray::listening(&app, phase == "recording");
+        let (always, live) = app.state::<AppState>().settings.lock().map(|s| (s.bubble_enabled, s.bubble_live)).unwrap_or((false, false));
+        // Sans pastille à demeure, elle vient le temps de la dictée, sauf si la fenêtre est déjà devant.
+        if !always && live {
+            let front = app.get_webview_window("main").map(|w| w.is_focused().unwrap_or(false)).unwrap_or(false);
+            crate::set_bubble_visible(&app, phase != "idle" && !front);
+        }
+    }
     let _ = app.emit_to("bubble", "dictation-state", payload);
+}
+
+/// Les mots du menu près de l'horloge, dans la langue de l'interface.
+#[tauri::command]
+pub fn tray_words(app: tauri::AppHandle, words: std::collections::HashMap<String, String>) {
+    crate::tray::words(&app, &words);
+}
+
+#[tauri::command]
+pub fn notify(app: tauri::AppHandle, title: String, body: String) {
+    use tauri_plugin_notification::NotificationExt;
+    let _ = app.notification().builder().title(title).body(body).show();
+}
+
+#[derive(Serialize)]
+pub struct Access {
+    /// Écrire dans les autres logiciels : macOS le demande, les autres non.
+    pub typing: bool,
+    /// Ce qu'un raccourci du bureau doit lancer.
+    pub command: String,
+}
+
+#[cfg(target_os = "macos")]
+#[link(name = "ApplicationServices", kind = "framework")]
+extern "C" {
+    fn AXIsProcessTrusted() -> bool;
+}
+
+#[tauri::command]
+pub fn access() -> Access {
+    #[cfg(target_os = "macos")]
+    let typing = unsafe { AXIsProcessTrusted() };
+    #[cfg(not(target_os = "macos"))]
+    let typing = true;
+    let exe = std::env::var("APPIMAGE").ok().or_else(|| std::env::current_exe().ok().map(|p| p.display().to_string())).unwrap_or_else(|| "open-flow".into());
+    Access { typing, command: format!("\"{exe}\" --dictate") }
+}
+
+/// Fait poser la question par macOS, puis ouvre la bonne page de ses réglages.
+#[tauri::command]
+pub fn ask_typing() {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = enigo::Enigo::new(&enigo::Settings::default());
+        let _ = system::open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility");
+    }
 }
 
 // ── Mises à jour ───────────────────────────────────────────────────────────

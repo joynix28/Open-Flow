@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>JoynixScribe utilise le microphone pour transcrire ta dictée vocale en texte.</string>
+  <string>Open Flow écoute pendant que vous dictez, pour écrire ce que vous dites. / Open Flow listens while you dictate, to write what you say.</string>
 </dict>
 </plist>

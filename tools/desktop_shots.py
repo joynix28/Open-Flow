@@ -11,11 +11,11 @@ SAID = {"fr": ["On se retrouve à 18 h devant la gare, j'apporte les billets.", 
 S = dict(order=["groq", "gemini", "azure", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "speechmatics", "gladia", "assemblyai", "custom", "browser", "cohere", "qwen", "huggingface", "aperture"], voice_on=False, voice_browser="", disabled=["deepgram"], keys={"groq": "gsk_demo_0001\ngsk_demo_0002\ngsk_demo_0003", "gemini": "demo-0001"},
          models={}, relay="hedge", custom_url="", vocabulary=["joynix28", "Open Flow"], ui_language=LANG, palette="persimmon", glass=True, motion=True, check_updates=False, theme="light",
          hotkey="Ctrl+Alt+Space", hotkey_enabled=True, bubble_enabled=True, insert_enabled=True, insert_mode="type", streaming=True, autostart=False, close_to_tray=True, language="auto",
-         prompt="Transcris fidèlement la dictée." if LANG == "fr" else "Transcribe faithfully.", mic_device="", onboarding_done=True, languages=[], mixed=True, correct=False, translate_to="", style="clean", styles=[], auto_stop=0, always_copy=False, hide_on_capture=True, ambient=True, hue=245, round=24, text_scale=1, guide=2)
+         prompt="Transcris fidèlement la dictée." if LANG == "fr" else "Transcribe faithfully.", mic_device="", onboarding_done=True, languages=[], mixed=True, correct=False, translate_to="", style="clean", styles=[], auto_stop=0, always_copy=False, hide_on_capture=True, ambient=True, hue=245, round=24, text_scale=1, guide=2, motif="ink", form="circle", flow_speed=1, flow_sway=1, colors=[], listen_color="#e6304a", hotkey_mode="auto", bubble_live=True, notify=True)
 said = SAID.get(LANG, SAID["en"])
 MOCK = """window.L={};window.__TAURI__={event:{listen:(n,f)=>{L[n]=f}},window:{getCurrentWindow:()=>({show:async()=>{},startDragging:async()=>{}})},core:{invoke:async(c,a)=>{
- if(c==='save_settings'){return window.S={...a.settings}} if(c==='load_settings')return window.S; if(c==='app_info')return{version:'4.0.0',os:'windows'};
- if(c==='history_list')return{history:%s.map((text,i)=>({id:i,text,provider:i?'Gemini':'Groq',latency_ms:i?2400:700,created_at:Date.now()-i*864e5}))}; if(c==='mic_list')return[{name:'USB Microphone'}];
+ if(c==='save_settings'){return window.S={...a.settings}} if(c==='load_settings')return window.S; if(c==='app_info')return{version:'4.1.0',os:'windows',session:'windows'};
+ if(c==='access')return{typing:true,command:'open-flow --dictate'}; if(c==='history_list')return{history:%s.map((text,i)=>({id:i,text,provider:i?'Gemini':'Groq',latency_ms:i?2400:700,created_at:Date.now()-i*864e5}))}; if(c==='mic_list')return[{name:'USB Microphone'}];
  if(c==='record_status'){window.n=(window.n||0)+1;return{running:true,level:.09+.13*Math.abs(Math.sin(n*.9)),seconds:n*.08}} if(c==='transcribe')return{text:'Texte du fichier.',provider:'Groq',model:'',latency_ms:600}; if(c==='history_add')return{history:[]}; if(c==='list_models')return[]; if(c==='voice_state')return{browsers:[{id:'chrome',voice:'Google'},{id:'edge',voice:'Microsoft'}],open:S.voice_on,ready:S.voice_on,text:''}; if(c==='voice_start')return S.voice_on; if(c==='voice_partial')return S.ui_language==='fr'?'On se retrouve à 18 h devant la gare':'Let us meet at 6 in front of the station'; if(c==='record_snapshot')return{wav_b64:''}; return null}}};window.S=%s;""" % (json.dumps(said), json.dumps(S))
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
@@ -48,10 +48,17 @@ with sync_playwright() as p:
     # Un vrai fichier son traverse le décodage.
     page.evaluate("""() => { const n = 8000, s = new Float32Array(n).map((_, i) => Math.sin(i / 9)); const bytes = Uint8Array.from(atob(wav(s)), c => c.charCodeAt(0)); return readFile(new File([bytes], 'essai.wav')); }"""); page.wait_for_timeout(300)
     assert page.input_value("#transcript") == "Texte du fichier.", page.input_value("#transcript")
+    # Le raccourci : maintenu, lâcher termine ; appuyé, il faut un second appui. La répétition du clavier ne compte pas.
+    hold = page.evaluate("""async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)), out = [];
+      L['hotkey-down'](); await w(300); L['hotkey-up'](); await w(10); L['hotkey-down'](); await w(500); out.push(dictation.phase); L['hotkey-up'](); await w(900); out.push(dictation.phase);
+      L['hotkey-down'](); await w(120); L['hotkey-up'](); await w(600); out.push(dictation.phase); L['hotkey-down'](); await w(120); L['hotkey-up'](); await w(900); out.push(dictation.phase); return out; }""")
+    assert hold == ["recording", "idle", "recording", "idle"], hold
     page.evaluate("set({theme:'dark',palette:'ocean'},true)"); page.wait_for_timeout(500); page.screenshot(path=OUT / "9-sombre.png")
     page.evaluate("guide()"); page.wait_for_timeout(500); page.screenshot(path=OUT / "10-guide.png")
-    for n in range(5): page.click("dialog .end .main"); page.wait_for_timeout(450); page.screenshot(path=OUT / f"10-guide-{n + 2}.png")
-    page.click("dialog .end .main"); page.wait_for_timeout(200)
+    for n in range(9):
+        page.click("dialog .end .main"); page.wait_for_timeout(450)
+        if not page.locator("dialog.guide").count(): break
+        page.screenshot(path=OUT / f"10-guide-{n + 2}.png")
     page.set_viewport_size({"width": 640, "height": 720}); page.click("nav [data-page=home]"); page.wait_for_timeout(500); page.screenshot(path=OUT / "11-etroit.png")
     wide = page.evaluate("document.documentElement.scrollWidth > innerWidth")
     pill = b.new_page(viewport={"width": 210, "height": 64}, device_scale_factor=3); pill.add_init_script(MOCK); pill.goto((ROOT / "bubble.html").as_uri())

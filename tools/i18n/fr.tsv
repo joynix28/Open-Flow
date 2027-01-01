@@ -577,3 +577,23 @@ widget_colors	Mes couleurs
 widget_back	Fond
 look_reset	Revenir à l’allure d’origine
 name_it	Nom
+service_pc	Rester prêt en arrière-plan
+service_pc_text	Fermer la fenêtre laisse Open Flow près de l’horloge : le raccourci marche toujours. Coupé, fermer la fenêtre quitte.
+autostart_pc	Démarrer avec l’ordinateur
+hk_mode	Façon de l’utiliser
+hk_auto	Les deux
+hk_toggle	Appuyer
+hk_hold	Maintenir
+hk_auto_text	Maintenez pour parler et lâchez pour écrire. Ou appuyez une fois pour commencer, une fois pour finir.
+bubble_live	Pastille pendant la dictée
+bubble_live_text	Elle apparaît quand vous utilisez le raccourci, montre votre voix, puis s’en va.
+bubble_always	Pastille toujours à l’écran
+notify_pc	Notification
+notify_pc_text	Vous prévient quand le texte est copié ou que quelque chose manque. Rien quand il s’écrit directement.
+access_pc	Autorisations
+typing_pc	Écrire dans les autres logiciels
+typing_mac	macOS le demande une fois : autorisez Open Flow dans Confidentialité et sécurité, Accessibilité.
+ready_ok	Prêt
+allow	Autoriser
+error_hotkey	%s est déjà pris par un autre logiciel. Choisissez-en un autre.
+wayland_hotkey	Sous Wayland, c’est votre bureau qui tient les raccourcis. Dans ses réglages du clavier, ajoutez-en un avec cette commande :

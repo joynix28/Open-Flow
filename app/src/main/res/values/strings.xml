@@ -580,4 +580,24 @@
     <string name="widget_back">Background</string>
     <string name="look_reset">Back to the original look</string>
     <string name="name_it">Name</string>
+    <string name="service_pc">Stay ready in the background</string>
+    <string name="service_pc_text">Closing the window leaves Open Flow next to the clock, and the shortcut still works. Off, closing the window quits.</string>
+    <string name="autostart_pc">Start with the computer</string>
+    <string name="hk_mode">How to use it</string>
+    <string name="hk_auto">Both</string>
+    <string name="hk_toggle">Press</string>
+    <string name="hk_hold">Hold</string>
+    <string name="hk_auto_text">Hold to talk and release to write. Or press once to start, once to finish.</string>
+    <string name="bubble_live">Bubble while dictating</string>
+    <string name="bubble_live_text">It appears when you use the shortcut, shows your voice, then goes away.</string>
+    <string name="bubble_always">Bubble always on screen</string>
+    <string name="notify_pc">Notification</string>
+    <string name="notify_pc_text">Tells you when the text is copied or something is missing. Nothing when it is written directly.</string>
+    <string name="access_pc">Permissions</string>
+    <string name="typing_pc">Write in other programs</string>
+    <string name="typing_mac">macOS asks once: allow Open Flow in Privacy &amp; Security, Accessibility.</string>
+    <string name="ready_ok">Ready</string>
+    <string name="allow">Allow</string>
+    <string name="error_hotkey">%s is already used by another program. Choose another one.</string>
+    <string name="wayland_hotkey">On Wayland your desktop owns the shortcuts. In its keyboard settings, add one with this command:</string>
 </resources>

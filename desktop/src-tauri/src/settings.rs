@@ -134,6 +134,11 @@ pub struct Settings {
     pub hotkey: String,
     /// Nouveau en 3.1 : permet de désactiver complètement le raccourci.
     pub hotkey_enabled: bool,
+    /// "auto" : maintenir ou appuyer ; "toggle" ; "hold".
+    pub hotkey_mode: String,
+    /// La pastille vient pendant la dictée, même si elle n'est pas à demeure.
+    pub bubble_live: bool,
+    pub notify: bool,
 
     // ── Micro ────────────────────────────────────────────────────────────
     /// Nom du périphérique d'entrée choisi ; vide = micro par défaut du
@@ -209,6 +214,9 @@ impl Default for Settings {
             close_to_tray: true,
             hotkey: DEFAULT_HOTKEY.into(),
             hotkey_enabled: true,
+            hotkey_mode: "auto".into(),
+            bubble_live: true,
+            notify: true,
             mic_device: String::new(),
             onboarding_done: false,
             daily_limit: 0,

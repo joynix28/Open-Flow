@@ -577,3 +577,23 @@ widget_colors	My colours
 widget_back	Background
 look_reset	Back to the original look
 name_it	Name
+service_pc	Stay ready in the background
+service_pc_text	Closing the window leaves Open Flow next to the clock, and the shortcut still works. Off, closing the window quits.
+autostart_pc	Start with the computer
+hk_mode	How to use it
+hk_auto	Both
+hk_toggle	Press
+hk_hold	Hold
+hk_auto_text	Hold to talk and release to write. Or press once to start, once to finish.
+bubble_live	Bubble while dictating
+bubble_live_text	It appears when you use the shortcut, shows your voice, then goes away.
+bubble_always	Bubble always on screen
+notify_pc	Notification
+notify_pc_text	Tells you when the text is copied or something is missing. Nothing when it is written directly.
+access_pc	Permissions
+typing_pc	Write in other programs
+typing_mac	macOS asks once: allow Open Flow in Privacy & Security, Accessibility.
+ready_ok	Ready
+allow	Allow
+error_hotkey	%s is already used by another program. Choose another one.
+wayland_hotkey	On Wayland your desktop owns the shortcuts. In its keyboard settings, add one with this command:

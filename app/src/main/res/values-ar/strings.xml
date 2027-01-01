@@ -580,4 +580,24 @@
     <string name="widget_back">الخلفية</string>
     <string name="look_reset">العودة إلى الشكل الأصلي</string>
     <string name="name_it">الاسم</string>
+    <string name="service_pc">البقاء جاهزًا في الخلفية</string>
+    <string name="service_pc_text">عند إغلاق النافذة يبقى Open Flow بجوار الساعة ويظل الاختصار يعمل. عند الإيقاف، إغلاق النافذة ينهي التطبيق.</string>
+    <string name="autostart_pc">البدء مع الحاسوب</string>
+    <string name="hk_mode">طريقة الاستخدام</string>
+    <string name="hk_auto">كلاهما</string>
+    <string name="hk_toggle">ضغط</string>
+    <string name="hk_hold">استمرار الضغط</string>
+    <string name="hk_auto_text">اضغط باستمرار للتحدث وحرر للكتابة. أو اضغط مرة للبدء ومرة للإنهاء.</string>
+    <string name="bubble_live">الفقاعة أثناء الإملاء</string>
+    <string name="bubble_live_text">تظهر عند استخدام الاختصار وتعرض صوتك ثم تختفي.</string>
+    <string name="bubble_always">الفقاعة دائمًا على الشاشة</string>
+    <string name="notify_pc">إشعار</string>
+    <string name="notify_pc_text">يخبرك عند نسخ النص أو نقص شيء. لا شيء عند الكتابة مباشرة.</string>
+    <string name="access_pc">الأذونات</string>
+    <string name="typing_pc">الكتابة في البرامج الأخرى</string>
+    <string name="typing_mac">يسأل macOS مرة واحدة: اسمح لـ Open Flow في الخصوصية والأمان، تسهيلات الاستخدام.</string>
+    <string name="ready_ok">جاهز</string>
+    <string name="allow">السماح</string>
+    <string name="error_hotkey">%s مستخدم في برنامج آخر. اختر غيره.</string>
+    <string name="wayland_hotkey">في Wayland يتحكم سطح المكتب بالاختصارات. أضف في إعدادات لوحة المفاتيح اختصارًا بهذا الأمر:</string>
 </resources>

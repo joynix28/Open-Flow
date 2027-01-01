@@ -51,11 +51,12 @@
       "nsis",
       "appimage",
       "deb",
+      "rpm",
       "dmg",
       "app"
     ],
     "publisher": "joynix28",
-    "copyright": "© 2026 joynix28",
+    "copyright": "© 2026-2027 joynix28",
     "category": "Utility",
     "shortDescription": "Votre voix devient du texte",
     "longDescription": "Open Flow écrit ce que vous dites, dans n'importe quelle application. Raccourci global, pastille flottante, plusieurs moteurs d'IA en relais.",
@@ -104,11 +105,21 @@
       },
       "appimage": {
         "bundleMediaFramework": false
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3",
+          "alsa-lib",
+          "libxkbcommon"
+        ]
       }
     },
     "macOS": {
       "minimumSystemVersion": "11.0",
-      "signingIdentity": "-"
+      "signingIdentity": "-",
+      "entitlements": "Entitlements.plist",
+      "hardenedRuntime": false
     }
   },
   "mainBinaryName": "open-flow"

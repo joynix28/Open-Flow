@@ -580,4 +580,24 @@
     <string name="widget_back">Hintergrund</string>
     <string name="look_reset">Ursprüngliches Aussehen</string>
     <string name="name_it">Name</string>
+    <string name="service_pc">Im Hintergrund bereit bleiben</string>
+    <string name="service_pc_text">Beim Schließen bleibt Open Flow neben der Uhr, und das Tastenkürzel funktioniert. Aus: Schließen beendet die App.</string>
+    <string name="autostart_pc">Mit dem Computer starten</string>
+    <string name="hk_mode">Verwendung</string>
+    <string name="hk_auto">Beides</string>
+    <string name="hk_toggle">Drücken</string>
+    <string name="hk_hold">Halten</string>
+    <string name="hk_auto_text">Halten zum Sprechen, loslassen zum Schreiben. Oder einmal drücken zum Starten, einmal zum Beenden.</string>
+    <string name="bubble_live">Blase beim Diktieren</string>
+    <string name="bubble_live_text">Sie erscheint mit dem Tastenkürzel, zeigt Ihre Stimme und verschwindet wieder.</string>
+    <string name="bubble_always">Blase immer sichtbar</string>
+    <string name="notify_pc">Benachrichtigung</string>
+    <string name="notify_pc_text">Meldet, wenn der Text kopiert wurde oder etwas fehlt. Nichts, wenn er direkt geschrieben wird.</string>
+    <string name="access_pc">Berechtigungen</string>
+    <string name="typing_pc">In anderen Programmen schreiben</string>
+    <string name="typing_mac">macOS fragt einmal: Erlauben Sie Open Flow unter Datenschutz &amp; Sicherheit, Bedienungshilfen.</string>
+    <string name="ready_ok">Bereit</string>
+    <string name="allow">Erlauben</string>
+    <string name="error_hotkey">%s wird schon von einem anderen Programm benutzt. Wählen Sie ein anderes.</string>
+    <string name="wayland_hotkey">Unter Wayland verwaltet Ihr Desktop die Tastenkürzel. Fügen Sie in dessen Tastatureinstellungen eines mit diesem Befehl hinzu:</string>
 </resources>

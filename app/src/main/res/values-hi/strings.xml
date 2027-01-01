@@ -580,4 +580,24 @@
     <string name="widget_back">पृष्ठभूमि</string>
     <string name="look_reset">मूल रूप पर लौटें</string>
     <string name="name_it">नाम</string>
+    <string name="service_pc">पृष्ठभूमि में तैयार रहे</string>
+    <string name="service_pc_text">विंडो बंद करने पर Open Flow घड़ी के पास रहता है और शॉर्टकट चलता है। बंद हो तो विंडो बंद करने से ऐप बंद होता है।</string>
+    <string name="autostart_pc">कंप्यूटर के साथ शुरू हो</string>
+    <string name="hk_mode">इस्तेमाल का तरीका</string>
+    <string name="hk_auto">दोनों</string>
+    <string name="hk_toggle">दबाएँ</string>
+    <string name="hk_hold">दबाए रखें</string>
+    <string name="hk_auto_text">बोलने के लिए दबाए रखें, लिखने के लिए छोड़ें। या शुरू करने को एक बार, खत्म करने को एक बार दबाएँ।</string>
+    <string name="bubble_live">बोलते समय बबल</string>
+    <string name="bubble_live_text">शॉर्टकट दबाने पर दिखता है, आपकी आवाज़ दिखाता है, फिर चला जाता है।</string>
+    <string name="bubble_always">बबल हमेशा स्क्रीन पर</string>
+    <string name="notify_pc">सूचना</string>
+    <string name="notify_pc_text">टेक्स्ट कॉपी होने या कुछ कमी होने पर बताता है। सीधे लिखे जाने पर कुछ नहीं।</string>
+    <string name="access_pc">अनुमतियाँ</string>
+    <string name="typing_pc">दूसरे प्रोग्राम में लिखना</string>
+    <string name="typing_mac">macOS एक बार पूछता है: गोपनीयता और सुरक्षा, ऐक्सेसिबिलिटी में Open Flow को अनुमति दें।</string>
+    <string name="ready_ok">तैयार</string>
+    <string name="allow">अनुमति दें</string>
+    <string name="error_hotkey">%s दूसरे प्रोग्राम में इस्तेमाल हो रहा है। कोई और चुनें।</string>
+    <string name="wayland_hotkey">Wayland में शॉर्टकट डेस्कटॉप संभालता है। उसकी कीबोर्ड सेटिंग में इस कमांड के साथ एक जोड़ें:</string>
 </resources>

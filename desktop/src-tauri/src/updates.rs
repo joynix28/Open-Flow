@@ -49,6 +49,8 @@ fn suffix() -> String {
         "windows" => format!("windows-{arch}.exe"),
         "macos" => "macos-universal.dmg".into(),
         _ if std::env::var_os("APPIMAGE").is_some() => format!("linux-{arch}.AppImage"),
+        // Fedora, openSUSE et leurs cousins n'ont pas dpkg.
+        _ if !std::path::Path::new("/usr/bin/dpkg").exists() => format!("linux-{arch}.rpm"),
         _ => format!("linux-{arch}.deb"),
     }
 }

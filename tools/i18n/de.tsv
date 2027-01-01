@@ -577,3 +577,23 @@ widget_colors	Eigene Farben
 widget_back	Hintergrund
 look_reset	Ursprüngliches Aussehen
 name_it	Name
+service_pc	Im Hintergrund bereit bleiben
+service_pc_text	Beim Schließen bleibt Open Flow neben der Uhr, und das Tastenkürzel funktioniert. Aus: Schließen beendet die App.
+autostart_pc	Mit dem Computer starten
+hk_mode	Verwendung
+hk_auto	Beides
+hk_toggle	Drücken
+hk_hold	Halten
+hk_auto_text	Halten zum Sprechen, loslassen zum Schreiben. Oder einmal drücken zum Starten, einmal zum Beenden.
+bubble_live	Blase beim Diktieren
+bubble_live_text	Sie erscheint mit dem Tastenkürzel, zeigt Ihre Stimme und verschwindet wieder.
+bubble_always	Blase immer sichtbar
+notify_pc	Benachrichtigung
+notify_pc_text	Meldet, wenn der Text kopiert wurde oder etwas fehlt. Nichts, wenn er direkt geschrieben wird.
+access_pc	Berechtigungen
+typing_pc	In anderen Programmen schreiben
+typing_mac	macOS fragt einmal: Erlauben Sie Open Flow unter Datenschutz & Sicherheit, Bedienungshilfen.
+ready_ok	Bereit
+allow	Erlauben
+error_hotkey	%s wird schon von einem anderen Programm benutzt. Wählen Sie ein anderes.
+wayland_hotkey	Unter Wayland verwaltet Ihr Desktop die Tastenkürzel. Fügen Sie in dessen Tastatureinstellungen eines mit diesem Befehl hinzu:

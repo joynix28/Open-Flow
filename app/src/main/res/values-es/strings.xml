@@ -580,4 +580,24 @@
     <string name="widget_back">Fondo</string>
     <string name="look_reset">Volver al aspecto original</string>
     <string name="name_it">Nombre</string>
+    <string name="service_pc">Seguir listo en segundo plano</string>
+    <string name="service_pc_text">Al cerrar la ventana, Open Flow sigue junto al reloj y el atajo funciona. Desactivado, cerrar la ventana sale.</string>
+    <string name="autostart_pc">Iniciar con el ordenador</string>
+    <string name="hk_mode">Cómo usarlo</string>
+    <string name="hk_auto">Ambas</string>
+    <string name="hk_toggle">Pulsar</string>
+    <string name="hk_hold">Mantener</string>
+    <string name="hk_auto_text">Mantén para hablar y suelta para escribir. O pulsa una vez para empezar y otra para terminar.</string>
+    <string name="bubble_live">Burbuja al dictar</string>
+    <string name="bubble_live_text">Aparece al usar el atajo, muestra tu voz y se va.</string>
+    <string name="bubble_always">Burbuja siempre en pantalla</string>
+    <string name="notify_pc">Notificación</string>
+    <string name="notify_pc_text">Te avisa cuando el texto se copia o falta algo. Nada si se escribe directamente.</string>
+    <string name="access_pc">Permisos</string>
+    <string name="typing_pc">Escribir en otros programas</string>
+    <string name="typing_mac">macOS lo pide una vez: permite Open Flow en Privacidad y seguridad, Accesibilidad.</string>
+    <string name="ready_ok">Listo</string>
+    <string name="allow">Permitir</string>
+    <string name="error_hotkey">%s ya lo usa otro programa. Elige otro.</string>
+    <string name="wayland_hotkey">En Wayland, tu escritorio gestiona los atajos. En sus ajustes de teclado, añade uno con este comando:</string>
 </resources>

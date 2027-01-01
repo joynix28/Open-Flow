@@ -25,6 +25,7 @@ mod providers;
 mod settings;
 mod store;
 mod system;
+mod tray;
 mod updates;
 mod voice;
 
@@ -32,8 +33,6 @@ use audio::Capture;
 use settings::Settings;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
-use tauri::menu::{Menu, MenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, PhysicalPosition};
 use tauri_plugin_global_shortcut::{Shortcut, ShortcutState};
 
@@ -94,11 +93,14 @@ pub fn apply_bubble_enabled(app: &tauri::AppHandle, enabled: bool) {
         let _ = store::save_settings(&snapshot);
     }
     set_bubble_visible(app, enabled);
+    if let Ok(s) = app.state::<AppState>().settings.lock().map(|s| s.clone()) {
+        tray::sync(app, &s);
+    }
     let _ = app.emit_to("main", "bubble-enabled-changed", enabled);
 }
 
 /// Raccourci global / tray « Dicter » : ne pas voler le focus.
-fn toggle_dictation(app: &tauri::AppHandle) {
+pub fn toggle_dictation(app: &tauri::AppHandle) {
     if bubble_enabled(app) {
         set_bubble_visible(app, true);
     }
@@ -107,12 +109,14 @@ fn toggle_dictation(app: &tauri::AppHandle) {
 
 fn main() {
     tauri::Builder::default()
+        // Une seule à la fois. La relancer l'ouvre, ou dicte : « open-flow --dictate » sert de raccourci là où le bureau les garde pour lui.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if args.iter().any(|a| a == "--dictate") { toggle_dictation(app) } else if !args.iter().any(|a| a == "--hidden") { show_main(app) }
+        }))
+        .plugin(tauri_plugin_notification::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
-                    if event.state() != ShortcutState::Pressed {
-                        return;
-                    }
                     let current = app
                         .state::<AppState>()
                         .current_hotkey
@@ -120,7 +124,8 @@ fn main() {
                         .map(|g| *g)
                         .unwrap_or(None);
                     if current.as_ref() == Some(shortcut) {
-                        toggle_dictation(app);
+                        // Appuyer et lâcher sont deux nouvelles : l'interface sait alors si l'on maintient.
+                        let _ = app.emit_to("main", if event.state() == ShortcutState::Pressed { "hotkey-down" } else { "hotkey-up" }, ());
                     }
                 })
                 .build(),
@@ -212,47 +217,11 @@ fn main() {
                 show_main(app.handle());
             }
 
-            // Tray : Afficher / Dicter / Bulle / Quitter.
-            let fr = system::french();
-            let show = MenuItem::with_id(app, "show", if fr { "Ouvrir Open Flow" } else { "Open Open Flow" }, true, None::<&str>)?;
-            let record =
-                MenuItem::with_id(app, "record", if fr { "Dicter" } else { "Dictate" }, true, None::<&str>)?;
-            let bubble_item =
-                MenuItem::with_id(app, "bubble", if fr { "Pastille" } else { "Bubble" }, true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", if fr { "Quitter" } else { "Quit" }, true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show, &record, &bubble_item, &quit])?;
-
-            let mut tray = TrayIconBuilder::with_id("main")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .tooltip("Open Flow")
-                .on_menu_event(|app, event| match event.id().as_ref() {
-                    "show" => show_main(app),
-                    "record" => toggle_dictation(app),
-                    "bubble" => {
-                        let next = !bubble_enabled(app);
-                        apply_bubble_enabled(app, next);
-                    }
-                    "quit" => {
-                        voice::close();
-                        app.exit(0)
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        show_main(tray.app_handle());
-                    }
-                });
-            if let Some(icon) = app.default_window_icon().cloned() {
-                tray = tray.icon(icon);
+            let now = app.state::<AppState>().settings.lock().map(|s| s.clone()).unwrap_or_default();
+            // Certains bureaux Linux n'ont pas de zone d'icônes : l'application marche sans.
+            if let Err(e) = tray::build(app.handle(), &now) {
+                eprintln!("[tray] {e}");
             }
-            tray.build(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -297,6 +266,10 @@ fn main() {
             commands::open_mic_settings,
             commands::open_data_folder,
             commands::set_autostart,
+            commands::tray_words,
+            commands::notify,
+            commands::access,
+            commands::ask_typing,
             commands::update_check,
             commands::update_install,
             commands::hide_main,

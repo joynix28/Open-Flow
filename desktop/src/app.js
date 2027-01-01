@@ -69,6 +69,10 @@ function dress() {
   if (dictation.phase === "idle" && !$("status").classList.contains("bad")) $("status").textContent = t("state_ready");
   $("hint").textContent = settings.hotkey_enabled ? hotkey() : "";
   $("orb").setAttribute("aria-label", t("quick_dictate"));
+  if (!web()) {
+    const words = { record: t("quick_dictate"), show: t("quick_open"), quit: t("quit"), bubble: t("bubble_always"), hotkey: `${t("hotkey")} (${hotkey()})`, autostart: t("autostart_pc"), tip: `Open Flow · ${t("state_ready")}`, listening: `Open Flow · ${t("state_listening")}` };
+    if (dress.words !== JSON.stringify(words)) { dress.words = JSON.stringify(words); invoke("tray_words", { words }); }
+  }
   requestAnimationFrame(() => paint(0));
 }
 const hotkey = () => settings.hotkey.replace("Super", info.os === "macos" ? "⌘" : "Win").split("+").join(" + ");
@@ -125,10 +129,11 @@ function phase(next) {
 async function start(origin) {
   // Une dictée demandée de l'extérieur passe avant le guide.
   if (web()) document.querySelector("dialog.guide")?.close();
-  Object.assign(dictation, { origin, at: Date.now(), segmentAt: Date.now(), speechAt: Date.now(), heard: false, voiceAt: 0, floor: 0.004, busy: false, text: "", provider: "", model: "" });
+  Object.assign(dictation, { origin, at: Date.now(), segmentAt: Date.now(), speechAt: Date.now(), heard: false, voiceAt: 0, floor: 0.004, busy: false, cut: false, written: false, text: "", provider: "", model: "" });
   try { await invoke("record_start"); } catch (e) {
     if (web() && /^error_mic_(page|permission)/.test(String(e))) return micHelp(String(e).startsWith("error_mic_page"));
     say(explain(e), true);
+    if (origin === "external" && settings.notify) invoke("notify", { title: "Open Flow", body: explain(e) });
     if (origin === "external") { page("home"); window.__TAURI__.window.getCurrentWindow().show().catch(() => {}); }
     return;
   }
@@ -139,6 +144,8 @@ async function start(origin) {
   phase("recording");
   say(t("state_listening"));
   dictation.timer = setInterval(poll, 80);
+  // Lâché avant que le micro soit ouvert.
+  if (dictation.cut) stop();
 }
 
 async function poll() {
@@ -182,7 +189,7 @@ async function write(wavB64) {
   Object.assign(dictation, { text: m.merged, provider: r.provider, model: r.model, latency: r.latency_ms });
   $("result").hidden = false;
   $("transcript").value = dictation.text;
-  if (m.delta && dictation.origin === "external" && settings.insert_enabled) await invoke("insert_text", { text: m.delta, mode: settings.insert_mode });
+  if (m.delta && dictation.origin === "external" && settings.insert_enabled) dictation.written = (await invoke("insert_text", { text: m.delta, mode: settings.insert_mode }))?.method === "typed";
 }
 
 async function stop() {
@@ -198,11 +205,33 @@ async function stop() {
     history(await invoke("history_add", { text: dictation.text.trim(), provider: dictation.provider, model: dictation.model, durationSecs: s.total_seconds, latencyMs: dictation.latency }));
     if (settings.always_copy) invoke("copy_text", { text: dictation.text.trim() }).catch(() => {});
     say(`${dictation.provider} · ${(dictation.latency / 1000).toFixed(1)} s`);
-  } catch (e) { say(explain(e), true); } finally { phase("idle"); }
+    // Écrit au curseur, le texte se voit : rien à annoncer. Sinon il est copié, et il faut le dire.
+    if (!web() && dictation.origin === "external" && !dictation.written) {
+      await invoke("copy_text", { text: dictation.text.trim() }).catch(() => {});
+      if (settings.notify) invoke("notify", { title: t("copied"), body: dictation.text.trim().slice(0, 180) });
+    }
+  } catch (e) { say(explain(e), true); if (!web() && dictation.origin === "external" && settings.notify) invoke("notify", { title: "Open Flow", body: explain(e) }); } finally { phase("idle"); }
 }
 
 function cancel() { clearInterval(dictation.timer); invoke("record_cancel"); if (dictation.voice) invoke("voice_stop"); phase("idle"); say(t("state_ready")); }
 function toggleDictation(origin) { if (dictation.phase === "recording") stop(); else if (dictation.phase === "idle") start(origin); }
+
+// Le raccourci : maintenu, il écoute tant qu'on l'enfonce ; appuyé, il commence puis termine.
+const press = { at: 0, mine: false, lift: 0 };
+function hotkeyDown() {
+  clearTimeout(press.lift);
+  if (press.at) return; // le clavier répète tout seul une touche maintenue
+  press.at = Date.now(); press.mine = dictation.phase === "idle";
+  if (press.mine) start("external"); else if (dictation.phase === "recording" && settings.hotkey_mode !== "hold") stop();
+}
+function hotkeyUp() {
+  clearTimeout(press.lift);
+  press.lift = setTimeout(() => {
+    const held = Date.now() - press.at; press.at = 0;
+    if (!press.mine || settings.hotkey_mode === "toggle" || (settings.hotkey_mode !== "hold" && held < 550)) return;
+    if (dictation.phase === "recording") stop(); else dictation.cut = true;
+  }, 70);
+}
 
 let past = [];
 const entry = (h) => el("div", { className: "line" },
@@ -565,6 +594,7 @@ let found = null;
 let sought = "";
 async function drawSettings() {
   const mics = await invoke("mic_list").catch(() => []);
+  const reach = await invoke("access").catch(() => null) || { typing: true, command: "open-flow --dictate" };
   const keys = el("button", { className: "btn", textContent: hotkey(), onclick: () => capture(keys) });
   const bar = el("progress", { max: 1, value: 0, hidden: true });
   drawSettings.bar = bar;
@@ -588,19 +618,34 @@ async function drawSettings() {
       line(t("app_language"), "", select("ui_language", [["", t("language_auto")], ...Object.keys(I18N).map((l) => [l, tongue(l)])])))),
     group("studio", studio()),
     web() && !homed() && info.os === "web" ? group("web_install", el("div", { className: "card" }, installCard())) : "",
-    web() ? "" : group("bubble", card(toggle("bubble_enabled", "bubble_visible", "bubble_why"),
-      info.os === "linux" ? "" : toggle("hide_on_capture", "bubble_capture", "bubble_capture_why_pc"),
-      line(t("hotkey"), "", keys, el("input", { type: "checkbox", className: "switch", checked: settings.hotkey_enabled, attrs: { "aria-label": t("hotkey") }, onchange: (e) => bind(settings.hotkey, e.target.checked) })))),
+    web() ? "" : group("hotkey", card(line(hotkey(), t("hk_auto_text"), keys, el("input", { type: "checkbox", className: "switch", checked: settings.hotkey_enabled, attrs: { "aria-label": t("hotkey") }, onchange: (e) => bind(settings.hotkey, e.target.checked) })),
+      el("div", {}, el("p", { className: "row soft", textContent: t("hk_mode") }), choice("hotkey_mode", [["auto", t("hk_auto")], ["hold", t("hk_hold")], ["toggle", t("hk_toggle")]])),
+      info.session === "wayland" ? el("div", {}, el("p", { className: "row soft", textContent: t("wayland_hotkey") }), line("", "", el("code", { className: "grow", textContent: reach.command }), iconButton("copy", t("copy"), () => invoke("copy_text", { text: reach.command }).then(() => toast(t("copied")))))) : "")),
+    web() ? "" : group("bubble", card(toggle("bubble_live", "bubble_live", "bubble_live_text"), toggle("bubble_enabled", "bubble_always", "bubble_why"),
+      info.os === "linux" ? "" : toggle("hide_on_capture", "bubble_capture", "bubble_capture_why_pc"))),
     group("set_voice", card(line(t("microphones"), t("microphones_why"), el("select", { onchange: (e) => set({ mic_device: e.target.value }) }, el("option", { value: "", textContent: t("theme_system") }), ...mics.map((m) => el("option", { value: m.name, textContent: m.title || m.name, selected: m.name === settings.mic_device })))),
       web() ? "" : toggle("streaming", "quick_live", "live_why"), range("auto_stop", "auto_stop", 0, 8, 1, (v) => (v ? `${v} s` : "–")))),
     web() ? group("insert", card(toggle("always_copy", "always_copy"))) : group("insert", card(toggle("insert_enabled", "bubble_direct"), toggle("always_copy", "always_copy")), el("div", { className: "card" }, choice("insert_mode", [["type", t("insert_field")], ["clipboard", t("insert_paste")]]))),
-    web() ? "" : group("set_background", card(el("label", { className: "line" }, label(t("autostart")), el("input", { type: "checkbox", className: "switch", checked: settings.autostart, onchange: async (e) => { try { await invoke("set_autostart", { enabled: e.target.checked }); await set({ autostart: e.target.checked }); } catch (x) { toast(explain(x)); draw(); } } })), toggle("close_to_tray", "keep_alive"))),
+    web() ? "" : group("set_background", card(toggle("close_to_tray", "service_pc", "service_pc_text"),
+      el("label", { className: "line" }, label(t("autostart_pc")), el("input", { type: "checkbox", className: "switch", checked: settings.autostart, onchange: async (e) => { try { await invoke("set_autostart", { enabled: e.target.checked }); await set({ autostart: e.target.checked }); } catch (x) { toast(explain(x)); draw(); } } })),
+      toggle("notify", "notify_pc", "notify_pc_text"))),
+    web() ? "" : group("access_pc", accessCard(reach)),
     web() ? "" : group("set_updates", el("div", { className: "card" }, line(`Open Flow ${info.version}`, found ? t("update_found", found.version) : "", look), bar, toggle("check_updates", "update_auto"))),
     group("set_about", card(line(t("guide"), t("guide_text_pc"), el("button", { className: "btn", textContent: t("open"), onclick: () => guide() })), line(t("about_ai"), t("about_ai_text")), line(t("source_code"), "github.com/joynix28/Open-Flow", el("button", { className: "btn", textContent: t("open"), onclick: () => invoke("open_url", { url: "https://github.com/joynix28/Open-Flow" }) })), el("div", { className: "row" }, el("button", { className: "btn", textContent: t("quit"), onclick: () => invoke("quit_app") })))),
   ];
   const sift = () => groups.filter(Boolean).forEach((g) => { g.hidden = !g.textContent.toLowerCase().includes(sought.trim().toLowerCase()); });
   sift();
   $("settings").replaceChildren(head("tab_settings"), el("input", { type: "text", value: sought, placeholder: t("search_settings"), attrs: { "aria-label": t("search_settings") }, oninput: (e) => { sought = e.target.value; sift(); } }), ...groups);
+}
+/** Le micro et l'écriture ailleurs : ce que le système demande, et de quoi répondre. */
+function accessCard(reach) {
+  const ok = () => el("b", { className: "accent", textContent: t("ready_ok") });
+  const mic = el("button", { className: "btn main", textContent: t("allow"), onclick: async () => {
+    mic.disabled = true;
+    try { await invoke("mic_test_start", { device: settings.mic_device }); await new Promise((r) => setTimeout(r, 900)); mic.replaceWith(ok()); } catch (e) { mic.disabled = false; toast(explain(e)); invoke("open_mic_settings").catch(() => {}); } finally { invoke("mic_test_stop"); }
+  } });
+  return card(line(t("perm_mic"), t("perm_mic_why"), mic),
+    line(t("typing_pc"), info.os === "macos" ? t("typing_mac") : "", reach.typing ? ok() : el("button", { className: "btn main", textContent: t("allow"), onclick: async () => { await invoke("ask_typing"); const look = setInterval(async () => { if ((await invoke("access")).typing) { clearInterval(look); draw(); guide.show?.(); } }, 1500); setTimeout(() => clearInterval(look), 120000); } })));
 }
 /** Poser l'application sur l'écran d'accueil : un bouton là où le navigateur le permet, le geste ailleurs. */
 let installer = null;
@@ -639,13 +684,13 @@ function guide() {
       } });
       invoke("mic_state").then((v) => { if (v === "granted") { ask.textContent = t("mic_ok"); ask.disabled = true; say.textContent = ""; } });
       return [el("h1", { textContent: t("microphones") }), say, ask];
-    } : null,
+    } : web() ? null : () => { const place = el("div"); invoke("access").then((r) => place.replaceChildren(accessCard(r))); return [el("h1", { textContent: t("access_pc") }), place]; },
     () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t(web() ? "voice_web_about" : "about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
     () => [el("h1", { textContent: t("on_key") }), el("p", { className: "soft", textContent: t("on_key_text") }), myKeys(),
       el("p", { className: "soft", textContent: t(Object.values(settings.keys).some(Boolean) ? "key_more" : "key_first") }),
       el("div", { className: "row" }, ...["groq", "gemini", "azure", "elevenlabs", "cloudflare", "speechmatics"].map((id) => el("button", { className: "chip", textContent: short(id) + (settings.keys[id] ? " ✓" : ""), attrs: { "aria-pressed": engine === id }, onclick: () => { engine = id; show(); } }))),
       settings.keys[engine] ? el("p", { className: "accent", textContent: t("key_has", short(engine)) }) : "", addKey(engine)],
-    web() ? (info.os === "web" && !homed() ? () => [el("h1", { textContent: t("web_install") }), installCard()] : null) : () => { const k = el("button", { className: "btn main big", textContent: hotkey(), onclick: () => capture(k, show) }); return [el("h1", { textContent: t("on_hotkey") }), el("p", { className: "soft", textContent: t("on_hotkey_text") }), k, demo()]; },
+    web() ? (info.os === "web" && !homed() ? () => [el("h1", { textContent: t("web_install") }), installCard()] : null) : () => { const k = el("button", { className: "btn main big", textContent: hotkey(), onclick: () => capture(k, show) }); return [el("h1", { textContent: t("on_hotkey") }), el("p", { className: "soft", textContent: t("hk_auto_text") }), k, demo()]; },
     () => [el("h1", { textContent: t("on_look") }), el("p", { className: "soft", textContent: t("on_look_text") }), el("div", { className: "row" }, ...["persimmon", "violet", "ocean", "forest", "gold", "rose", "graphite"].map((p) => el("button", { className: "chip", textContent: t(`palette_${p}`), attrs: { "aria-pressed": settings.palette === p }, onclick: () => set({ palette: p }).then(show) }))), el("div", { className: "row" }, ...["system", "dark", "light"].map((p) => el("button", { className: "chip", textContent: t(`theme_${p}`), attrs: { "aria-pressed": settings.theme === p }, onclick: () => set({ theme: p }).then(show) })))],
     () => [el("h1", { textContent: t("on_more") }), card(line(t("share_audio"), t("drop_text")), line(t("share_rewrite"), t("rewrite_text")), line(t("correct"), t("correct_why")), line(t("translate"), t("translate_why")))],
   ].filter(Boolean);
@@ -740,6 +785,8 @@ $("share").onclick = () => invoke("share_text", { text: $("transcript").value })
 $("copy").onclick = async () => { await invoke("copy_text", { text: $("transcript").value }); $("note").textContent = t("copied"); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dictation.phase === "recording") cancel(); });
 listen("toggle-dictation", () => toggleDictation("external"));
+listen("hotkey-down", hotkeyDown); listen("hotkey-up", hotkeyUp);
+listen("settings-changed", async () => { settings = await invoke("load_settings"); dress(); draw(); });
 listen("bubble-enabled-changed", (e) => { settings.bubble_enabled = e.payload; if (current === "settings") draw(); });
 listen("update-progress", (e) => { if (drawSettings.bar) drawSettings.bar.value = e.payload; });
 

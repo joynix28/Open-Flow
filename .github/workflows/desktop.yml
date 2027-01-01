@@ -29,8 +29,8 @@ jobs:
           - { os: macos-latest, name: macos-universal, target: universal-apple-darwin, bundles: dmg }
           - { os: macos-latest, name: macos-apple-silicon, target: aarch64-apple-darwin, bundles: dmg }
           - { os: macos-latest, name: macos-intel, target: x86_64-apple-darwin, bundles: dmg }
-          - { os: ubuntu-22.04, name: linux-x64, target: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
-          - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu, bundles: 'deb,appimage' }
+          - { os: ubuntu-22.04, name: linux-x64, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
+          - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults: { run: { shell: bash } }
@@ -58,7 +58,7 @@ jobs:
           set -euo pipefail
           v="$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
           mkdir -p dist
-          find desktop/src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) | while read -r f; do
+          find desktop/src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) | while read -r f; do
             cp "$f" "dist/OpenFlow-$v-${{ matrix.name }}.${f##*.}"
           done
           ls -lh dist
@@ -85,3 +85,41 @@ jobs:
           cd desktop
           makensis -DOUT="$OLDPWD/OpenFlow-$v-windows-universal.exe" -DX64="$p-x64.exe" -DX86="$p-x86.exe" -DARM64="$p-arm64.exe" universal.nsi
           cd .. && tools/publish.sh "$v" "OpenFlow-$v-windows-universal.exe"
+
+  # L'application installée comme chez vous, sur de vrais Windows, macOS et Linux.
+  essai:
+    needs: build
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64 }
+          - { os: macos-latest, name: macos-universal }
+          - { os: ubuntu-24.04, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ matrix.name }}', path: dist }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ./dist/*.deb xvfb openbox xdotool scrot pulseaudio pulseaudio-utils espeak-ng mousepad dbus-x11 dunst stalonetray x11-utils
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach dist/*.dmg -mountpoint /tmp/vol -nobrowse -quiet && cp -R "/tmp/vol/Open Flow.app" /Applications/ && hdiutil detach /tmp/vol -quiet
+          codesign -d --entitlements - "/Applications/Open Flow.app" 2>&1 | grep -A2 audio-input
+          lipo -info "/Applications/Open Flow.app/Contents/MacOS/open-flow"
+          plutil -p "/Applications/Open Flow.app/Contents/Info.plist" | grep -E "Microphone|ShortVersion|Minimum"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $f = (Get-ChildItem dist/*.exe)[0].FullName; Start-Process -Wait $f -ArgumentList "/S"
+          Get-ChildItem "$env:LOCALAPPDATA\Open Flow" | Select-Object Name, Length
+      - run: $(command -v python3 || command -v python) tools/device/pc.py shots
+        env: { PYTHONUTF8: '1' }
+      - name: Montrer les écrans
+        if: always()
+        run: |
+          cd shots && git init -q && git add . && git -c user.name=robot -c user.email=robot@localhost commit -qm "${{ matrix.name }}" --allow-empty && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:captures-${{ runner.os }}
