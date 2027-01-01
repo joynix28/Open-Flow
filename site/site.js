@@ -145,7 +145,8 @@ $("lang").onchange = (e) => { try { localStorage.setItem("openflow.site.lang", e
 (async () => {
   await Promise.race([detect(), new Promise((r) => setTimeout(r, 400))]); speakIn(wanted());
   if (still) faces.forEach(paint); else { requestAnimationFrame(frame); setTimeout(() => { if (!held) { speak(); icon(); } }, 1200); }
-  fetch("https://api.github.com/repos/joynix28/Open-Flow/releases/latest").then((a) => a.ok ? a.json() : null).then((r) => { if (r?.assets?.length) { release = { version: r.tag_name.replace(/^v/, ""), files: r.assets }; files(); button(); } }).catch(() => {});
+  // Une version arrive plateforme par plateforme : chaque fichier est pris dans la plus récente qui l'a.
+  fetch("https://api.github.com/repos/joynix28/Open-Flow/releases?per_page=6").then((a) => a.ok ? a.json() : null).then((all) => { const good = (all || []).filter((r) => !r.draft && !r.prerelease && r.assets.length); if (good.length) { release = { version: good[0].tag_name.replace(/^v/, ""), files: good.flatMap((r) => r.assets) }; files(); button(); } }).catch(() => {});
 })();
 // La dictée en ligne habitait à cette adresse : ce qui en reste dans le navigateur s'en va.
 navigator.serviceWorker?.getRegistrations?.().then((all) => all.filter((r) => !r.scope.includes("/app/")).forEach((r) => r.unregister())).catch(() => {});

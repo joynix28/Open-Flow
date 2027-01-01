@@ -5,7 +5,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'desktop/**', '.github/workflows/desktop.yml']
+    paths-ignore: ['**.md', 'docs/**', 'desktop/**', 'site/**', 'web/**', 'ios/**', 'tools/site*.py', 'tools/web.py', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 concurrency:

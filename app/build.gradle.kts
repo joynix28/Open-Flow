@@ -27,8 +27,8 @@ android {
         applicationId = if (family) "io.github.joynix28.phone.openflow" else "com.botillon.flowscribe"
         minSdk = 28
         targetSdk = 36
-        versionCode = 41000
-        versionName = "4.1.0"
+        versionCode = 41100
+        versionName = "4.1.1"
         buildConfigField("boolean", "FAMILY", "$family")
     }
 

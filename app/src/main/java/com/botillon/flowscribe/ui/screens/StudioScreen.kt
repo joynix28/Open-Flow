@@ -183,12 +183,12 @@ fun StudioScreen(vm: AppViewModel, s: AppSettings, onBack: () -> Unit) {
                         item(key = "ideas") {
                             Group(stringResource(R.string.st_ideas)) {
                                 LazyRow(contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    items(IDEAS) { i -> val make = i(symbols); Box(Modifier.size(68.dp).clip(CircleShape).clickable(role = Role.Button) { vm.set(make) }, contentAlignment = Alignment.Center) { BubbleFace(s.make().copy(bubbleSizeDp = 60, bubbleOpacity = 1f, figureSize = 0.46f), false, 0f) } }
+                                    items(IDEAS) { i -> val make = i(symbols); Box(Modifier.size(68.dp).clip(CircleShape).clickable(role = Role.Button) { vm.set(make) }, contentAlignment = Alignment.Center) { BubbleFace(s.make().copy(bubbleSizeDp = 60, bubbleOpacity = 1f, figureSize = 0.46f), false, 0f, posed = true) } }
                                 }
                             }
                         }
                         flow(vm, s, time)
-                        item(key = "form") { Group(stringResource(R.string.shape)) { Cells(BubbleShape.entries, s.bubbleShape, { stringResource(it.label) }, { vm.set { copy(bubbleShape = it) } }) { f -> Liquid(Modifier.size(52.dp).clip(f.shape()), s.bubbleInks(), if (f == s.bubbleShape) time else Posed, { 0.3f }, { 1f }, filled = true, look = Look(s.flow, f, 1f)) } } }
+                        item(key = "form") { Group(stringResource(R.string.shape)) { Cells(BubbleShape.entries, s.bubbleShape, { stringResource(it.label) }, { vm.set { copy(bubbleShape = it) } }) { f -> Liquid(Modifier.size(52.dp).clip(f.shape()), s.bubbleInks(), if (f == s.bubbleShape) time else Posed, { 0.3f }, { 1f }, filled = true, look = Look(s.flow, f, 1f), posed = f != s.bubbleShape) } } }
                         item(key = "colors") {
                             Group(stringResource(R.string.colors)) {
                                 Mixes(s.bubbleColors, BubbleAccent.entries.map { a -> listOf(a.glow, a.deep, a.base).map { hex(Color(it)) } }) { m -> vm.set { copy(bubbleColors = m) } }
@@ -216,7 +216,7 @@ fun StudioScreen(vm: AppViewModel, s: AppSettings, onBack: () -> Unit) {
                                 Range(stringResource(R.string.button_size) + " · " + stringResource(R.string.quick_keyboard), s.keyOrb.toFloat(), 84f..200f, show = { "${it.toInt()} dp" }) { vm.set { copy(keyOrb = it.toInt()) } }
                             }
                         }
-                        item(key = "form") { val c = MaterialTheme.colorScheme; val inks = if (s.orbSame) s.bubbleInks() else Triple(c.primary, c.tertiary, c.primaryContainer); Group(stringResource(R.string.shape)) { Cells(BubbleShape.entries, s.orbShape, { stringResource(it.label) }, { vm.set { copy(orbShape = it) } }) { f -> Liquid(Modifier.size(60.dp), inks, if (f == s.orbShape) time else Posed, { 0.2f }, { 0.4f }, look = Look(s.flow, f, s.flowSway)) } } }
+                        item(key = "form") { val c = MaterialTheme.colorScheme; val inks = if (s.orbSame) s.bubbleInks() else Triple(c.primary, c.tertiary, c.primaryContainer); Group(stringResource(R.string.shape)) { Cells(BubbleShape.entries, s.orbShape, { stringResource(it.label) }, { vm.set { copy(orbShape = it) } }) { f -> Liquid(Modifier.size(60.dp), inks, if (f == s.orbShape) time else Posed, { 0.2f }, { 0.4f }, look = Look(s.flow, f, s.flowSway), posed = f != s.orbShape) } } }
                         flow(vm, s, time)
                     }
                     Bench.ICONS -> icons(vm, s, draft, time, found, query, { query = it }, choosePicture) { draft = it }
@@ -272,7 +272,7 @@ private fun Stage(vm: AppViewModel, s: AppSettings, bench: Bench, draft: HomeIco
 private fun LazyListScope.flow(vm: AppViewModel, s: AppSettings, time: () -> Float) {
     item(key = "flow") {
         Group(stringResource(R.string.motif)) {
-            Cells(Motif.entries, s.flow, { stringResource(it.label) }, { vm.set { copy(motif = it, bubbleHalo = true) } }) { m -> Liquid(Modifier.size(52.dp).clip(CircleShape), s.bubbleInks(), if (m == s.flow) time else Posed, { 0.3f }, { 1f }, filled = true, look = Look(m, BubbleShape.CIRCLE, 1f)) }
+            Cells(Motif.entries, s.flow, { stringResource(it.label) }, { vm.set { copy(motif = it, bubbleHalo = true) } }) { m -> Liquid(Modifier.size(52.dp).clip(CircleShape), s.bubbleInks(), if (m == s.flow) time else Posed, { 0.3f }, { 1f }, filled = true, look = Look(m, BubbleShape.CIRCLE, 1f), posed = m != s.flow) }
             val still = stringResource(R.string.flow_stop)
             Range(stringResource(R.string.flow_speed), s.flowSpeed, 0f..3f, show = { if (it < 0.05f) still else "× %.1f".format(it) }) { vm.set { copy(flowSpeed = if (it < 0.05f) 0f else it) } }
             Range(stringResource(R.string.flow_sway), s.flowSway, 0f..2f, show = { "${(it * 100).toInt()} %" }) { vm.set { copy(flowSway = it) } }
@@ -443,7 +443,7 @@ private fun LazyListScope.icons(vm: AppViewModel, s: AppSettings, draft: HomeIco
     }
     item(key = "iback") {
         Group(stringResource(R.string.widget_back)) {
-            Cells(Motif.entries, draft.motif, { stringResource(it.label) }, { edit(draft.copy(motif = it)) }) { m -> Liquid(Modifier.size(52.dp).clip(CircleShape), HomeIcons.colors(draft), { 7.3f }, { 0.2f }, { 0f }, filled = true, look = Look(m, BubbleShape.CIRCLE, 0f)) }
+            Cells(Motif.entries, draft.motif, { stringResource(it.label) }, { edit(draft.copy(motif = it)) }) { m -> Liquid(Modifier.size(52.dp).clip(CircleShape), HomeIcons.colors(draft), { 7.3f }, { 0.2f }, { 0f }, filled = true, look = Look(m, BubbleShape.CIRCLE, 0f), posed = true) }
             Range(stringResource(R.string.icon_size), draft.size, 0.4f..1.6f, show = { "${(it * 100).toInt()} %" }) { edit(draft.copy(size = it)) }
         }
     }

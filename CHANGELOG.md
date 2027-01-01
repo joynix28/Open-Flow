@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 4.1.1
+
+- **Android** : l'application et l'atelier s'ouvrent sans attendre, même sur un téléphone lent. Seule l'animation choisie est préparée.
+- **Le site** prend chaque fichier dans la version la plus récente qui le propose.
+
 ## 4.1.0
 
 **L'atelier**, dans les réglages, avec le résultat toujours sous les yeux.

@@ -230,7 +230,7 @@ fun BubbleIcon.vector(): ImageVector = when (this) {
 
 /** L'apparence seule : aussi montrée en direct dans les réglages. */
 @Composable
-fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier, phase: BubblePhase = BubblePhase.IDLE) {
+fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modifier = Modifier, phase: BubblePhase = BubblePhase.IDLE, posed: Boolean = false) {
     val size = s.bubbleSizeDp.dp
     val shape = s.bubbleShape.shape()
     val motion = LocalMotion.current
@@ -246,7 +246,7 @@ fun BubbleFace(s: AppSettings, recording: Boolean, level: Float, modifier: Modif
         contentAlignment = Alignment.Center,
     ) {
         // La couleur coule pendant l'écoute ; au repos elle est posée et ne coûte rien, sauf demande.
-        Liquid(Modifier.size(size), Triple(tint, deep, if (recording) androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f) else light), rememberFlow(lively, idle = s.flowIdle, pace = s.flowSpeed), { ((swell - 0.9f) * 5f).coerceIn(0f, 1f) }, { if (lively) 1f else 0f }, filled = true, look = Look(s.flow, s.bubbleShape, s.flowSway))
+        Liquid(Modifier.size(size), Triple(tint, deep, if (recording) androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f) else light), rememberFlow(lively, idle = s.flowIdle, pace = s.flowSpeed), { ((swell - 0.9f) * 5f).coerceIn(0f, 1f) }, { if (lively) 1f else 0f }, filled = true, look = Look(s.flow, s.bubbleShape, s.flowSway), posed = posed)
         if (s.bubbleRing) Box(Modifier.size(size).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.10f))), shape))
         when {
             phase == BubblePhase.PROCESSING -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(size * 0.5f), color = ink, strokeWidth = 3.dp)
