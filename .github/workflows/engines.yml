@@ -9,7 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg xvfb
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg xvfb pulseaudio pulseaudio-utils
           espeak-ng -v fr -s 145 -w long.wav "Bonjour, nous nous retrouvons demain matin à neuf heures devant la gare de Lyon."
           ffmpeg -loglevel error -i long.wav -ar 48000 -ac 1 a.wav
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=micro; pactl load-module module-remap-source master=micro.monitor source_name=voix; pactl set-default-source voix
           xvfb-run -a python3 tools/engines/essai.py a.wav

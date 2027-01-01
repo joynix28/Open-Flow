@@ -44,7 +44,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self): print(f"CHROME {time.time() - H.t:.1f}s {self.path} {self.rfile.read(int(self.headers['Content-Length'])).decode()}", flush=True); self.send_response(204); self.end_headers()
 def chrome():
     s = HTTPServer(("127.0.0.1", 8123), H); threading.Thread(target=s.serve_forever, daemon=True).start()
-    p = subprocess.Popen(["google-chrome", "--no-first-run", "--no-default-browser-check", f"--user-data-dir={tempfile.mkdtemp()}", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", f"--use-file-for-fake-audio-capture={WAV}", "--app=http://127.0.0.1:8123/"], stderr=subprocess.DEVNULL)
-    time.sleep(28); p.terminate()
+    p = subprocess.Popen(["google-chrome", "--no-first-run", "--no-default-browser-check", f"--user-data-dir={tempfile.mkdtemp()}", "--use-fake-ui-for-media-stream", "--app=http://127.0.0.1:8123/"], stderr=subprocess.DEVNULL)
+    for _ in range(4): time.sleep(2); subprocess.run(["paplay", "-d", "micro", WAV])
+    time.sleep(6); p.terminate()
 chrome()
-for h in ["nvidia-parakeet-tdt-0-6b-v3", "nvidia-canary-1b-v2", "nvidia-canary-1b-flash", "hf-audio-whisper-large-v3-turbo", "hf-audio-whisper-large-v3", "openai-whisper", "mistralai-voxtral", "coherelabs-cohere-transcribe-03-2026", "sanchit-gandhi-whisper-jax", "kyutai-stt", "qwen-qwen3-asr", "qwen-qwen3-asr-demo"]: space(h)
+for h in sys.argv[2:]: space(h)
