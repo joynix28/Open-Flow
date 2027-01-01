@@ -8,18 +8,18 @@ ROOT = Path(__file__).resolve().parent.parent / "desktop/src"
 OUT, LANG = Path(sys.argv[1]), (sys.argv[2:] or ["fr"])[0]
 SAID = {"fr": ["On se retrouve à 18 h devant la gare, j'apporte les billets.", "Penser à rappeler le garage avant vendredi."],
         "en": ["Let's meet at 6 in front of the station, I'll bring the tickets.", "Remember to call the garage before Friday."]}
-S = dict(order=["groq", "gemini", "azure", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "speechmatics", "gladia", "assemblyai", "custom", "huggingface", "aperture"], disabled=["deepgram"], keys={"groq": "gsk_demo", "gemini": "demo"},
+S = dict(order=["groq", "gemini", "azure", "mistral", "cloudflare", "deepgram", "elevenlabs", "openai", "speechmatics", "gladia", "assemblyai", "custom", "browser", "cohere", "qwen", "huggingface", "aperture"], voice_on=False, voice_browser="", disabled=["deepgram"], keys={"groq": "gsk_demo_0001\ngsk_demo_0002\ngsk_demo_0003", "gemini": "demo-0001"},
          models={}, relay="hedge", custom_url="", vocabulary=["joynix28", "Open Flow"], ui_language=LANG, palette="persimmon", glass=True, motion=True, check_updates=False, theme="light",
          hotkey="Ctrl+Alt+Space", hotkey_enabled=True, bubble_enabled=True, insert_enabled=True, insert_mode="type", streaming=True, autostart=False, close_to_tray=True, language="auto",
-         prompt="Transcris fidèlement la dictée." if LANG == "fr" else "Transcribe faithfully.", mic_device="", onboarding_done=True, languages=[], mixed=True, correct=False, translate_to="", style="clean", styles=[], auto_stop=0, always_copy=False, hide_on_capture=True, ambient=True, hue=245, round=24, text_scale=1, guide=1)
+         prompt="Transcris fidèlement la dictée." if LANG == "fr" else "Transcribe faithfully.", mic_device="", onboarding_done=True, languages=[], mixed=True, correct=False, translate_to="", style="clean", styles=[], auto_stop=0, always_copy=False, hide_on_capture=True, ambient=True, hue=245, round=24, text_scale=1, guide=2)
 said = SAID.get(LANG, SAID["en"])
 MOCK = """window.L={};window.__TAURI__={event:{listen:(n,f)=>{L[n]=f}},window:{getCurrentWindow:()=>({show:async()=>{},startDragging:async()=>{}})},core:{invoke:async(c,a)=>{
  if(c==='save_settings'){return window.S={...a.settings}} if(c==='load_settings')return window.S; if(c==='app_info')return{version:'4.0.0',os:'windows'};
  if(c==='history_list')return{history:%s.map((text,i)=>({id:i,text,provider:i?'Gemini':'Groq',latency_ms:i?2400:700,created_at:Date.now()-i*864e5}))}; if(c==='mic_list')return[{name:'USB Microphone'}];
- if(c==='record_status'){window.n=(window.n||0)+1;return{running:true,level:.09+.13*Math.abs(Math.sin(n*.9)),seconds:n*.08}} if(c==='transcribe')return{text:'Texte du fichier.',provider:'Groq',model:'',latency_ms:600}; if(c==='history_add')return{history:[]}; if(c==='list_models')return[]; if(c==='record_snapshot')return{wav_b64:''}; return null}}};window.S=%s;""" % (json.dumps(said), json.dumps(S))
+ if(c==='record_status'){window.n=(window.n||0)+1;return{running:true,level:.09+.13*Math.abs(Math.sin(n*.9)),seconds:n*.08}} if(c==='transcribe')return{text:'Texte du fichier.',provider:'Groq',model:'',latency_ms:600}; if(c==='history_add')return{history:[]}; if(c==='list_models')return[]; if(c==='voice_state')return{browsers:[{id:'chrome',voice:'Google'},{id:'edge',voice:'Microsoft'}],open:S.voice_on,ready:S.voice_on,text:''}; if(c==='voice_start')return S.voice_on; if(c==='voice_partial')return S.ui_language==='fr'?'On se retrouve à 18 h devant la gare':'Let us meet at 6 in front of the station'; if(c==='record_snapshot')return{wav_b64:''}; return null}}};window.S=%s;""" % (json.dumps(said), json.dumps(S))
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     page = b.new_page(viewport={"width": 1000, "height": 720}, device_scale_factor=2)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e))); page.on("console", lambda m: m.type == "error" and errors.append(m.text))
@@ -35,7 +35,11 @@ with sync_playwright() as p:
     page.screenshot(path=OUT / "7-tirer.png"); page.mouse.up(); page.wait_for_timeout(300)
     order = page.evaluate("settings.order.slice(0,2)"); assert order == ["gemini", "groq"], order
     # Une clé Groq collée chez Mistral va chez Groq.
-    page.evaluate("takeKey('mistral','gsk_new_key_123')"); page.wait_for_timeout(200); assert page.evaluate("settings.keys.groq") == "gsk_new_key_123" and not page.evaluate("settings.keys.mistral")
+    page.evaluate("takeKey('mistral','gsk_new_key_123')"); page.wait_for_timeout(200); assert page.evaluate("settings.keys.groq").endswith("gsk_new_key_123") and not page.evaluate("settings.keys.mistral")
+    # Cinq clés d'un coup, une par ligne ; les mêmes ne comptent qu'une fois.
+    page.evaluate("takeKey('deepgram','aaaaaaaa1\\naaaaaaaa2\\naaaaaaaa3\\naaaaaaaa4\\naaaaaaaa5\\naaaaaaaa5')"); page.wait_for_timeout(200); assert page.evaluate("keysOf('deepgram').length") == 5
+    page.evaluate("opened.add('groq'), opened.add('browser'), wantVoice(true,'chrome')"); page.wait_for_timeout(900); page.locator('[data-id=browser]').scroll_into_view_if_needed(); page.screenshot(path=OUT / "7-voix.png"); page.locator('[data-id=groq]').scroll_into_view_if_needed(); page.screenshot(path=OUT / "7-cles.png")
+    page.click("nav [data-page=home]"); page.click("#orb"); page.wait_for_timeout(700); assert page.input_value("#transcript"), "texte au fil de la voix"; page.screenshot(path=OUT / "7-direct.png"); page.keyboard.press("Escape")
     # La goutte suit la souris tenue, et ouvre la page où on la lâche.
     a, z = page.locator("nav [data-page=home]").bounding_box(), page.locator("nav [data-page=history]").bounding_box()
     page.mouse.move(a["x"] + 60, a["y"] + 20); page.mouse.down()
@@ -46,7 +50,7 @@ with sync_playwright() as p:
     assert page.input_value("#transcript") == "Texte du fichier.", page.input_value("#transcript")
     page.evaluate("set({theme:'dark',palette:'ocean'},true)"); page.wait_for_timeout(500); page.screenshot(path=OUT / "9-sombre.png")
     page.evaluate("guide()"); page.wait_for_timeout(500); page.screenshot(path=OUT / "10-guide.png")
-    for n in range(4): page.click("dialog .end .main"); page.wait_for_timeout(450); page.screenshot(path=OUT / f"10-guide-{n + 2}.png")
+    for n in range(5): page.click("dialog .end .main"); page.wait_for_timeout(450); page.screenshot(path=OUT / f"10-guide-{n + 2}.png")
     page.click("dialog .end .main"); page.wait_for_timeout(200)
     page.set_viewport_size({"width": 640, "height": 720}); page.click("nav [data-page=home]"); page.wait_for_timeout(500); page.screenshot(path=OUT / "11-etroit.png")
     wide = page.evaluate("document.documentElement.scrollWidth > innerWidth")
