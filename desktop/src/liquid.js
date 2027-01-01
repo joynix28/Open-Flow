@@ -22,6 +22,9 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
  * Rend une fonction draw({ colors, motif, form, sway, time, level, energy, heard }).
  */
 function Drop(canvas, filled = false) {
+  // Certains Mac dessinent sans montrer : l'image y est calculée à part, puis recopiée sur la page.
+  const face = canvas, apart = /Mac/.test(navigator.platform) && !navigator.maxTouchPoints;
+  if (apart) canvas = Object.assign(document.createElement("canvas"), { width: face.width, height: face.height });
   const g = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
   const program = g && (() => {
     const made = (type, text) => { const x = g.createShader(type); g.shaderSource(x, text); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(x)); return x; };
@@ -49,17 +52,18 @@ void main() {
   })();
   const why = (text) => { console.warn(text); window.__TAURI__?.core.invoke("trace", { text }).catch?.(() => {}); };
   // Une carte graphique peut accepter le dessin et ne rien montrer : la première image est vérifiée, et la peinture prend le relais.
-  const painted = () => { let face = canvas; if (g) { face = canvas.cloneNode(); canvas.replaceWith(face); } draw.canvas = face; return Painted(face, filled); };
+  const painted = () => { let to = face; if (g && !apart) { to = canvas.cloneNode(); canvas.replaceWith(to); } draw.canvas = to; return Painted(to, filled); };
   let now, seen = false;
   const draw = (o) => {
     now ??= program ? gpu : painted();
     now(o);
+    if (apart && now === gpu) { const c = face.getContext("2d"); c.clearRect(0, 0, face.width, face.height); c.drawImage(canvas, 0, 0); }
     if (now !== gpu || seen) return;
     const dot = new Uint8Array(4); g.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, dot);
     if (dot[3] > 200) { seen = true; return; }
     why(`goutte peinte à la main : ${dot.join()} erreur ${g.getError()} perdu ${g.isContextLost()} ${g.getProgramInfoLog(program) || ""}`); now = painted(); now(o);
   };
-  draw.canvas = canvas;
+  draw.canvas = face;
   if (!program) why(`goutte peinte à la main : ${g ? "programme refusé" : "pas de WebGL"}`);
   else canvas.addEventListener("webglcontextlost", () => { now = painted(); });
   const at = {}; if (program) for (const n of ["size", "time", "level", "energy", "filled", "kind", "form", "sway", "a", "b", "k", "heard"]) at[n] = g.getUniformLocation(program, n);
