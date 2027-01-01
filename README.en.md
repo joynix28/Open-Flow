@@ -12,7 +12,7 @@
   <p><a href="https://joynix28.github.io/Open-Flow/"><b>The website, with the right version for your device</b></a> · <a href="https://joynix28.github.io/Open-Flow/app/"><b>Dictate in the browser</b></a> · <a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="docs/iphone.en.md">iPhone</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
 </div>
 
-<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, styles, voice and the system link">
+<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, the studio, the big button and the engines">
 
 Open Flow is the successor to JoynixScribe. It installs over the old Android app and keeps your settings and keys.
 
@@ -55,7 +55,7 @@ The text appears as you speak. With a free Groq key, it often arrives in under a
 
 Fixing, translating and styles need a key, free from Groq, Gemini or Cloudflare.
 
-<img src="docs/images/en/desktop.webp" alt="Open Flow on a computer: live dictation, nine keys per engine, and the browser's voice">
+<img src="docs/images/en/desktop.webp" alt="Open Flow on a computer: live dictation and the studio">
 
 ## Engines
 

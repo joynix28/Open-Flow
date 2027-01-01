@@ -12,7 +12,7 @@
   <p><a href="https://joynix28.github.io/Open-Flow/"><b>Le site, avec la bonne version pour votre appareil</b></a> · <a href="https://joynix28.github.io/Open-Flow/app/"><b>Dicter dans le navigateur</b></a> · <a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="docs/iphone.md">iPhone</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
 </div>
 
-<img src="docs/images/fr/android.webp" alt="Open Flow sur Android : la dictée, les moteurs, l'apparence et la liaison système">
+<img src="docs/images/fr/android.webp" alt="Open Flow sur Android : la dictée, l'atelier, la liaison système et les moteurs">
 
 Open Flow est la suite de JoynixScribe. Il s'installe par-dessus l'ancienne application Android et garde vos réglages et vos clés.
 
@@ -55,7 +55,7 @@ Le texte s'écrit pendant que vous parlez. Et avec une clé gratuite de Groq, il
 
 Corriger, traduire et changer de style demandent une clé, gratuite chez Groq, Gemini ou Cloudflare.
 
-<img src="docs/images/fr/ordinateur.webp" alt="Open Flow sur ordinateur : la dictée en direct, neuf clés par moteur, et la voix du navigateur">
+<img src="docs/images/fr/ordinateur.webp" alt="Open Flow sur ordinateur : la dictée en direct et l'atelier">
 
 ## Les moteurs
 
