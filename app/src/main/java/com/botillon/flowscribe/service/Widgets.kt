@@ -238,7 +238,7 @@ object Widgets {
     private val SLOTS = listOf(R.id.a, R.id.b, R.id.c, R.id.d)
 
     fun pin(ctx: Context, w: FlowWidget): Boolean = AppWidgetManager.getInstance(ctx).let { it.isRequestPinAppWidgetSupported && it.requestPinAppWidget(ComponentName(ctx, w.javaClass), null, null) }
-    fun name(ctx: Context, w: FlowWidget): String = ctx.packageManager.getReceiverInfo(ComponentName(ctx, w.javaClass), 0).loadLabel(ctx.packageManager).toString()
+    fun name(ctx: Context, w: FlowWidget): String = ctx.getString(ctx.packageManager.getReceiverInfo(ComponentName(ctx, w.javaClass), 0).labelRes)
 }
 
 object Languages {

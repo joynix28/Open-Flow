@@ -14,7 +14,7 @@ targets:
         CFBundleDisplayName: Open Flow
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [fr, en, es, pt, de]
+        CFBundleLocalizations: [fr, en, es, pt, de, ru, ar, hi, zh-Hans]
         CFBundleURLTypes: [{ CFBundleURLName: com.botillon.openflow, CFBundleURLSchemes: [openflow] }]
         NSMicrophoneUsageDescription: "Open Flow écoute votre dictée et l'écrit. · Open Flow listens to your dictation and writes it down."
         NSSpeechRecognitionUsageDescription: "La reconnaissance vocale d'Apple écrit ce que vous dites, sans clé. · Apple's speech recognition writes what you say, without a key."

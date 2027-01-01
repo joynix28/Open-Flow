@@ -1,0 +1,511 @@
+app_name	Open Flow
+accessibility_label	Open Flow, बोलकर लिखना
+accessibility_description	आप जिस ऐप में हैं, उसमें आपका बोला हुआ कर्सर पर लिखता है। सक्रिय फ़ील्ड और ऐप का नाम पहचानता है। आपके कहने पर वॉल्यूम घटाने वाले बटन पर भी ध्यान देता है, ताकि बबल स्क्रीनशॉट में न आए। कुछ भी सहेजा नहीं जाता।
+ime_label	Open Flow बोलने वाला कीबोर्ड
+notification_channel_service	बोलकर लिखना
+notification_channel_results	नतीजे और अपडेट
+tab_home	बोलें
+tab_providers	इंजन
+tab_styles	शैलियाँ
+tab_settings	सेटिंग
+home_subtitle	बोलिए, लिख गया।
+home_hint	छूकर बोलें
+to_finish	बस थोड़ा और
+bubble	तैरता बबल
+bubble_why	हर ऐप के ऊपर बोलकर लिखें
+no_key	मुफ़्त कुंजी जोड़ें
+no_key_why	सब कुछ बिना कुंजी के चलता है। Groq या Gemini की मुफ़्त कुंजी इसे और तेज़ और सटीक बनाती है।
+styles	शैलियाँ
+history_empty	आपका बोला हुआ यहाँ दिखेगा।
+history_clear	इतिहास मिटाएँ
+quick_dictate	बोलें
+quick_bubble	बबल
+quick_show	बबल दिखाएँ
+quick_hide	बबल छिपाएँ
+quick_service	Open Flow
+quick_copy	पिछला लिखा हुआ कॉपी करें
+quick_style	शैली
+quick_language	भाषा
+quick_provider	इंजन
+quick_gesture	इशारा
+quick_live	बोलते-बोलते लिखना
+quick_keyboard	बोलने वाला कीबोर्ड
+quick_capture	साफ़ स्क्रीनशॉट
+quick_open	खोलें
+state_ready	सुनने को तैयार
+state_listening	सुन रहा हूँ
+state_writing	लिख रहा हूँ…
+on	चालू
+off	बंद
+finish	पूरा करें
+cancel	रद्द करें
+stop	रोकें
+close	बंद करें
+retry	फिर कोशिश करें
+back	वापस
+copy	कॉपी करें
+copied	कॉपी हो गया
+add	जोड़ें
+edit	बदलें
+delete	हटाएँ
+save	सहेजें
+download	डाउनलोड करें
+up	ऊपर ले जाएँ
+down	नीचे ले जाएँ
+name	नाम
+notif_recording	बोल चुकें तो «पूरा करें» छुएँ।
+notif_visible	बबल स्क्रीन पर है।
+notif_hidden	बबल छिपा है। यहाँ से बोलें।
+note_written	कर्सर पर लिख दिया
+note_live	बोलते-बोलते लिख दिया
+note_copied	कोई फ़ील्ड खुला नहीं: टेक्स्ट कॉपी किया
+note_partial	फ़ील्ड बंद हो गया: बाकी कॉपी किया
+note_secure	सुरक्षित फ़ील्ड: टेक्स्ट कॉपी किया
+note_missing	%d हिस्से नहीं लिखे जा सके
+error_title	यह नहीं हो पाया
+error_no_provider	कोई इंजन तैयार नहीं। «इंजन» में कुंजी जोड़ें।
+error_silence	मुझे किसी की आवाज़ नहीं सुनाई दी।
+error_short	बहुत छोटा। कम से कम एक सेकंड बोलें।
+error_key	%s आपकी कुंजी नहीं मान रहा। «इंजन» में जाँचें।
+error_quota	%s का कोटा ख़त्म। बाद में कोशिश करें या दूसरा इंजन जोड़ें।
+error_timeout	%s जवाब देने में देर कर रहा है।
+error_network	इंटरनेट कनेक्शन नहीं है।
+error_provider	%1$s: %2$s
+error_mic_permission	बोलने के लिए माइक्रोफ़ोन की अनुमति दें।
+error_mic_busy	माइक्रोफ़ोन उपलब्ध नहीं। उसे इस्तेमाल कर रहा ऐप बंद करें।
+need_accessibility	सुलभता की ज़रूरत है
+need_overlay	दूसरे ऐप के ऊपर दिखाने की अनुमति दें।
+providers_subtitle	पहला जवाब देता है, बाकी ज़रूरत पर संभालते हैं।
+relay	बारी
+relay_relay	एक-एक करके
+relay_relay_hint	अगला तभी चलता है जब पिछला विफल हो। सबसे कम कोटा ख़र्च होता है।
+relay_hedge	बिना रुके
+relay_hedge_hint	पहला देर करे तो दूसरा भी चल पड़ता है। जो टेक्स्ट पहले आए वही चुना जाता है।
+relay_race	दौड़
+relay_race_hint	पहले दो साथ चलते हैं। सबसे तेज़, पर सबसे ज़्यादा कोटा ख़र्च होता है।
+patience	बारी से पहले इंतज़ार
+provider_system	फ़ोन की आवाज़ पहचान
+provider_local	फ़ोन पर Whisper
+provider_custom	आपका सर्वर
+provider_ready	तैयार
+provider_needs_key	कुंजी चाहिए
+provider_not_set	सेट नहीं है
+provider_free	मुफ़्त
+keys_count	%d कुंजी
+about_aperture	न कुंजी, न खाता। कम सटीक: इसे सहारे के लिए रखें।
+about_system	बिना कुंजी: फ़ोन की अपनी आवाज़ पहचान, आम तौर पर Google की। बोलते समय ही सुनती है, इसलिए टेक्स्ट लगभग तुरंत तैयार होता है। Android 13 या नया।
+about_local	फ़ोन से कुछ बाहर नहीं जाता और कोई सीमा नहीं। सेटिंग में अपनी भाषा चुनें, और तेज़ी के लिए हल्का मॉडल।
+about_custom	OpenAI से मेल खाता कोई भी सर्वर: whisper.cpp, LocalAI, faster-whisper। पता https में।
+model	मॉडल
+local_base	हल्का और तेज़
+local_small	संतुलित
+local_turbo	सबसे सटीक
+local_impossible	64-बिट फ़ोन और universal या Android 12+ APK चाहिए।
+key_paste	अपनी कुंजी चिपकाएँ
+key_get	कुंजी पाएँ
+key_added	कुंजी जुड़ गई
+key_works	कुंजी काम करती है
+key_test	कुंजी जाँचें
+key_resting	मना होने के बाद आराम पर
+key_today	आज %d बार
+key_short	यह कुंजी बहुत छोटी है।
+key_cloudflare	accountId, फिर खड़ी रेखा, फिर टोकन लिखें।
+key_many	हर इंजन के लिए ज़्यादा से ज़्यादा नौ कुंजियाँ।
+key_known	यह कुंजी पहले से है।
+styles_subtitle	लिखे जाने पर आपकी आवाज़ कैसी दिखेगी।
+style_new	नई शैली
+instructions	AI के लिए निर्देश
+style_apps	जिन ऐप में लागू हो
+dictionary	शब्दकोश
+dictionary_why	वे नाम और शब्द जो AI ग़लत लिखता है।
+word	सुना गया शब्द
+word_becomes	ऐसे लिखें
+set_look	रूप
+set_look_text	थीम, रंग, काँच, गति
+set_bubble_text	आकार, इशारा, स्क्रीनशॉट
+set_voice	आवाज़ और माइक्रोफ़ोन
+set_voice_text	माइक्रोफ़ोन, भाषा, बोलते-बोलते लिखना
+set_text	टेक्स्ट
+set_text_text	विराम चिह्न, सजावट
+set_keyboard_text	कहीं भी बोलें, बबल के बिना भी
+set_background	बैकग्राउंड
+set_background_text	शुरुआत, बैटरी, ऐप का बंद होना
+set_link	सिस्टम लिंक
+set_widgets	विजेट
+set_widgets_text	27 विजेट और 2 टाइल
+set_updates	अपडेट
+set_updates_text	खोजें और इंस्टॉल करें
+set_about	परिचय
+set_about_text	बैकअप, सोर्स कोड
+theme	थीम
+theme_system	अपने आप
+theme_dark	गहरी
+theme_light	हल्की
+palette	रंग
+palette_dynamic	वॉलपेपर
+palette_persimmon	अंगारा
+palette_violet	बैंगनी
+palette_ocean	सागर
+palette_forest	जंगल
+palette_gold	सुनहरा
+palette_graphite	ग्रेफ़ाइट
+glass	तरल काँच
+glass_off	नहीं
+glass_soft	नरम
+glass_clear	साफ़
+glass_why	नेविगेशन बार पर, जो आपकी उँगली के साथ चलता है। बैटरी सेवर में बंद रहता है।
+glass_old	Android 12 या नया चाहिए।
+motion	गति
+motion_expressive	जीवंत
+motion_calm	शांत
+motion_none	नहीं
+haptics	कंपन
+app_language	ऐप की भाषा
+color	रंग
+shape	आकार
+shape_circle	गोल
+shape_squircle	नरम चौकोर
+shape_drop	बूँद
+icon	आइकन
+icon_mic	माइक्रोफ़ोन
+icon_spark	चिंगारी
+icon_wave	तरंग
+icon_dot	बिंदु
+size	माप
+opacity	अपारदर्शिता
+bubble_visible	बबल स्क्रीन पर
+bubble_visible_why	छिपाने पर भी सूचना, विजेट और कीबोर्ड चलते रहते हैं।
+gesture_tap	छुएँ, फिर छुएँ
+gesture_hold	दबाकर बोलें
+bubble_snap	किनारे से चिपकना
+bubble_capture	स्क्रीनशॉट में नहीं आता
+bubble_capture_why	आपको दिखता है, पर Android इसे स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग से बाहर रखता है।
+bubble_reinforced	मज़बूत बबल
+bubble_reinforced_why	तैरती खिड़कियाँ छिपाने वाले ऐप में भी दिखता है। पासवर्ड में कभी नहीं लिखता।
+microphones	माइक्रोफ़ोन
+microphones_why	जो जोड़ेंगे, सूची में आ जाएगा।
+input_builtin	अंदरूनी
+input_wired	तार वाला हेडसेट
+input_bluetooth	ब्लूटूथ
+input_usb	USB
+input_line	लाइन इन
+mic_mode	आवाज़ की प्रोसेसिंग
+mic_mode_why	AI ठीक से न समझे तो दूसरा आज़माएँ।
+mic_standard	आवाज़
+mic_recorder	रिकॉर्डर
+mic_raw	कच्ची
+language_auto	अपने आप
+live_why	बोलते समय वाक्य-दर-वाक्य टेक्स्ट दिखता है।
+gemini_live_why	Gemini पहला इंजन हो तो और भी तुरंत।
+max_duration	अधिकतम अवधि
+punctuation	विराम चिह्न
+capitals	अपने आप बड़े अक्षर
+spaces	अपने आप ख़ाली जगह
+spoken_commands	बोले गए आदेश
+spoken_commands_why	केवल फ़्रेंच: “virgule”, “à la ligne”…
+french_typography	फ़्रेंच मुद्रण शैली
+formatting	AI से सजाना
+formatting_why	लिखे जाने के बाद चुनी हुई शैली लगाता है।
+app_context	AI को बताएँ कि मैं कहाँ लिख रहा हूँ
+app_context_why	केवल ऐप का नाम भेजा जाता है।
+app_styles	ऐप के अनुसार शैली
+app_styles_why	खुले ऐप से जुड़ी शैली लेता है।
+insert	फ़ील्ड में लिखना
+insert_why	पहले कीबोर्ड, फिर सुलभता, फिर कॉपी आज़माता है।
+insert_auto	अपने आप
+insert_keyboard	कीबोर्ड
+insert_field	सीधा
+insert_paste	चिपकाना
+keyboard_enable	कीबोर्ड चालू करें
+keyboard_choose	कीबोर्ड चुनें
+keyboard_why	सबसे भरोसेमंद तरीका, बबल न मानने वाले ऐप में भी।
+keyboard_secure	पासवर्ड: बोलना बंद है
+keyboard_switch	कीबोर्ड बदलें
+keyboard_space	ख़ाली जगह
+keyboard_delete	मिटाएँ
+keyboard_enter	एंटर
+start_on_boot	फ़ोन के साथ शुरू हो
+start_on_boot_why	रीस्टार्ट के बाद बबल लौट आता है।
+keep_alive	सिस्टम बंद करे तो लौट आए
+keep_alive_why	Android जितनी जल्दी हो सके बबल फिर शुरू करता है।
+battery_why	सिस्टम को Open Flow बंद करने से रोकता है।
+notifications_why	सूचना पट्टी से बोलने और बबल छिपाने के लिए।
+admin	डिवाइस एडमिन
+admin_why	ज़बरन बंद होने से बचाता है। फ़ोन पर कोई नियम नहीं लगाता। हटाने से पहले इसे बंद करें।
+autostart	ऑटोस्टार्ट
+autostart_why	HyperOS, ColorOS, HarmonyOS आदि की अपनी सेटिंग होती है।
+perm_mic	माइक्रोफ़ोन
+perm_mic_why	आपको सुनने के लिए, केवल बोलते समय।
+perm_overlay	ऐप के ऊपर दिखाना
+perm_overlay_why	बबल दिखाने के लिए।
+perm_accessibility	सुलभता
+perm_accessibility_why	कीबोर्ड बदले बिना कर्सर पर लिखने के लिए।
+perm_notifications	सूचनाएँ
+perm_battery	बैटरी बिना रोक
+link_why	वैकल्पिक। डीबगिंग के लिए रखे Android के अधिकार, जो आपका फ़ोन ऐप, Shizuku या ख़ुद Open Flow उधार देता है।
+link_done	हो गया। सब अनुमतियाँ मिल गईं।
+link_failed	लिंक नहीं बना। Wi-Fi और वायरलेस डीबगिंग जाँचें।
+shizuku_missing	Shizuku इंस्टॉल नहीं है।
+shizuku_off	Shizuku इंस्टॉल है, पर रुका हुआ है।
+shizuku_ask	Shizuku आपकी सहमति का इंतज़ार कर रहा है।
+shizuku_ready	Shizuku तैयार है।
+set_up	सब सेट करें
+own_step1	डेवलपर विकल्पों में वायरलेस डीबगिंग चालू करें।
+own_step2	«पेयरिंग कोड से डिवाइस जोड़ें» छुएँ।
+own_step3	Open Flow की सूचना में छह अंक लिखें।
+own_start	शुरू करें
+pair_waiting	वायरलेस डीबगिंग कोड का इंतज़ार…
+pair_code	दिखाए गए छह अंक लिखें।
+pair_enter	कोड लिखें
+pair_working	जोड़ रहा हूँ…
+pair_refused	कोड नहीं माना गया। पेयरिंग खिड़की फिर खोलें।
+widgets_why	होम स्क्रीन पर विजेट रखने के लिए «जोड़ें» छुएँ। सबका माप बदलता है और सब थीम के साथ चलते हैं।
+widget_pin_failed	आपकी होम स्क्रीन सीधे जोड़ने नहीं देती। उसे देर तक दबाएँ, फिर «विजेट»।
+widget_last	पिछला बोला हुआ
+widget_history	इतिहास
+widget_day	आज
+widget_day_text	%1$d बार बोला\n%2$d शब्द
+widget_health	अनुमतियों की जाँच
+w_pill	बोलें, चौड़ा
+w_bubble_pill	बबल, चौड़ा
+w_bar	नियंत्रण पट्टी
+w_tune	सेटिंग पट्टी
+update_look	अपडेट खोजें
+update_auto	रोज़ जाँचें
+update_found	संस्करण %s उपलब्ध है
+update_tap	इंस्टॉल करने के लिए छुएँ।
+update_install	इंस्टॉल करें
+update_fetching	डाउनलोड हो रहा है…
+update_installing	इंस्टॉल हो रहा है…
+update_latest	आपके पास नया संस्करण है।
+update_failed	अपडेट पूरा नहीं हुआ।
+export	मेरी सेटिंग सहेजें
+export_why	सेटिंग, शैलियाँ और शब्दकोश। कुंजियाँ कभी नहीं।
+import_settings	मेरी सेटिंग लौटाएँ
+import_done	सेटिंग लौट आईं
+import_failed	यह फ़ाइल Open Flow की नहीं है।
+source_code	सोर्स कोड
+about_ai	AI की मदद से बना, खुलकर
+about_ai_text	कोड Claude ने joynix28 के साथ लिखा, जो हर बात तय करते, परखते और उसकी ज़िम्मेदारी लेते हैं।
+on_hello	आपके सभी ऐप में आपकी आवाज़ टेक्स्ट बन जाती है।
+on_perms	अनुमतियाँ
+on_perms_text	केवल माइक्रोफ़ोन ज़रूरी है। बाकी सेटिंग में बदल सकते हैं।
+on_key	एक मुफ़्त इंजन
+on_key_text	मुफ़्त कुंजी बनाएँ और यहाँ चिपकाएँ। कुंजी न हो तो कम सटीक सहारा काम करता है।
+on_gesture	आपका इशारा
+on_gesture_text	आप बबल से कैसे बात करना चाहेंगे?
+on_next	आगे
+on_done	चलिए
+about_groq	सबसे तेज़: टेक्स्ट अक्सर एक सेकंड से कम में आता है। मुफ़्त, प्रति मिनट और प्रति दिन की सीमा के साथ। “turbo” मॉडल सबसे फुर्तीला है।
+about_gemini	संदर्भ समझता है और शैली ख़ुद लगाता है, पर Groq से धीमा है। “lite” मॉडल सबसे तेज़ हैं।
+about_azure	Microsoft का आवाज़ इंजन, उसके आधिकारिक रास्ते से। F0 योजना हर महीने मुफ़्त घंटे देती है। एक मिनट तक की रिकॉर्डिंग।
+about_cloudflare	अपने कोटे में रोज़ मुफ़्त। कुंजी में खाते का ID और टोकन जुड़े होते हैं।
+about_huggingface	बिना कुंजी: Hugging Face पर OpenAI का सार्वजनिक डेमो, Whisper large के साथ। आपकी आवाज़ वहाँ भेजी जाती है। कभी-कभी व्यस्त, इसलिए सहारे के लिए बेहतर।
+about_slow	बहुत सटीक, पर तीन चरणों में काम करता है: कुछ सेकंड दें। अच्छा सहारा।
+always_copy	हर बार कॉपी भी करें
+ambient	पृष्ठभूमि की चमक
+ambient_why	पन्नों के पीछे कोमल रंग, जिन्हें काँच मोड़ता और बिखेरता है।
+auto_stop	इतनी चुप्पी के बाद अपने आप रुके
+bubble_capture_old	Android 12 या नया चाहिए।
+correct	मेरी ग़लतियाँ सुधारें
+correct_why	तेज़ बोलें या व्याकरण में चूकें, तो व्याकरण और विराम चिह्न ठीक हो जाते हैं, लहजा आपका ही रहता है। टेक्स्ट इंजन (Groq, Gemini, Mistral, OpenAI या Cloudflare) चाहिए, थोड़ा ज़्यादा समय लगता है।
+daily_limit	प्रति कुंजी प्रति दिन की संख्या
+gain_access	सुलभता फिर चालू हो जाती है
+gain_access_text	कुछ फ़ोन इसे चुपचाप बंद कर देते हैं। एक स्पर्श से लौट आती है, Android सेटिंग में जाए बिना।
+gain_hop	जहाँ मना हो वहाँ भी लिखना
+gain_hop_text	बैंक और सुरक्षित ऐप: Open Flow कीबोर्ड पल भर आपके कीबोर्ड की जगह लेता है, लिखता है, फिर आपका लौटा देता है।
+gain_keyboard	एक स्पर्श में कीबोर्ड बदलें
+gain_keyboard_text	«कीबोर्ड» विजेट आपके कीबोर्ड और बोलने वाले कीबोर्ड के बीच बिना मेनू के बदलता है।
+gain_mic	साझा माइक्रोफ़ोन
+gain_mic_text	दूसरा ऐप माइक्रोफ़ोन इस्तेमाल कर रहा हो तब भी बोलें। सिस्टम लिंक के साथ सबसे पक्का; वरना Android इसे कीबोर्ड और मज़बूत बबल को दे सकता है। कॉल के दौरान फ़ोन मना कर सकता है।
+gain_setup	सारी अनुमतियाँ एक साथ
+gain_setup_text	माइक्रोफ़ोन, बबल, सूचनाएँ, बैटरी, ऑटोस्टार्ट (Xiaomi भी) और “प्रतिबंधित सेटिंग” खोलना।
+guarded_keyboard	Open Flow कीबोर्ड
+guarded_keyboard_text	सबसे पक्का तरीका: कोई ऐप कीबोर्ड को मना नहीं कर सकता। एक ही जगह बोलें और सुधारें।
+guarded_password	पासवर्ड में कभी नहीं
+guarded_password_text	इन फ़ील्ड में बोलना बंद रहता है। बटन चलते रहते हैं।
+guarded_why	बैंक, सुरक्षित वीडियो, दफ़्तर के ऐप: कई ऐप तैरती खिड़कियाँ छिपा देते हैं। यह सब फिर भी चलता है।
+guide	गाइड फिर देखें
+guide_text	सात छोटे पाठ, असली ऐप के साथ।
+history_all	सब देखें (%d)
+hue	रंगत
+key_empty	चिपकाने को कुछ नहीं: पहले कुंजी कॉपी करें।
+key_haptics	बटन का कंपन
+key_height	बटन की ऊँचाई
+key_moved	यह कुंजी %s की है: वहीं जोड़ दी गई।
+key_paste_now	मेरी कुंजी चिपकाएँ
+key_region	Azure क्षेत्र
+key_step1	%s का पेज खोलें और मुफ़्त खाता बनाएँ।
+key_step2	कुंजी (%s) बनाएँ, कॉपी करें और यहाँ लौटें।
+key_style	बटन की सामग्री
+key_type	कुंजी हाथ से लिखें
+keys_glass	काँच
+keys_plain	बिना किनारे
+keys_solid	ठोस
+languages_all	सभी
+languages_mine	मैं बोलता हूँ
+languages_why	जो भाषाएँ बोलते हैं, उन्हें चुनें। एक भाषा: इंजन अनुमान नहीं लगाता, तेज़ और सटीक रहता है। कई भाषाएँ: वह ख़ुद पहचानता है, और निर्देश मानने वाले इंजन इन्हीं तक रहते हैं।
+link_alive	लिंक चालू, %s के ज़रिए
+link_auto	अपने आप
+link_close	काटें
+link_connect	जोड़ें
+link_cut	लिंक बंद
+link_cut_ok	मिली हुई अनुमतियाँ बनी रहती हैं। साझा माइक्रोफ़ोन को लिंक चाहिए।
+link_cut_text	अपने आप जुड़ना चालू हो तो कुछ नहीं करना।
+link_gains	आपको क्या मिलता है
+link_on	लिंक चालू
+link_phone	फ़ोन (Yet Another Dialer)
+link_shizuku	Shizuku
+link_trying	जुड़ रहा है…
+link_ways	अधिकार कौन देता है
+local_tiny	तुरंत, कम सटीक
+mixed	मैं दूसरी भाषाएँ मिलाता हूँ
+mixed_why	अंग्रेज़ी शब्द, विदेशी नाम: अपनी भाषा में, सही वर्तनी के साथ रहते हैं।
+models_live	सूची अभी-अभी सेवा से ली गई।
+need_link	सिस्टम लिंक चाहिए।
+notif_off	सूचना छिपाएँ
+notif_off_text	«बोलकर लिखना» श्रेणी बंद करें: बबल और कीबोर्ड चलते रहेंगे। Android केवल «सक्रिय ऐप» में एक पंक्ति रखता है।
+notif_tap	सूचना छूने पर
+notif_why	जब तक ऐप सुन सकता है, Android इसे ज़रूरी मानता है। इसके तीनों बटन इसे खोले बिना चलते हैं: बोलें, बबल छिपाएँ, रोकें।
+on_look	आपकी पसंद
+on_look_text	सब कुछ आपकी आँखों के सामने बदलता है।
+on_more	और यह भी
+on_more_text	यह सब सेटिंग में मिलेगा।
+on_sample	क्या हम कल नौ बजे मिलें?
+on_skip	छोड़ें
+order_handle	खिसकाएँ
+order_how	क्रम के लिए हैंडल खींचें। पहला तैयार इंजन लिखता है, बाकी ज़रूरत पर संभालते हैं। कुंजी और मॉडल के लिए पंक्ति छुएँ।
+order_speed	मापी गई गति से क्रम लगाएँ
+own_text	किसी और ऐप के बिना: Open Flow इसी फ़ोन की वायरलेस डीबगिंग से जुड़ता है।
+palette_custom	मेरा रंग
+palette_rose	गुलाबी
+phone_absent	इंस्टॉल नहीं है।
+phone_ready	हस्ताक्षर से पहचाना गया। अपना लिंक चालू होने पर उसे उधार देता है।
+phone_stranger	एक ऐप का नाम वही है, पर हस्ताक्षर नहीं: अनदेखा किया।
+preview	झलक
+provider_credit	मुफ़्त क्रेडिट
+provider_no_key	बिना कुंजी
+provider_paid	सशुल्क
+quick_link	सिस्टम लिंक
+w_link_pill	सिस्टम लिंक, विस्तार से
+replace	बदलें
+round	गोलाई
+search	खोजें
+search_settings	सेटिंग में खोजें
+sec_dictation	बोलना
+sec_look	रूप
+sec_phone	फ़ोन
+sec_yours	आपका
+set_guarded	बैंक और सुरक्षित ऐप
+set_guarded_text	जहाँ बबल छिपा हो वहाँ भी लिखें
+set_history_text	बोला हुआ खोजें, कॉपी करें, साझा करें
+set_languages	भाषाएँ और सुधार
+set_languages_text	आप क्या बोलते हैं, ग़लतियाँ, अनुवाद
+set_notification	सूचना
+set_notification_text	उसके बटन, स्पर्श, उसे छिपाना
+set_stats	आँकड़े
+set_stats_text	शब्द, बचा समय, इंजन की गति, कोटा
+share	साझा करें
+share_audio	वॉइस संदेश पढ़ें
+share_audio_text	वॉइस नोट या वीडियो Open Flow को साझा करें: वह टेक्स्ट बन जाता है।
+share_no_writer	फिर से लिखने के लिए Groq, Gemini, Mistral, OpenAI या Cloudflare की कुंजी चाहिए।
+share_rewrite	Open Flow से फिर लिखें
+share_rewrite_text	कहीं भी टेक्स्ट चुनें, फिर मेनू से शैली चुनें।
+share_unreadable	इस फ़ाइल में पढ़ने लायक आवाज़ नहीं है।
+show_all	सब दिखाएँ
+stat_engine	%d बार
+stat_engines	औसत गति
+stat_keys	कुंजियाँ
+stat_saved	लगभग इतना बचा
+stat_week	पिछले सात दिनों के शब्द
+stat_words	बोले गए शब्द
+text_size	टेक्स्ट का माप
+translate	दूसरी भाषा में लिखें
+translate_none	जो मैं बोलता हूँ
+translate_why	अपनी भाषा में बोलें, टेक्स्ट अनुवाद होकर आता है। टेक्स्ट इंजन चाहिए।
+language_spoken	बोली जाने वाली भाषा
+bubble_direct	पैनल खोले बिना लिखें
+bubble_direct_why	बबल छोटा रहता है: सुनता है, फिर कर्सर पर लिखता है। रद्द करने के लिए देर तक दबाएँ। पैनल तभी खुलता है जब टेक्स्ट न लिखा जा सके।
+style_clean	हूबहू लेखन
+style_clean_text	शब्द-दर-शब्द, विराम चिह्नों के साथ।
+style_email	दफ़्तर का ईमेल
+style_email_text	साफ़ ईमेल, भेजने के लिए तैयार।
+style_notes	व्यवस्थित नोट्स
+style_notes_text	हर पंक्ति में एक बात, बिंदुओं में।
+style_message	छोटा संदेश
+style_message_text	सहज और संक्षिप्त, चैट के लिए।
+style_code	तकनीकी और कोड
+style_code_text	सटीक शब्द, नाम और चिह्न बनाए रखता है।
+link_own	ख़ुद Open Flow
+set_link_text	फ़ोन, Shizuku या Open Flow के ज़रिए
+key_orb	बड़ा बटन
+key_marks	मेरे विराम चिह्न
+key_undo	बोला हुआ वापस लें
+key_mine	आपकी कुंजियाँ (%d)
+key_more	एक और कुंजी जोड़ें
+key_first	पहला इंजन चुनें
+key_has	%s की कुंजी पहले से है। आगे बढ़ सकते हैं।
+key_tips	कर्सर खिसकाने के लिए स्पेस बार पर उँगली फिराएँ। तीर पिछला बोला हुआ हटाता है। पहला बटन आपका कीबोर्ड लौटाता है।
+key_styles	ऊपर भाषा और शैलियाँ
+on_keyboard	बोलने का पैड
+on_keyboard_text	बोलने के लिए एक बड़ा बटन, और वाक्य पूरा करने के लिए ज़रूरी सब कुछ। हर जगह चलता है, बैंक ऐप में भी।
+bubble_capture_why_pc	आपको दिखता है, पर स्क्रीनशॉट और स्क्रीन शेयरिंग में नहीं आता।
+hotkey	कीबोर्ड शॉर्टकट
+on_hotkey	एक शॉर्टकट, हर जगह
+on_hotkey_text	किसी भी प्रोग्राम में: बोलने के लिए यह शॉर्टकट, ख़त्म करने के लिए भी यही। टेक्स्ट कर्सर पर लिखा जाता है। दूसरा चुनने के लिए क्लिक करें।
+guide_text_pc	कुछ छोटे पाठ।
+quit	Open Flow बंद करें
+drop_text	यहाँ ऑडियो या वीडियो फ़ाइल छोड़ें या क्लिक करें: वह टेक्स्ट बन जाती है।
+rewrite_text	«शैलियाँ» पेज पर टेक्स्ट चिपकाएँ: वह चुनी हुई शैली में निकलता है।
+open	खोलें
+order_title	क्रम
+link_start_shizuku	Shizuku रुका हुआ है। उसे एक बार चालू करें: Open Flow अपने आप जुड़ेगा, और Shizuku रुकने पर भी जुड़ा रहेगा।
+phone_key	आपका फ़ोन ऐप पहचाना गया, पर वह अपना लिंक केवल अपने हस्ताक्षर वाले ऐप को देता है। Open Flow का अपना हस्ताक्षर है: एक बार Shizuku या पेयरिंग इस्तेमाल करें।
+link_pair_once	नीचे एक बार पेयर करें। उसके बाद Open Flow अपने आप जुड़ता है, रीस्टार्ट के बाद भी।
+link_self	अपने आप जुड़े
+link_self_text	खुलते समय, फ़ोन चालू होने पर और अपडेट के बाद। अनुमतियाँ भी उसी समय मिल जाती हैं।
+link_paste	लिंक से लिखना
+link_paste_text	जहाँ न सुलभता लिख सके न कीबोर्ड, वहाँ टेक्स्ट चिपकाता है।
+send_after	लिखने के बाद भेजें
+send_after_text	आपकी जगह एंटर दबाता है। Open Flow कीबोर्ड या लिंक चाहिए।
+gain_alive	लौट आने वाला बबल
+gain_alive_text	Android Open Flow को बंद कर दे, तो लिंक उसे तुरंत फिर खोलता है। ज़बरन रोकना रुका ही रहता है।
+widget_look	विजेट का रूप
+widget_vivid	चटख
+w_orb	बड़ा बटन
+w_hub	डैशबोर्ड
+w_week	आपका हफ़्ता
+words_count	%d शब्द
+bubble_halo	तरल रंग
+bubble_halo_text	बोलते समय बबल के अंदर रंग बहता है।
+live_voice	साथ में फ़ोन से भी सुनें
+live_voice_text	फ़ोन का आवाज़ इंजन, आम तौर पर Google का, बोलते-बोलते टेक्स्ट दिखाता है। बिना कुंजी।
+hush	संगीत रोकें
+hush_text	बोलते समय दूसरी आवाज़ें रुकती हैं, फिर चल पड़ती हैं।
+keys_slots	%2$d में से %1$d कुंजियाँ
+keys_test_all	सब जाँचें
+keys_how	कई कुंजियाँ बारी-बारी से चलती हैं: एक की सीमा आ जाए तो अगली संभालती है। एक साथ कई चिपका सकते हैं, हर पंक्ति में एक।
+about_cohere	बिना कुंजी: Hugging Face पर Cohere का सार्वजनिक डेमो, बहुत तेज़। आपकी आवाज़ वहाँ भेजी जाती है। चौदह भाषाएँ; अपनी भाषा चुनना बेहतर है।
+about_qwen	बिना कुंजी: Hugging Face पर Qwen का सार्वजनिक डेमो, सटीक और थोड़ा धीमा। आपकी आवाज़ वहाँ भेजी जाती है।
+about_browser	न कुंजी, न खाता: Chrome में Google की या Edge में Microsoft की आवाज़ पहचान, जैसे किसी भी वेबसाइट पर। बोलते-बोलते टेक्स्ट दिखता है। आपकी आवाज़ उन्हें भेजी जाती है।
+voice_title	बिना कुंजी के शुरू करें
+voice_else	इसे छोड़ भी सकते हैं: बिना कुंजी वाले तीन और इंजन संभाल लेते हैं।
+voice_none	इस कंप्यूटर पर न Chrome है, न Edge। उनकी आवाज़ पहचान के लिए कोई एक इंस्टॉल करें।
+voice_off	ब्राउज़र चुनें: एक छोटी खिड़की खुलेगी, उसमें एक बार माइक्रोफ़ोन की अनुमति दें।
+voice_on	तैयार। छोटी खिड़की को बाकी के पीछे खुला रहने दें।
+voice_opening	खिड़की खुल रही है…
+voice_ready	सुनने को तैयार
+voice_keep	इस खिड़की को बाकी के पीछे खुला रहने दें। बाकी काम Open Flow करेगा।
+voice_allow	माइक्रोफ़ोन की अनुमति दें
+voice_allow_text	छोटी खिड़की में माइक्रोफ़ोन की अनुमति दें। बस एक बार।
+voice_no	यह ब्राउज़र सुन नहीं सकता
+voice_no_text	Open Flow में Chrome या Edge चुनें।
+web_install	होम स्क्रीन पर इंस्टॉल करें
+web_install_text	फिर Open Flow ऐप की तरह खुलेगा, बिना नेटवर्क के भी।
+web_install_apple	Safari में «शेयर» छुएँ, फिर «होम स्क्रीन में जोड़ें»। फिर Open Flow ऐप की तरह खुलेगा।
+web_install_other	ब्राउज़र के मेनू में «इंस्टॉल करें» या «होम स्क्रीन पर जोड़ें» चुनें।
+voice_web	तैयार। पहली बार बोलने पर ब्राउज़र माइक्रोफ़ोन माँगेगा।
+voice_web_no	इस ब्राउज़र में आवाज़ पहचान नहीं है। बिना कुंजी वाले दूसरे इंजन संभालते हैं।
+voice_web_about	न कुंजी, न खाता: आपके डिवाइस की अपनी आवाज़ पहचान। Chrome में Google, Edge में Microsoft, iPhone पर Apple। बोलते-बोलते टेक्स्ट दिखता है। आपकी आवाज़ उन्हें भेजी जाती है।
+on_hello_web	बोलिए, लिख गया। टेक्स्ट कॉपी है, जहाँ चाहें चिपकाएँ।
+link_need_shizuku	Shizuku इंस्टॉल करें और एक बार चालू करें: Open Flow अपने आप जुड़ेगा।

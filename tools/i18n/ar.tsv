@@ -1,0 +1,511 @@
+app_name	Open Flow
+accessibility_label	Open Flow، إدخال النص بالصوت
+accessibility_description	يكتب إملاءك عند المؤشر في التطبيق الذي تستخدمه. يجد الحقل النشط واسم التطبيق. وإذا طلبت ذلك، يراقب زر خفض الصوت كي لا تظهر الفقاعة في لقطات الشاشة. لا يُحفظ شيء.
+ime_label	لوحة إملاء Open Flow
+notification_channel_service	الإملاء
+notification_channel_results	النتائج والتحديثات
+tab_home	إملاء
+tab_providers	المحرّكات
+tab_styles	الأساليب
+tab_settings	الإعدادات
+home_subtitle	تكلّم، فيُكتب.
+home_hint	المس وتكلّم
+to_finish	بقي القليل
+bubble	الفقاعة العائمة
+bubble_why	أملِ فوق كل التطبيقات
+no_key	أضف مفتاحًا مجانيًا
+no_key_why	كل شيء يعمل دون مفتاح. مفتاح مجاني من Groq أو Gemini يجعل الإملاء أسرع وأدق.
+styles	الأساليب
+history_empty	ستظهر إملاءاتك هنا.
+history_clear	محو السجل
+quick_dictate	إملاء
+quick_bubble	الفقاعة
+quick_show	إظهار الفقاعة
+quick_hide	إخفاء الفقاعة
+quick_service	Open Flow
+quick_copy	نسخ آخر إملاء
+quick_style	الأسلوب
+quick_language	اللغة
+quick_provider	المحرّك
+quick_gesture	الإيماءة
+quick_live	الكتابة أثناء الكلام
+quick_keyboard	لوحة الإملاء
+quick_capture	لقطة شاشة نظيفة
+quick_open	فتح
+state_ready	جاهز للاستماع
+state_listening	أستمع إليك
+state_writing	أكتب…
+on	مفعّل
+off	متوقف
+finish	إنهاء
+cancel	إلغاء
+stop	إيقاف
+close	إغلاق
+retry	إعادة المحاولة
+back	رجوع
+copy	نسخ
+copied	تم النسخ
+add	إضافة
+edit	تعديل
+delete	حذف
+save	حفظ
+download	تنزيل
+up	إلى أعلى
+down	إلى أسفل
+name	الاسم
+notif_recording	المس «إنهاء» عندما تفرغ.
+notif_visible	الفقاعة على الشاشة.
+notif_hidden	الفقاعة مخفية. أملِ من هنا.
+note_written	كُتب عند المؤشر
+note_live	كُتب أثناء كلامك
+note_copied	لا حقل مفتوح: نُسخ النص
+note_partial	أُغلق الحقل: نُسخ الباقي
+note_secure	حقل محمي: نُسخ النص
+note_missing	أجزاء لم تُكتب: %d
+error_title	لم ينجح الأمر
+error_no_provider	لا محرّك جاهز. أضف مفتاحًا في «المحرّكات».
+error_silence	لم أسمع أحدًا يتكلّم.
+error_short	قصير جدًا. تكلّم ثانية على الأقل.
+error_key	يرفض %s مفتاحك. تحقّق منه في «المحرّكات».
+error_quota	انتهت حصة %s. حاول لاحقًا أو أضف محرّكًا آخر.
+error_timeout	يتأخر %s في الرد.
+error_network	لا اتصال بالإنترنت.
+error_provider	%1$s: %2$s
+error_mic_permission	اسمح بالميكروفون كي تملي.
+error_mic_busy	الميكروفون غير متاح. أغلق التطبيق الذي يستخدمه.
+need_accessibility	يتطلب إمكانية الوصول
+need_overlay	اسمح بالعرض فوق التطبيقات الأخرى.
+providers_subtitle	الأول يجيب، والتالي يتولى عند الحاجة.
+relay	التناوب
+relay_relay	واحد تلو الآخر
+relay_relay_hint	لا يبدأ التالي إلا إذا فشل السابق. الأقل استهلاكًا للحصص.
+relay_hedge	دون انتظار
+relay_hedge_hint	إذا تأخر الأول، بدأ الثاني أيضًا. أول نص يفوز.
+relay_race	سباق
+relay_race_hint	يبدأ الأولان معًا. الأسرع، لكنه الأكثر استهلاكًا للحصص.
+patience	الانتظار قبل التناوب
+provider_system	التعرّف على الكلام في الهاتف
+provider_local	Whisper على الهاتف
+provider_custom	خادمك
+provider_ready	جاهز
+provider_needs_key	يحتاج مفتاحًا
+provider_not_set	غير مُعدّ
+provider_free	مجاني
+keys_count	المفاتيح: %d
+about_aperture	دون مفتاح ولا حساب. أقل دقة: أبقه احتياطيًا.
+about_system	دون مفتاح: التعرّف على الكلام في هاتفك، وهو من Google غالبًا. يستمع أثناء كلامك، فيجهز النص فورًا تقريبًا. أندرويد 13 أو أحدث.
+about_local	لا شيء يغادر الهاتف ولا حدود. اختر لغتك في الإعدادات، والنموذج الخفيف للسرعة.
+about_custom	أي خادم متوافق مع OpenAI: whisper.cpp وLocalAI وfaster-whisper. العنوان يبدأ بـ https.
+model	النموذج
+local_base	خفيف وسريع
+local_small	متوازن
+local_turbo	الأدق
+local_impossible	يتطلب هاتفًا 64 بت وملف APK الشامل أو الخاص بأندرويد 12+.
+key_paste	ألصق مفتاحك
+key_get	الحصول على مفتاح
+key_added	أُضيف المفتاح
+key_works	المفتاح يعمل
+key_test	اختبار المفتاح
+key_resting	يستريح بعد رفض
+key_today	إملاءات اليوم: %d
+key_short	هذا المفتاح قصير جدًا.
+key_cloudflare	اكتب accountId ثم خطًا عموديًا ثم الرمز.
+key_many	تسعة مفاتيح كحد أقصى لكل محرّك.
+key_known	هذا المفتاح موجود بالفعل.
+styles_subtitle	كيف يصبح صوتك حين يُكتب.
+style_new	أسلوب جديد
+instructions	تعليمات للذكاء الاصطناعي
+style_apps	التطبيقات التي يُطبّق فيها
+dictionary	القاموس
+dictionary_why	أسماء وكلمات يخطئ فيها الذكاء الاصطناعي.
+word	الكلمة المسموعة
+word_becomes	تُكتب
+set_look	المظهر
+set_look_text	السمة والألوان والزجاج والحركة
+set_bubble_text	الشكل والإيماءة واللقطات
+set_voice	الصوت والميكروفون
+set_voice_text	الميكروفون واللغة والكتابة أثناء الكلام
+set_text	النص
+set_text_text	الترقيم والتنسيق
+set_keyboard_text	أملِ في أي مكان، حتى دون الفقاعة
+set_background	الخلفية
+set_background_text	بدء التشغيل والبطارية وإغلاق التطبيق
+set_link	الربط بالنظام
+set_widgets	الأدوات
+set_widgets_text	27 أداة ومربّعان
+set_updates	التحديثات
+set_updates_text	البحث والتثبيت
+set_about	حول التطبيق
+set_about_text	النسخ الاحتياطي والشيفرة المصدرية
+theme	السمة
+theme_system	تلقائي
+theme_dark	داكن
+theme_light	فاتح
+palette	الألوان
+palette_dynamic	الخلفية
+palette_persimmon	جمر
+palette_violet	بنفسجي
+palette_ocean	محيط
+palette_forest	غابة
+palette_gold	ذهبي
+palette_graphite	غرافيت
+glass	زجاج سائل
+glass_off	بلا
+glass_soft	ناعم
+glass_clear	صافٍ
+glass_why	على شريط التنقل الذي يتبع إصبعك. يتوقف في وضع توفير الطاقة.
+glass_old	يتطلب أندرويد 12 أو أحدث.
+motion	الحركة
+motion_expressive	حيوية
+motion_calm	هادئة
+motion_none	بلا
+haptics	الاهتزاز
+app_language	لغة التطبيق
+color	اللون
+shape	الشكل
+shape_circle	دائرة
+shape_squircle	مربّع ناعم
+shape_drop	قطرة
+icon	الأيقونة
+icon_mic	ميكروفون
+icon_spark	شرارة
+icon_wave	موجة
+icon_dot	نقطة
+size	الحجم
+opacity	العتامة
+bubble_visible	الفقاعة على الشاشة
+bubble_visible_why	عند إخفائها يستمر عمل الإشعار والأدوات ولوحة المفاتيح.
+gesture_tap	لمسة ثم لمسة
+gesture_hold	اضغط مطوّلًا وتكلّم
+bubble_snap	الالتصاق بالحافة
+bubble_capture	لا تظهر في لقطات الشاشة
+bubble_capture_why	تراها أنت، لكن أندرويد يستبعدها من اللقطات وتسجيلات الشاشة.
+bubble_reinforced	فقاعة معزّزة
+bubble_reinforced_why	تبقى ظاهرة في التطبيقات التي تخفي النوافذ العائمة. لا تكتب أبدًا في كلمة مرور.
+microphones	الميكروفونات
+microphones_why	تتبع القائمة ما توصله.
+input_builtin	مدمج
+input_wired	سماعة سلكية
+input_bluetooth	بلوتوث
+input_usb	USB
+input_line	مدخل خط
+mic_mode	معالجة الصوت
+mic_mode_why	جرّب غيرها إذا أساء الذكاء الاصطناعي فهمك.
+mic_standard	صوت
+mic_recorder	مسجّل
+mic_raw	خام
+language_auto	تلقائي
+live_why	يظهر النص أثناء كلامك، جملة بعد جملة.
+gemini_live_why	أسرع عندما يكون Gemini المحرّك الأول.
+max_duration	المدة القصوى
+punctuation	الترقيم
+capitals	أحرف كبيرة تلقائية
+spaces	مسافات تلقائية
+spoken_commands	أوامر صوتية
+spoken_commands_why	بالفرنسية فقط: «virgule» و«à la ligne»…
+french_typography	الطباعة الفرنسية
+formatting	التنسيق بالذكاء الاصطناعي
+formatting_why	يطبّق الأسلوب المختار بعد الكتابة.
+app_context	إخبار الذكاء الاصطناعي أين أكتب
+app_context_why	يُرسل اسم التطبيق فقط.
+app_styles	أساليب حسب التطبيق
+app_styles_why	يأخذ الأسلوب المرتبط بالتطبيق المفتوح.
+insert	الكتابة في الحقول
+insert_why	يجرّب التلقائي لوحة المفاتيح ثم إمكانية الوصول ثم النسخ.
+insert_auto	تلقائي
+insert_keyboard	لوحة المفاتيح
+insert_field	مباشر
+insert_paste	لصق
+keyboard_enable	تفعيل لوحة المفاتيح
+keyboard_choose	اختيار لوحة المفاتيح
+keyboard_why	الطريقة الأضمن، حتى في التطبيقات التي ترفض الفقاعات.
+keyboard_secure	كلمة مرور: الإملاء متوقف
+keyboard_switch	تبديل لوحة المفاتيح
+keyboard_space	مسافة
+keyboard_delete	حذف
+keyboard_enter	إدخال
+start_on_boot	البدء مع الهاتف
+start_on_boot_why	تعود الفقاعة بعد إعادة التشغيل.
+keep_alive	العودة إذا أغلقها النظام
+keep_alive_why	يعيد أندرويد تشغيل الفقاعة حالما يستطيع.
+battery_why	يمنع النظام من إغلاق Open Flow.
+notifications_why	للإملاء وإخفاء الفقاعة من لوحة الإشعارات.
+admin	مشرف الجهاز
+admin_why	يمنع الإغلاق القسري. لا يفرض أي قاعدة على الهاتف. أوقفه قبل إزالة التطبيق.
+autostart	التشغيل التلقائي
+autostart_why	لأنظمة HyperOS وColorOS وHarmonyOS وغيرها إعداد خاص بها.
+perm_mic	الميكروفون
+perm_mic_why	لسماعك أثناء الإملاء فقط.
+perm_overlay	العرض فوق التطبيقات
+perm_overlay_why	لإظهار الفقاعة.
+perm_accessibility	إمكانية الوصول
+perm_accessibility_why	للكتابة عند المؤشر دون تغيير لوحة المفاتيح.
+perm_notifications	الإشعارات
+perm_battery	بطارية دون قيود
+link_why	اختياري. صلاحيات يخصصها أندرويد لتصحيح الأخطاء، يعيرها لـ Open Flow تطبيق الهاتف أو Shizuku أو Open Flow نفسه.
+link_done	تم. كل شيء مسموح.
+link_failed	فشل الربط. تحقّق من Wi-Fi ومن تصحيح الأخطاء اللاسلكي.
+shizuku_missing	‏Shizuku غير مثبّت.
+shizuku_off	‏Shizuku مثبّت لكنه متوقف.
+shizuku_ask	ينتظر Shizuku موافقتك.
+shizuku_ready	‏Shizuku جاهز.
+set_up	إعداد كل شيء
+own_step1	في خيارات المطوّرين، شغّل تصحيح الأخطاء اللاسلكي.
+own_step2	المس «إقران الجهاز باستخدام رمز الإقران».
+own_step3	اكتب الأرقام الستة في إشعار Open Flow.
+own_start	ابدأ
+pair_waiting	بانتظار رمز تصحيح الأخطاء اللاسلكي…
+pair_code	اكتب الأرقام الستة المعروضة.
+pair_enter	إدخال الرمز
+pair_working	جارٍ الربط…
+pair_refused	رُفض الرمز. أعد فتح نافذة الإقران.
+widgets_why	المس «إضافة» لوضع أداة على الشاشة الرئيسية. كلها يتغيّر حجمها وتتبع السمة.
+widget_pin_failed	ترفض شاشتك الرئيسية الإضافة المباشرة. اضغط عليها مطوّلًا ثم «الأدوات».
+widget_last	آخر إملاء
+widget_history	السجل
+widget_day	اليوم
+widget_day_text	الإملاءات: %1$d\nالكلمات: %2$d
+widget_health	فحص الأذونات
+w_pill	إملاء، عريض
+w_bubble_pill	فقاعة، عريضة
+w_bar	شريط الأوامر
+w_tune	شريط الإعدادات
+update_look	البحث عن تحديث
+update_auto	التحقق يوميًا
+update_found	الإصدار %s متاح
+update_tap	المس للتثبيت.
+update_install	تثبيت
+update_fetching	جارٍ التنزيل…
+update_installing	جارٍ التثبيت…
+update_latest	لديك أحدث إصدار.
+update_failed	لم يكتمل التحديث.
+export	حفظ إعداداتي
+export_why	الإعدادات والأساليب والقاموس. لا المفاتيح أبدًا.
+import_settings	استعادة إعداداتي
+import_done	استُعيدت الإعدادات
+import_failed	هذا الملف ليس من Open Flow.
+source_code	الشيفرة المصدرية
+about_ai	صُنع بالذكاء الاصطناعي، بكل صراحة
+about_ai_text	كتب Claude الشيفرة مع joynix28 الذي يقرّر ويختبر ويتحمّل المسؤولية عن كل شيء.
+on_hello	يتحوّل صوتك إلى نص في كل تطبيقاتك.
+on_perms	الأذونات
+on_perms_text	الميكروفون وحده مطلوب. يمكنك تغيير رأيك في الإعدادات.
+on_key	محرّك مجاني
+on_key_text	أنشئ مفتاحًا مجانيًا ثم ألصقه هنا. دون مفتاح، يتولى محرّك احتياطي أقل دقة.
+on_gesture	إيماءتك
+on_gesture_text	كيف تريد التحدث إلى الفقاعة؟
+on_next	متابعة
+on_done	هيا بنا
+about_groq	الأسرع: غالبًا ما يصل النص في أقل من ثانية. مجاني مع حدود في الدقيقة واليوم. نموذج «turbo» هو الأسرع.
+about_gemini	يفهم السياق ويطبّق الأسلوب بنفسه، لكنه أبطأ من Groq. نماذج «lite» هي الأسرع.
+about_azure	محرّك الكلام من Microsoft عبر منفذه الرسمي. تمنح خطة F0 ساعات مجانية كل شهر. إملاءات حتى دقيقة واحدة.
+about_cloudflare	مجاني كل يوم ضمن حصته. يجمع المفتاح بين معرّف الحساب والرمز.
+about_huggingface	دون مفتاح: العرض العام لـ OpenAI على Hugging Face مع Whisper large. يُرسل صوتك إليه. مزدحم أحيانًا، فالأفضل أن يبقى احتياطيًا.
+about_slow	دقيق جدًا لكنه يعمل على ثلاث مراحل: انتظر بضع ثوانٍ. احتياطي جيد.
+always_copy	نسخ كل إملاء أيضًا
+ambient	توهّج الخلفية
+ambient_why	ألوان ناعمة خلف الصفحات يثنيها الزجاج وينثرها.
+auto_stop	التوقف تلقائيًا بعد صمت مدته
+bubble_capture_old	يتطلب أندرويد 12 أو أحدث.
+correct	تصحيح أخطائي
+correct_why	إذا تكلّمت بسرعة أو أخطأت في النحو، تُصحَّح القواعد والترقيم وتبقى نبرتك. يتطلب محرّك نصوص (Groq أو Gemini أو Mistral أو OpenAI أو Cloudflare) ويستغرق لحظة إضافية.
+daily_limit	الإملاءات لكل مفتاح يوميًا
+gain_access	إمكانية الوصول تعود تلقائيًا
+gain_access_text	بعض الهواتف توقفها بصمت. لمسة واحدة تعيدها دون المرور بإعدادات أندرويد.
+gain_hop	الكتابة حيث يُرفض ذلك
+gain_hop_text	البنوك والتطبيقات المحمية: تحل لوحة Open Flow محل لوحتك للحظة وتكتب ثم تعيد لوحتك.
+gain_keyboard	تبديل لوحة المفاتيح بلمسة
+gain_keyboard_text	تنقلك أداة «لوحة المفاتيح» من لوحتك إلى لوحة الإملاء دون قائمة.
+gain_mic	ميكروفون مشترك
+gain_mic_text	أملِ بينما يستخدم تطبيق آخر الميكروفون. الأضمن مع الربط بالنظام؛ وإلا فقد يسمح أندرويد بذلك للوحة المفاتيح وللفقاعة المعزّزة. أثناء المكالمة قد يرفض هاتفك.
+gain_setup	كل الأذونات دفعة واحدة
+gain_setup_text	الميكروفون والفقاعة والإشعارات والبطارية والتشغيل التلقائي (بما فيه Xiaomi) وفتح «الإعدادات المقيّدة».
+guarded_keyboard	لوحة مفاتيح Open Flow
+guarded_keyboard_text	الطريقة الأضمن: لا يستطيع التطبيق رفض لوحة مفاتيح. أملِ وصحّح في المكان نفسه.
+guarded_password	أبدًا في كلمة مرور
+guarded_password_text	يبقى الإملاء متوقفًا في هذه الحقول. المفاتيح تعمل.
+guarded_why	البنوك والفيديو المحمي وتطبيقات العمل: كثير منها يخفي النوافذ العائمة. إليك ما يبقى يعمل.
+guide	مشاهدة الدليل مجددًا
+guide_text	سبعة دروس قصيرة مع التطبيق الحقيقي.
+history_all	عرض الكل (%d)
+hue	درجة اللون
+key_empty	لا شيء للصق: انسخ المفتاح أولًا.
+key_haptics	اهتزاز المفاتيح
+key_height	ارتفاع المفاتيح
+key_moved	هذا المفتاح من %s: أُضيف هناك.
+key_paste_now	لصق مفتاحي
+key_region	منطقة Azure
+key_step1	افتح صفحة %s وأنشئ حسابًا مجانيًا.
+key_step2	أنشئ مفتاحًا (%s) وانسخه ثم عد إلى هنا.
+key_style	مظهر المفاتيح
+key_type	كتابة المفتاح يدويًا
+keys_glass	زجاج
+keys_plain	بلا إطار
+keys_solid	مصمت
+languages_all	الكل
+languages_mine	أتكلّم
+languages_why	حدّد ما تتكلّمه. لغة واحدة: لا يخمّن المحرّك، فيكون أسرع وأدق. عدة لغات: يتعرّف عليها بنفسه، وتلتزم بها المحرّكات التي تتبع التعليمات.
+link_alive	الربط نشط عبر %s
+link_auto	تلقائي
+link_close	قطع الربط
+link_connect	ربط
+link_cut	الربط مقطوع
+link_cut_ok	تبقى الأذونات الممنوحة. أما الميكروفون المشترك فينتظر الربط.
+link_cut_text	لا شيء عليك فعله إذا كان الربط تلقائيًا.
+link_gains	ما الذي تكسبه
+link_on	الربط نشط
+link_phone	الهاتف (Yet Another Dialer)
+link_shizuku	Shizuku
+link_trying	جارٍ الربط…
+link_ways	من يعير الصلاحيات
+local_tiny	فوري، أقل دقة
+mixed	أخلط لغات أخرى
+mixed_why	كلمات إنجليزية أو اسم أجنبي: تبقى بلغتها ومكتوبة بشكل صحيح.
+models_live	جُلبت القائمة للتو من الخدمة.
+need_link	يتطلب الربط بالنظام.
+notif_off	إخفاء الإشعار
+notif_off_text	أوقف فئة «الإملاء»: تستمر الفقاعة ولوحة المفاتيح في العمل. يبقي أندرويد سطرًا واحدًا في «التطبيقات النشطة».
+notif_tap	عند لمس الإشعار
+notif_why	يفرضه أندرويد ما دام التطبيق يستطيع الاستماع. أزراره الثلاثة تعمل دون فتحه: إملاء، إخفاء الفقاعة، إيقاف.
+on_look	على ذوقك
+on_look_text	كل شيء يتغيّر أمام عينيك.
+on_more	وأيضًا
+on_more_text	ستجد كل هذا في الإعدادات.
+on_sample	هل نلتقي غدًا في التاسعة؟
+on_skip	تخطّي
+order_handle	نقل
+order_how	اسحب المقبض للترتيب. أول محرّك جاهز يكتب، والبقية تتولى عند الحاجة. المس سطرًا لمفتاحه ونموذجه.
+order_speed	ترتيب حسب السرعة المقيسة
+own_text	دون تطبيق آخر: يتصل Open Flow بتصحيح الأخطاء اللاسلكي في هذا الهاتف.
+palette_custom	لوني الخاص
+palette_rose	وردي
+phone_absent	غير مثبّت.
+phone_ready	عُرف بتوقيعه. يعير ربطه عندما يكون نشطًا لديه.
+phone_stranger	تطبيق يحمل اسمه لا توقيعه: تم تجاهله.
+preview	معاينة
+provider_credit	رصيد مجاني
+provider_no_key	دون مفتاح
+provider_paid	مدفوع
+quick_link	الربط بالنظام
+w_link_pill	الربط بالنظام، مفصّل
+replace	استبدال
+round	الاستدارة
+search	بحث
+search_settings	البحث في الإعدادات
+sec_dictation	الإملاء
+sec_look	المظهر
+sec_phone	الهاتف
+sec_yours	لك
+set_guarded	البنوك والتطبيقات المحمية
+set_guarded_text	الكتابة حتى حيث تُخفى الفقاعة
+set_history_text	البحث عن إملاء ونسخه ومشاركته
+set_languages	اللغات والتصحيح
+set_languages_text	ما تتكلّمه والأخطاء والترجمة
+set_notification	الإشعار
+set_notification_text	أزراره ولمسه وإخفاؤه
+set_stats	الأرقام
+set_stats_text	الكلمات والوقت الموفَّر وسرعة المحرّكات والحصص
+share	مشاركة
+share_audio	قراءة رسالة صوتية
+share_audio_text	شارك رسالة صوتية أو فيديو مع Open Flow: يتحوّل إلى نص.
+share_no_writer	تحتاج إعادة الكتابة إلى مفتاح Groq أو Gemini أو Mistral أو OpenAI أو Cloudflare.
+share_rewrite	إعادة الكتابة بـ Open Flow
+share_rewrite_text	حدّد نصًا في أي مكان ثم اختر أسلوبًا من القائمة.
+share_unreadable	لا صوت مقروء في هذا الملف.
+show_all	عرض الكل
+stat_engine	الإملاءات: %d
+stat_engines	متوسط السرعة
+stat_keys	المفاتيح
+stat_saved	وقت موفَّر تقريبًا
+stat_week	الكلمات في آخر سبعة أيام
+stat_words	كلمة مُملاة
+text_size	حجم النص
+translate	الكتابة بلغة أخرى
+translate_none	اللغة التي أتكلّمها
+translate_why	تكلّم بلغتك ويصل النص مترجمًا. يتطلب محرّك نصوص.
+language_spoken	اللغة المنطوقة
+bubble_direct	الكتابة دون فتح لوحة
+bubble_direct_why	تبقى الفقاعة صغيرة: تستمع ثم تكتب عند المؤشر. اضغط مطوّلًا للإلغاء. لا تُفتح لوحة إلا إذا تعذّرت كتابة النص.
+style_clean	إملاء أمين
+style_clean_text	كلمة بكلمة مع الترقيم.
+style_email	بريد عمل
+style_email_text	رسالة واضحة جاهزة للإرسال.
+style_notes	ملاحظات منظّمة
+style_notes_text	فكرة في كل سطر، في نقاط.
+style_message	رسالة قصيرة
+style_message_text	طبيعية وموجزة للمحادثات.
+style_code	تقني وشيفرة
+style_code_text	يحافظ على المصطلحات والأسماء والرموز بدقة.
+link_own	Open Flow نفسه
+set_link_text	عبر الهاتف أو Shizuku أو Open Flow
+key_orb	زر كبير
+key_marks	علامات ترقيمي
+key_undo	التراجع عن الإملاء
+key_mine	مفاتيحك (%d)
+key_more	إضافة مفتاح آخر
+key_first	اختر محرّكك الأول
+key_has	لدى %s مفتاح بالفعل. يمكنك المتابعة.
+key_tips	مرّر على مفتاح المسافة لتحريك المؤشر. يزيل السهم آخر إملاء. يعيد الزر الأول لوحة مفاتيحك.
+key_styles	اللغة والأساليب في الأعلى
+on_keyboard	لوحة الإملاء
+on_keyboard_text	زر كبير واحد للكلام، وكل ما يلزم لإنهاء الجملة. تعمل في كل مكان، حتى في تطبيق بنكي.
+bubble_capture_why_pc	تراها أنت، لكنها لا تظهر في اللقطات ولا في مشاركة الشاشة.
+hotkey	اختصار لوحة المفاتيح
+on_hotkey	اختصار واحد في كل مكان
+on_hotkey_text	في أي برنامج: هذا الاختصار للكلام، ونفسه للإنهاء. يُكتب النص عند المؤشر. انقر لاختيار غيره.
+guide_text_pc	بضعة دروس قصيرة.
+quit	إنهاء Open Flow
+drop_text	أفلت ملف صوت أو فيديو هنا أو انقر: يتحوّل إلى نص.
+rewrite_text	ألصق نصًا في صفحة «الأساليب»: يخرج بالأسلوب المختار.
+open	فتح
+order_title	الترتيب
+link_start_shizuku	‏Shizuku متوقف. شغّله مرة واحدة: سيرتبط Open Flow تلقائيًا ويبقى مرتبطًا حتى إذا توقف Shizuku.
+phone_key	عُرف تطبيق الهاتف لديك، لكنه لا يعير ربطه إلا للتطبيقات التي تحمل توقيعه. ولـ Open Flow توقيعه الخاص: استخدم Shizuku أو الإقران مرة واحدة.
+link_pair_once	أقرن مرة واحدة في الأسفل. بعدها يرتبط Open Flow تلقائيًا، حتى بعد إعادة التشغيل.
+link_self	الارتباط تلقائيًا
+link_self_text	عند الفتح وعند تشغيل الهاتف وبعد التحديث. تُمنح الأذونات في الوقت نفسه.
+link_paste	الكتابة عبر الربط
+link_paste_text	يلصق النص حيث لم تستطع إمكانية الوصول ولا لوحة المفاتيح الكتابة.
+send_after	الإرسال بعد الكتابة
+send_after_text	يضغط «إدخال» نيابة عنك. يتطلب لوحة Open Flow أو الربط.
+gain_alive	فقاعة تعود
+gain_alive_text	إذا أغلق أندرويد Open Flow، يعيد الربط فتحه فورًا. الإيقاف القسري يبقى إيقافًا.
+widget_look	مظهر الأدوات
+widget_vivid	زاهٍ
+w_orb	زر كبير
+w_hub	لوحة التحكم
+w_week	أسبوعك
+words_count	الكلمات: %d
+bubble_halo	لون سائل
+bubble_halo_text	ينساب اللون داخل الفقاعة أثناء كلامك.
+live_voice	الاستماع بالهاتف في الوقت نفسه
+live_voice_text	يُظهر محرّك الكلام في الهاتف، وهو من Google غالبًا، النص أثناء كلامك. دون مفتاح.
+hush	إيقاف الموسيقى مؤقتًا
+hush_text	تتوقف الأصوات الأخرى أثناء الإملاء ثم تُستأنف.
+keys_slots	المفاتيح: %1$d من %2$d
+keys_test_all	اختبار الكل
+keys_how	تتناوب المفاتيح: عندما يبلغ أحدها حدّه يحل التالي محله. يمكنك لصق عدة مفاتيح دفعة واحدة، واحد في كل سطر.
+about_cohere	دون مفتاح: العرض العام لـ Cohere على Hugging Face، سريع جدًا. يُرسل صوتك إليه. أربع عشرة لغة؛ يُفضّل اختيار لغتك.
+about_qwen	دون مفتاح: العرض العام لـ Qwen على Hugging Face، دقيق وأبطأ قليلًا. يُرسل صوتك إليه.
+about_browser	دون مفتاح ولا حساب: صوت Google في Chrome أو صوت Microsoft في Edge، كما في أي موقع. يظهر النص أثناء كلامك. يُرسل صوتك إليهما.
+voice_title	ابدأ دون مفتاح
+voice_else	يمكنك التخطّي أيضًا: تتولى ثلاثة محرّكات أخرى دون مفتاح.
+voice_none	لا يوجد Chrome ولا Edge على هذا الحاسوب. ثبّت أحدهما لاستخدام صوته.
+voice_off	اختر متصفحًا: تُفتح نافذة صغيرة وتسمح بالميكروفون مرة واحدة.
+voice_on	جاهز. اترك النافذة الصغيرة مفتوحة خلف النوافذ الأخرى.
+voice_opening	جارٍ فتح النافذة…
+voice_ready	جاهز للاستماع
+voice_keep	اترك هذه النافذة مفتوحة خلف النوافذ الأخرى. يتولى Open Flow الباقي.
+voice_allow	السماح بالميكروفون
+voice_allow_text	في النافذة الصغيرة، اسمح بالميكروفون. مرة واحدة فقط.
+voice_no	هذا المتصفح لا يستطيع الاستماع
+voice_no_text	اختر Chrome أو Edge في Open Flow.
+web_install	التثبيت على الشاشة الرئيسية
+web_install_text	سيُفتح Open Flow عندها كتطبيق، حتى دون شبكة.
+web_install_apple	في Safari، المس «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». سيُفتح Open Flow عندها كتطبيق.
+web_install_other	في قائمة المتصفح، اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».
+voice_web	جاهز. سيطلب المتصفح الميكروفون عند أول إملاء.
+voice_web_no	لا يتعرّف هذا المتصفح على الكلام. تتولى المحرّكات الأخرى دون مفتاح.
+voice_web_about	دون مفتاح ولا حساب: التعرّف على الكلام في جهازك. Google في Chrome وMicrosoft في Edge وApple على iPhone. يظهر النص أثناء كلامك. يُرسل صوتك إليها.
+on_hello_web	تكلّم، فيُكتب. النص منسوخ وجاهز للصق حيث تشاء.
+link_need_shizuku	ثبّت Shizuku وشغّله مرة واحدة: سيرتبط Open Flow تلقائيًا.

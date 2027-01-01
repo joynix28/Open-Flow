@@ -55,7 +55,13 @@ def seek(word):
         if p or find("Colour", "Shape", "Icon", "Size", "Opacity", "Gesture", "Bubble on screen"): sh(f"input swipe {W // 2} {H * 3 // 5} {W // 2} {H * 2 // 5} 500")
         time.sleep(1)
     shot("echec"); fail(f"réglage introuvable : {word}")
-def shot(name): (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+def shot(name):
+    # Une capture toute noire : le processeur graphique simulé n'a pas encore fini de dessiner.
+    for n in range(6):
+        png = adb("exec-out", "screencap", "-p", binary=True)
+        if len(png) > 40_000: break
+        print("capture noire :", name); time.sleep(3)
+    (OUT / f"{name}.png").write_bytes(png)
 def fail(why):
     (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-t", "3000")); sys.exit("ÉCHEC : " + why)
 def alive(where):
@@ -162,10 +168,10 @@ sh("input keyevent BACK"); sh("input keyevent BACK")
 # Une langue latine, une langue écrite de droite à gauche.
 if sdk >= 33:
     sh("cmd uimode night no")
-    for lang in ("fr-FR", "ar"):
+    for lang in ("fr-FR", "ar", "hi", "zh", "ru"):
         sh(f"cmd locale set-app-locales {PKG} --locales {lang}"); sh(f"am force-stop {PKG}"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3)
         n = lang[:2]; shot(f"{n}-accueil")
-        for p in ("bubble",) if n == "ar" else ("look", "bubble", "keyboard", "languages", "link", "guarded", "widgets"): page(p); (OUT / f"set-{p}.png").rename(OUT / f"{n}-{p}.png")
+        for p in ("bubble",) if n != "fr" else ("look", "bubble", "keyboard", "languages", "link", "guarded", "widgets"): page(p); (OUT / f"set-{p}.png").rename(OUT / f"{n}-{p}.png")
         if n == "fr":
             tab("Moteurs"); shot("fr-moteurs"); tap("Groq Whisper"); time.sleep(1); shot("fr-groq")
             for t, k in (("yes", "nuit"),): sh(f"cmd uimode night {t}"); time.sleep(2); shot(f"fr-moteurs-{k}"); page("look"); (OUT / "set-look.png").rename(OUT / f"fr-look-{k}.png"); sh("cmd uimode night no")
