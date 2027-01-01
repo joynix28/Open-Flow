@@ -63,33 +63,16 @@ fn pick_device(wanted: &str) -> Result<cpal::Device, String> {
         // de bloquer la dictée. L'interface peut le signaler via la liste.
     }
     host.default_input_device().ok_or_else(|| {
-        "Aucun microphone détecté. Branche un micro (ou active celui de \
-         l'ordinateur), puis réessaie."
-            .to_string()
+        "error_no_mic|".to_string()
     })
 }
 
-/// Traduit une erreur cpal en message humain avec l'action à faire.
+/// Une erreur du système sonore, sous le nom que l'interface sait traduire.
 fn human_error(context: &str, err: &dyn std::fmt::Display) -> String {
     let raw = err.to_string();
+    eprintln!("[micro] {context} : {raw}");
     let lower = raw.to_lowercase();
-    if lower.contains("access")
-        || lower.contains("denied")
-        || lower.contains("permission")
-        || lower.contains("0x80070005")
-    {
-        return format!(
-            "Accès au micro refusé par le système. Autorise Open Flow dans \
-             les réglages de confidentialité du micro, puis réessaie. ({raw})"
-        );
-    }
-    if lower.contains("not available") || lower.contains("no device") || lower.contains("invalid device") {
-        return format!(
-            "Micro introuvable ou déjà utilisé par une autre application. \
-             Ferme l'application qui l'utilise, ou choisis un autre micro. ({raw})"
-        );
-    }
-    format!("{context} : {raw}")
+    if ["access", "denied", "permission", "0x80070005"].iter().any(|w| lower.contains(w)) { "error_mic_permission|" } else { "error_mic_busy|" }.into()
 }
 
 pub struct Capture {
@@ -200,10 +183,7 @@ impl Capture {
             Err(_) => {
                 self.stop.store(true, Ordering::SeqCst);
                 let _ = handle.join();
-                Err("Le micro n'a pas répondu. Si Windows affiche une demande \
-                     d'autorisation, accepte-la ; sinon vérifie les réglages \
-                     de confidentialité du micro."
-                    .into())
+Err("error_mic_permission|".into()))
             }
         }
     }

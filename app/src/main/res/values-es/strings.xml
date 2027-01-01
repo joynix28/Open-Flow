@@ -600,4 +600,6 @@
     <string name="allow">Permitir</string>
     <string name="error_hotkey">%s ya lo usa otro programa. Elige otro.</string>
     <string name="wayland_hotkey">En Wayland, tu escritorio gestiona los atajos. En sus ajustes de teclado, añade uno con este comando:</string>
+    <string name="error_no_mic">No hay micrófono. Conecta uno y vuelve a intentarlo.</string>
+    <string name="error_hotkey_key">Mantén Ctrl, Alt o Mayús con otra tecla.</string>
 </resources>

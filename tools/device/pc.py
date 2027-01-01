@@ -26,7 +26,9 @@ def main():
         elif OS == "Darwin": run(["screencapture", "-x", p])
         else: run(["powershell", "-Command", f"Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('{p}')"])
     log = open(OUT / "sortie.txt", "w")
-    app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(14); shot("1-ouverte")
+    app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(14)
+    if OS == "Linux": run("timeout 45 xdotool search --sync --onlyvisible --name 'Open Flow'"); time.sleep(3)
+    shot("1-ouverte")
     if app.poll() is not None: bad.append(f"fermée au lancement ({app.returncode})"); return
     print("ouverte, mémoire :", run(f"ps -o rss= -p {app.pid}").strip() if OS != "Windows" else run(f'tasklist /FI "PID eq {app.pid}" /FO CSV /NH').strip())
     # Relancer ne crée pas une seconde application : la première répond.
@@ -53,11 +55,15 @@ def main():
         run([EXE, "--dictate"]); time.sleep(2); shot("7-commande"); run([EXE, "--dictate"]); time.sleep(5)
     if OS == "Windows":
         keys = "Add-Type -Name K -Namespace W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b,byte s,int f,int e);'; "
-        run(["powershell", "-Command", "Start-Process notepad"]); time.sleep(4)
+        run(["powershell", "-Command", "Start-Process notepad.exe"]); time.sleep(4)
         run(["powershell", "-Command", keys + "foreach($k in 17,18,32){[W.K]::keybd_event($k,0,0,0)}; Start-Sleep 2; foreach($k in 32,18,17){[W.K]::keybd_event($k,0,2,0)}"]); time.sleep(2); shot("2-raccourci")
     app.terminate(); time.sleep(2)
     # Allure choisie dans l'atelier, en sombre, et le premier lancement.
-    write(theme="dark", motif="lava", form="flower", colors=["#18b26b", "#0b4b33", "#b8f55a"], bubble_enabled=True); app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(10); shot("8-atelier"); app.terminate(); time.sleep(2)
-    write(onboarding_done=False, guide=0); app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(10); shot("9-premier-lancement"); app.terminate()
+    write(theme="dark", motif="lava", form="flower", colors=["#18b26b", "#0b4b33", "#b8f55a"], bubble_enabled=True); app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(10)
+    if OS == "Linux": run("timeout 45 xdotool search --sync --onlyvisible --name 'Open Flow'"); time.sleep(3)
+    shot("8-atelier"); app.terminate(); time.sleep(2)
+    write(onboarding_done=False, guide=0); app = subprocess.Popen([EXE], stdout=log, stderr=log); time.sleep(10)
+    if OS == "Linux": run("timeout 45 xdotool search --sync --onlyvisible --name 'Open Flow'"); time.sleep(3)
+    shot("9-premier-lancement"); app.terminate()
 main()
 print("ÉCHEC : " + ", ".join(bad) if bad else "Tout va bien."); sys.exit(bool(bad))

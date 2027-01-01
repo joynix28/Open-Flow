@@ -41,9 +41,11 @@ Dans l'Union européenne, AltStore PAL installe des applications sans limite de 
 
 ## Le fichier web
 
-1. Téléchargez `web.html` sur la [page de la dernière version](https://github.com/joynix28/Open-Flow/releases/latest).
-2. Sur un ordinateur ou un téléphone Android, ouvrez-le dans Chrome ou Edge.
-3. Sur iPhone, l'application Fichiers ne fait que le montrer. Il faut une adresse en https : placez le contenu de `web.zip` sur n'importe quel hébergement gratuit de pages, ouvrez l'adresse dans Safari, puis *Partager*, *Sur l'écran d'accueil*.
+1. Ouvrez [la version en ligne](https://joynix28.github.io/Open-Flow/app/) dans Safari.
+2. Touchez *Partager*, puis *Sur l'écran d'accueil*.
+3. Autorisez le micro à la première dictée.
+
+Sur un ordinateur, `web.html` marche aussi : c'est un seul fichier, à garder où vous voulez, sur la [page de la dernière version](https://github.com/joynix28/Open-Flow/releases/latest).
 
 ## Si ça coince
 

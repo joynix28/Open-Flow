@@ -47,6 +47,28 @@ pub static HOTKEY_OK: AtomicBool = AtomicBool::new(false);
 /// Génération du dernier déplacement de la bulle (sauvegarde différée).
 static BUBBLE_MOVE_GEN: AtomicU64 = AtomicU64::new(0);
 
+/// La barre de titre suit le thème choisi.
+pub fn theme(name: &str) -> Option<tauri::Theme> {
+    match name {
+        "dark" => Some(tauri::Theme::Dark),
+        "light" => Some(tauri::Theme::Light),
+        _ => None,
+    }
+}
+
+/// Sur un petit écran, la fenêtre se réduit pour tenir au-dessus de la barre des tâches.
+fn fit(w: &tauri::WebviewWindow) {
+    if let Ok(Some(m)) = w.current_monitor() {
+        let (s, z) = (m.size(), m.scale_factor());
+        let (wide, tall) = (s.width as f64 / z, s.height as f64 / z);
+        if wide < 1030.0 || tall < 830.0 {
+            let _ = w.set_min_size(Some(tauri::LogicalSize::new(480.0, 420.0)));
+            let _ = w.set_size(tauri::LogicalSize::new((wide - 60.0).clamp(480.0, 980.0), (tall - 120.0).clamp(420.0, 720.0)));
+            let _ = w.center();
+        }
+    }
+}
+
 pub fn show_main(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -186,6 +208,7 @@ fn main() {
             }
             commands::normalize(&mut loaded);
             let show_bubble = loaded.bubble_enabled && loaded.onboarding_done;
+            let title = theme(&loaded.theme);
             let always_on_top = loaded.always_on_top;
             let hide_on_capture = loaded.hide_on_capture;
             if let Ok(mut guard) = app.state::<AppState>().settings.lock() {
@@ -194,6 +217,8 @@ fn main() {
 
             if let Some(main) = app.get_webview_window("main") {
                 let _ = main.set_always_on_top(always_on_top);
+                let _ = main.set_theme(title);
+                fit(&main);
             }
             if let Some(bubble) = app.get_webview_window("bubble") {
                 if let Some(pos) = store::load_bubble_pos() {
@@ -266,6 +291,7 @@ fn main() {
             commands::open_mic_settings,
             commands::open_data_folder,
             commands::set_autostart,
+            commands::trace,
             commands::tray_words,
             commands::notify,
             commands::access,

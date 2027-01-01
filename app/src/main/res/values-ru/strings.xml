@@ -600,4 +600,6 @@
     <string name="allow">Разрешить</string>
     <string name="error_hotkey">%s уже занято другой программой. Выберите другое.</string>
     <string name="wayland_hotkey">В Wayland сочетаниями управляет рабочий стол. Добавьте в его настройках клавиатуры сочетание с этой командой:</string>
+    <string name="error_no_mic">Микрофон не найден. Подключите его и попробуйте снова.</string>
+    <string name="error_hotkey_key">Удерживайте Ctrl, Alt или Shift вместе с другой клавишей.</string>
 </resources>

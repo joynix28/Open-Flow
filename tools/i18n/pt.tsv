@@ -597,3 +597,5 @@ ready_ok	Pronto
 allow	Permitir
 error_hotkey	%s já é usado por outro programa. Escolha outro.
 wayland_hotkey	No Wayland, o ambiente de trabalho gere os atalhos. Nas definições do teclado, adicione um com este comando:
+error_no_mic	Nenhum microfone encontrado. Ligue um e tente de novo.
+error_hotkey_key	Mantenha Ctrl, Alt ou Shift com outra tecla.

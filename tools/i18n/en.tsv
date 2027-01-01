@@ -597,3 +597,5 @@ ready_ok	Ready
 allow	Allow
 error_hotkey	%s is already used by another program. Choose another one.
 wayland_hotkey	On Wayland your desktop owns the shortcuts. In its keyboard settings, add one with this command:
+error_no_mic	No microphone found. Plug one in, then try again.
+error_hotkey_key	Hold Ctrl, Alt or Shift with another key.

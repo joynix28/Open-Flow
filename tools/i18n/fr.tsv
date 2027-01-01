@@ -597,3 +597,5 @@ ready_ok	Prêt
 allow	Autoriser
 error_hotkey	%s est déjà pris par un autre logiciel. Choisissez-en un autre.
 wayland_hotkey	Sous Wayland, c’est votre bureau qui tient les raccourcis. Dans ses réglages du clavier, ajoutez-en un avec cette commande :
+error_no_mic	Aucun micro trouvé. Branchez-en un, puis réessayez.
+error_hotkey_key	Gardez Ctrl, Alt ou Maj enfoncée avec une autre touche.

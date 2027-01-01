@@ -600,4 +600,6 @@
     <string name="allow">अनुमति दें</string>
     <string name="error_hotkey">%s दूसरे प्रोग्राम में इस्तेमाल हो रहा है। कोई और चुनें।</string>
     <string name="wayland_hotkey">Wayland में शॉर्टकट डेस्कटॉप संभालता है। उसकी कीबोर्ड सेटिंग में इस कमांड के साथ एक जोड़ें:</string>
+    <string name="error_no_mic">कोई माइक नहीं मिला। एक लगाएँ और फिर कोशिश करें।</string>
+    <string name="error_hotkey_key">Ctrl, Alt या Shift को किसी दूसरी कुंजी के साथ दबाएँ।</string>
 </resources>

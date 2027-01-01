@@ -600,4 +600,6 @@
     <string name="allow">Permitir</string>
     <string name="error_hotkey">%s já é usado por outro programa. Escolha outro.</string>
     <string name="wayland_hotkey">No Wayland, o ambiente de trabalho gere os atalhos. Nas definições do teclado, adicione um com este comando:</string>
+    <string name="error_no_mic">Nenhum microfone encontrado. Ligue um e tente de novo.</string>
+    <string name="error_hotkey_key">Mantenha Ctrl, Alt ou Shift com outra tecla.</string>
 </resources>

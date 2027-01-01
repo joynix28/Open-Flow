@@ -567,7 +567,7 @@ let brush;
 function swatch(more, text, on, pick) {
   const c = el("canvas", { width: 128, height: 128 }), o = { ...look(), colors: inks(), ...more };
   (brush ??= Drop(sample, true))({ ...o, time: 7.3, level: 0.3, energy: 1 });
-  c.getContext("2d").drawImage(sample, 0, 0); c.style.clipPath = clipOf(o.form);
+  c.getContext("2d").drawImage(brush.canvas, 0, 0); c.style.clipPath = clipOf(o.form);
   return el("button", { className: "swatch", attrs: { "aria-pressed": on }, onclick: pick }, c, el("small", { textContent: text }));
 }
 const hex = (v) => `#${v.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("")}`;
@@ -668,7 +668,7 @@ function micHelp(page) {
   box.onclose = () => box.remove();
   document.body.append(box); box.showModal();
 }
-const HOME = "https://joynix28.github.io/Open-Flow/";
+const HOME = "https://joynix28.github.io/Open-Flow/app/";
 
 // ── Le guide ───────────────────────────────────────────────────────────────
 const GUIDE = 2;

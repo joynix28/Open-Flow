@@ -597,3 +597,5 @@ ready_ok	Listo
 allow	Permitir
 error_hotkey	%s ya lo usa otro programa. Elige otro.
 wayland_hotkey	En Wayland, tu escritorio gestiona los atajos. En sus ajustes de teclado, añade uno con este comando:
+error_no_mic	No hay micrófono. Conecta uno y vuelve a intentarlo.
+error_hotkey_key	Mantén Ctrl, Alt o Mayús con otra tecla.

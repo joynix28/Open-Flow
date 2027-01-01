@@ -65,6 +65,7 @@ def shot(name):
 def fail(why):
     (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-t", "3000")); sys.exit("ÉCHEC : " + why)
 def alive(where):
+    if "isn't responding" in dump(): shot("echec"); print(sh("dumpsys activity lastanr | head -60")); fail("bloquée : " + where)
     log = adb("logcat", "-d", "-b", "crash")
     if PKG in log: print(log[-6000:]); fail("plantage : " + where)
 def page(name): sh(f"am start -n {PKG}/.MainActivity --es page {name}"); time.sleep(2); shot(f"set-{name}"); alive(name)
@@ -98,6 +99,8 @@ tab("Engines"); shot("04-moteurs"); tab("Styles"); shot("05-styles"); tab("Setti
 sh("settings put global sysui_demo_allowed 1"); [sh(f"am broadcast -a com.android.systemui.demo -e command {c}") for c in ("enter", "clock -e hhmm 0930", "notifications -e visible false", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4")]
 for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
 # L'atelier : chaque établi, une allure au hasard, une icône dessinée puis posée sur l'écran d'accueil.
+# Android 9 n'arrive pas à lire un écran qui bouge : les animations y sont coupées le temps de la visite.
+if sdk < 31: sh("settings put global animator_duration_scale 0"); sh(f"am force-stop {PKG}")
 page("studio"); time.sleep(3); shot("st-1-pastille")
 if "FATAL liquide" in adb("logcat", "-d", "-s", "OpenFlowLiquid"): print(adb("logcat", "-d", "-s", "OpenFlowLiquid")); fail("le liquide ne se compile pas")
 for n in range(2): tap("Surprise me"); time.sleep(1.5); shot(f"st-2-hasard-{n + 1}"); alive("hasard")
@@ -106,6 +109,7 @@ shot("st-3-bas"); tap("Button"); time.sleep(1.5); shot("st-4-bouton"); alive("bo
 tap("Shortcuts"); tap("New icon"); tap("Surprise me"); time.sleep(1.5); shot("st-5-icone"); tap("Put on the home screen"); time.sleep(2.5); shot("st-6-pose"); alive("icône")
 tap("Add to home screen", "Add automatically", "Add to Home screen", "ADD AUTOMATICALLY", "Add", must=False); time.sleep(1.5)
 page("studio"); tap("Widgets"); time.sleep(2); shot("st-7-widgets"); alive("atelier"); tap("Back to the original look"); tap("Floating bubble"); tap("Back to the original look")
+if sdk < 31: sh("settings put global animator_duration_scale 1"); sh(f"am force-stop {PKG}"); page("look")
 # Le doigt posé sur la barre et tiré : la goutte doit suivre.
 drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 3200"])
 time.sleep(1.9); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
@@ -185,4 +189,10 @@ if sdk >= 33:
             tab("Moteurs"); shot("fr-moteurs"); tap("Groq Whisper"); time.sleep(1); shot("fr-groq")
             for t, k in (("yes", "nuit"),): sh(f"cmd uimode night {t}"); time.sleep(2); shot(f"fr-moteurs-{k}"); page("look"); (OUT / "set-look.png").rename(OUT / f"fr-look-{k}.png"); sh("cmd uimode night no")
         alive(lang)
+    # Les écrans du site : quatre pages, clair et sombre, français et anglais.
+    for lang, engines, settings in (("fr", "Moteurs", "Réglages"), ("en", "Engines", "Settings")):
+        sh(f"cmd locale set-app-locales {PKG} --locales {lang}")
+        for night in ("", "-nuit"):
+            sh(f"cmd uimode night {'yes' if night else 'no'}"); sh(f"am force-stop {PKG}"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(4); shot(f"site-{lang}-1{night}")
+            tab(engines); shot(f"site-{lang}-2{night}"); tab(settings); shot(f"site-{lang}-4{night}"); page("studio"); time.sleep(2); (OUT / "set-studio.png").unlink(); shot(f"site-{lang}-3{night}"); alive("site")
 print("Tout va bien.")

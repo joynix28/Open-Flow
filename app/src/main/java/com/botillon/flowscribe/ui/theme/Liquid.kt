@@ -31,7 +31,8 @@ fun rememberFlow(lively: Boolean, idle: Boolean, pace: Float = LocalLook.current
     val saving = rememberPowerSaving()
     val speed by rememberUpdatedState((if (lively) 1.5f else 0.45f) * pace)
     LaunchedEffect(lively, idle, still, saving, pace > 0.01f) {
-        if (still || pace <= 0.01f || !lively && (!idle || saving)) return@LaunchedEffect
+        // Peinte à la main (Android 9 à 12), elle se pose au repos : l'écran ne coûte alors rien.
+        if (still || pace <= 0.01f || !lively && (!idle || saving || !liquidPossible)) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now -> if (last != 0L) time += (now - last).coerceAtMost(80_000_000L) / 1e9f * speed; last = now }

@@ -600,4 +600,6 @@
     <string name="allow">Erlauben</string>
     <string name="error_hotkey">%s wird schon von einem anderen Programm benutzt. Wählen Sie ein anderes.</string>
     <string name="wayland_hotkey">Unter Wayland verwaltet Ihr Desktop die Tastenkürzel. Fügen Sie in dessen Tastatureinstellungen eines mit diesem Befehl hinzu:</string>
+    <string name="error_no_mic">Kein Mikrofon gefunden. Schließen Sie eines an und versuchen Sie es erneut.</string>
+    <string name="error_hotkey_key">Halten Sie Strg, Alt oder Umschalt zusammen mit einer anderen Taste.</string>
 </resources>

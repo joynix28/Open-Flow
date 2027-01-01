@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Android-9%20to%2017-0E9A63" alt="Android 9 to 17">
     <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20iPhone-1E5FB0" alt="Windows, macOS, Linux and iPhone">
   </p>
-  <p><a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="docs/iphone.en.md">iPhone</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
+  <p><a href="https://joynix28.github.io/Open-Flow/"><b>The website, with the right version for your device</b></a> · <a href="https://joynix28.github.io/Open-Flow/app/"><b>Dictate in the browser</b></a> · <a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="docs/iphone.en.md">iPhone</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
 </div>
 
 <img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, styles, voice and the system link">
@@ -34,12 +34,16 @@ The text appears as you speak. With a free Groq key, it often arrives in under a
 - **The bubble** floats above everything. Tap, speak, tap, and the text is written at the cursor. No panel to close. Or hold it, like a walkie-talkie.
 - **It stays out of your screenshots.** You see it, the picture doesn't (Android 12 and later, Windows, macOS).
 - **The dictation pad** is a keyboard made for speaking: one big button, your punctuation, space, delete, undo dictation. It works where bubbles are hidden, such as banking apps.
-- **On a computer**, one keyboard shortcut works in every program.
+- **On a computer**, hold the shortcut to talk and let go to write, in every program. Or press once to start, once to finish. Open Flow waits next to the clock, and its icon turns red while it listens.
 - **The music goes quiet** while you speak, then resumes.
 
 <img src="docs/images/en/widgets.webp" alt="Widgets and their look, appearance, languages, and the dictation pad">
 
 **27 glass widgets**, in the app's colours or your wallpaper's: a big button, a dashboard, your week in bars, your engines by speed. A wave moves while it listens. Opacity and roundness are yours to set. Plus two tiles and a notification with three buttons.
+
+## Made yours
+
+**The studio** sets everything you see, with the result in front of you: eight animations, eight shapes, the speed, any colour with its hex code. On Android, also choose from more than 1,400 symbols, an emoji or your own picture, and put your own icons on the home screen, one per action. [Try it on the website](https://joynix28.github.io/Open-Flow/).
 
 ## The way you speak
 
@@ -86,7 +90,7 @@ Dictation always stays off in a password.
 
 ## Install
 
-Everything is on the [latest release page](https://github.com/joynix28/Open-Flow/releases/latest). After that, Open Flow updates from inside the app, on Android and computers.
+[The website](https://joynix28.github.io/Open-Flow/) recognises your device and offers the right version. Everything is also on the [latest release page](https://github.com/joynix28/Open-Flow/releases/latest). After that, Open Flow updates from inside the app, on Android and computers.
 
 | Device | File |
 |---|---|
@@ -95,9 +99,9 @@ Everything is on the [latest release page](https://github.com/joynix28/Open-Flow
 | Android, if unsure | `android-universal.apk` |
 | Windows | `windows-universal.exe`, or x64, x86, arm64 |
 | Mac | `macos-universal.dmg`, or Apple Silicon, Intel |
-| Linux | `.AppImage` or `.deb`, x64 and arm64 |
+| Linux | `.AppImage` anywhere, `.deb` (Debian, Ubuntu) or `.rpm` (Fedora, openSUSE), x64 and arm64 |
 | iPhone and iPad, iOS 16 and later | `iphone.ipa`, with [the guide](docs/iphone.en.md) |
-| A browser | `web.html`, a single file to open |
+| A browser | [The online version](https://joynix28.github.io/Open-Flow/app/), to add to your home screen. Or `web.html`, a single file |
 
 **Android** may grey out accessibility for a manually installed app. Open Open Flow's app info, then ⋮, then *Allow restricted settings*.
 

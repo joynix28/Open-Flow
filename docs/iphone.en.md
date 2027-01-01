@@ -41,9 +41,11 @@ In the European Union, AltStore PAL installs apps with no time limit. But it onl
 
 ## The web file
 
-1. Download `web.html` from the [latest release page](https://github.com/joynix28/Open-Flow/releases/latest).
-2. On a computer or an Android phone, open it in Chrome or Edge.
-3. On iPhone, the Files app only previews it. It needs an https address: put the contents of `web.zip` on any free page host, open the address in Safari, then *Share*, *Add to Home Screen*.
+1. Open [the online version](https://joynix28.github.io/Open-Flow/app/) in Safari.
+2. Tap *Share*, then *Add to Home Screen*.
+3. Allow the microphone on your first dictation.
+
+On a computer, `web.html` works too: a single file to keep wherever you like, on the [latest release page](https://github.com/joynix28/Open-Flow/releases/latest).
 
 ## If it gets stuck
 

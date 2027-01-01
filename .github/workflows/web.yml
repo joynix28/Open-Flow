@@ -4,7 +4,7 @@ name: iPhone et web
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'ios/**', 'desktop/src/**', 'tools/web.py', 'tools/altstore.py', '.github/workflows/web.yml']
+    paths: ['web/**', 'ios/**', 'desktop/src/**', 'tools/web.py', 'site/**', 'tools/site.py', 'tools/altstore.py', '.github/workflows/web.yml']
   workflow_dispatch:
 
 concurrency:
@@ -72,15 +72,15 @@ jobs:
       - name: Assembler
         run: |
           set -euo pipefail
-          python3 tools/web.py site
+          python3 tools/site.py out
           V="$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"; echo "V=$V" >> "$GITHUB_ENV"
-          for f in site/*.js; do node --check "$f"; done
-          python3 tools/altstore.py "$V" "OpenFlow-$V-iphone.ipa" site/altstore.json
-          cp site/open-flow.html "OpenFlow-$V-web.html"; (cd site && zip -qr "../OpenFlow-$V-web.zip" .)
+          for f in out/*.js out/app/*.js; do node --check "$f"; done
+          python3 tools/altstore.py "$V" "OpenFlow-$V-iphone.ipa" out/altstore.json
+          cp out/app/open-flow.html "OpenFlow-$V-web.html"; (cd out/app && zip -qr "../../OpenFlow-$V-web.zip" .)
       - name: Publier
         run: |
           set -euo pipefail
           tools/publish.sh "$V" "OpenFlow-$V-web.html" "OpenFlow-$V-web.zip"
           if [[ "$GITHUB_EVENT_NAME" != push || "$MSG" == *"[publier]"* ]]; then
-            cd site && touch .nojekyll && git init -q && git add . && git -c user.name=robot -c user.email=robot@localhost commit -qm "Open Flow $V" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:gh-pages
+            cd out && touch .nojekyll && git init -q && git add . && git -c user.name=robot -c user.email=robot@localhost commit -qm "Open Flow $V" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:gh-pages
           fi

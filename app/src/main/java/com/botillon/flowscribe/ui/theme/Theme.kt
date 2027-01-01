@@ -82,8 +82,9 @@ internal fun scheme(p: Palette, dark: Boolean, hue: Float = 200f): ColorScheme {
 }
 
 /** Ressorts de Material 3 Expressive : rebond pour ce qui bouge, aucun pour les couleurs et l'opacité. */
-class Motion(private val level: MotionLevel) {
-    val still get() = level == MotionLevel.NONE
+class Motion(private val level: MotionLevel, private val calm: Boolean = false) {
+    /** Coupées ici, ou par « Supprimer les animations » dans les réglages du téléphone. */
+    val still get() = level == MotionLevel.NONE || calm
     private val damping get() = if (level == MotionLevel.EXPRESSIVE) 0.62f else 0.95f
     fun <T> spatial(): FiniteAnimationSpec<T> = if (still) snap() else spring(damping, 380f)
     fun <T> fast(): FiniteAnimationSpec<T> = if (still) snap() else spring(damping, 800f)
@@ -214,7 +215,8 @@ fun OpenFlowTheme(settings: AppSettings, dark: Boolean = isDark(settings), conte
     val colors = remember(settings.palette, settings.customHue, dark, dynamic) {
         when { dynamic && dark -> dynamicDarkColorScheme(ctx); dynamic -> dynamicLightColorScheme(ctx); else -> scheme(settings.palette, dark, settings.customHue) }
     }
-    val motion = remember(settings.motion) { Motion(settings.motion) }
+    val calm = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val motion = remember(settings.motion, calm) { Motion(settings.motion, calm) }
     val round = settings.cardRound.dp
     val shapes = remember(round) { FlowShapes.copy(large = RoundedCornerShape(round), extraLarge = RoundedCornerShape(round + 8.dp)) }
     val d = androidx.compose.ui.platform.LocalDensity.current

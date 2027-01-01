@@ -15,7 +15,7 @@ pub fn parse(spec: &str) -> Result<Shortcut, String> {
     for part in spec.split('+') {
         let token = part.trim();
         if token.is_empty() {
-            return Err(format!("Raccourci incomplet : « {spec} »."));
+            return Err("error_hotkey_key|".to_string());
         }
         match token.to_ascii_lowercase().as_str() {
             "ctrl" | "control" => modifiers |= Modifiers::CONTROL,
@@ -24,19 +24,17 @@ pub fn parse(spec: &str) -> Result<Shortcut, String> {
             "super" | "meta" | "win" | "cmd" | "command" => modifiers |= Modifiers::SUPER,
             _ => {
                 if code.is_some() {
-                    return Err(format!(
-                        "Raccourci « {spec} » : une seule touche principale à la fois."
-                    ));
+                    return Err("error_hotkey_key|".to_string());
                 }
                 code = Some(parse_code(token).ok_or_else(|| {
-                    format!("Touche « {token} » non prise en charge pour le raccourci.")
+                    "error_hotkey_key|".to_string()
                 })?);
             }
         }
     }
 
     let code = code.ok_or_else(|| {
-        format!("Raccourci « {spec} » : il manque la touche principale (ex. Espace, D, F9).")
+        "error_hotkey_key|".to_string()
     })?;
 
     // Une touche seule n'est acceptable que pour les touches de fonction :
@@ -47,11 +45,7 @@ pub fn parse(spec: &str) -> Result<Shortcut, String> {
             | Code::F8 | Code::F9 | Code::F10 | Code::F11 | Code::F12
     );
     if modifiers.is_empty() && !is_function {
-        return Err(
-            "Ajoute au moins un modificateur (Ctrl, Alt, Maj) : une touche seule \
-             bloquerait cette touche dans toutes tes applications."
-                .into(),
-        );
+        return Err("error_hotkey_key|".to_string());
     }
 
     Ok(Shortcut::new(

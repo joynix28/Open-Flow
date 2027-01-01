@@ -597,3 +597,5 @@ ready_ok	Bereit
 allow	Erlauben
 error_hotkey	%s wird schon von einem anderen Programm benutzt. Wählen Sie ein anderes.
 wayland_hotkey	Unter Wayland verwaltet Ihr Desktop die Tastenkürzel. Fügen Sie in dessen Tastatureinstellungen eines mit diesem Befehl hinzu:
+error_no_mic	Kein Mikrofon gefunden. Schließen Sie eines an und versuchen Sie es erneut.
+error_hotkey_key	Halten Sie Strg, Alt oder Umschalt zusammen mit einer anderen Taste.

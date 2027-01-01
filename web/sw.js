@@ -1,5 +1,5 @@
 // Open Flow s'ouvre sans réseau. La page du jour passe d'abord ; la copie sert de secours.
-const NAME = "open-flow-/*VERSION*/";
+const NAME = "open-flow-app-/*VERSION*/";
 const FILES = /*FILES*/[];
 addEventListener("install", (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES)).then(() => skipWaiting())));
 addEventListener("activate", (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== NAME).map((k) => caches.delete(k)))).then(() => clients.claim())));

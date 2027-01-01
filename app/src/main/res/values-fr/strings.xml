@@ -600,4 +600,6 @@
     <string name="allow">Autoriser</string>
     <string name="error_hotkey">%s est déjà pris par un autre logiciel. Choisissez-en un autre.</string>
     <string name="wayland_hotkey">Sous Wayland, c’est votre bureau qui tient les raccourcis. Dans ses réglages du clavier, ajoutez-en un avec cette commande :</string>
+    <string name="error_no_mic">Aucun micro trouvé. Branchez-en un, puis réessayez.</string>
+    <string name="error_hotkey_key">Gardez Ctrl, Alt ou Maj enfoncée avec une autre touche.</string>
 </resources>

@@ -597,3 +597,5 @@ ready_ok	就绪
 allow	允许
 error_hotkey	%s 已被其他程序占用，请换一个。
 wayland_hotkey	在 Wayland 下，快捷键由桌面管理。请在键盘设置中用此命令添加一个：
+error_no_mic	找不到麦克风。请连接后重试。
+error_hotkey_key	请按住 Ctrl、Alt 或 Shift 再加另一个键。

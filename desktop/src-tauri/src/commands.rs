@@ -83,6 +83,7 @@ pub fn save_settings(
     crate::tray::sync(&app, &s);
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.set_always_on_top(s.always_on_top);
+        let _ = main.set_theme(crate::theme(&s.theme));
     }
     Ok(s)
 }
@@ -332,7 +333,7 @@ pub async fn transcribe(
     wav_b64: String,
 ) -> Result<providers::Transcription, String> {
     if wav_b64.is_empty() {
-        return Err("Audio vide.".into());
+        return Err("error_silence|".into());
     }
     let wav = base64::engine::general_purpose::STANDARD
         .decode(&wav_b64)
@@ -529,6 +530,12 @@ pub fn dictation_state(app: tauri::AppHandle, payload: serde_json::Value) {
         }
     }
     let _ = app.emit_to("bubble", "dictation-state", payload);
+}
+
+/// Un détail technique de la page, dans la sortie du programme.
+#[tauri::command]
+pub fn trace(text: String) {
+    eprintln!("[page] {}", text.chars().take(600).collect::<String>());
 }
 
 /// Les mots du menu près de l'horloge, dans la langue de l'interface.

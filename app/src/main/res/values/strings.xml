@@ -600,4 +600,6 @@
     <string name="allow">Allow</string>
     <string name="error_hotkey">%s is already used by another program. Choose another one.</string>
     <string name="wayland_hotkey">On Wayland your desktop owns the shortcuts. In its keyboard settings, add one with this command:</string>
+    <string name="error_no_mic">No microphone found. Plug one in, then try again.</string>
+    <string name="error_hotkey_key">Hold Ctrl, Alt or Shift with another key.</string>
 </resources>

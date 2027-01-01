@@ -117,7 +117,7 @@ jobs:
         run: |
           $f = (Get-ChildItem dist/*.exe)[0].FullName; Start-Process -Wait $f -ArgumentList "/S"
           Get-ChildItem "$env:LOCALAPPDATA\Open Flow" | Select-Object Name, Length
-      - run: $(command -v python3 || command -v python) tools/device/pc.py shots
+      - run: $([ "$RUNNER_OS" = Linux ] && echo dbus-run-session --) $(command -v python3 || command -v python) tools/device/pc.py shots
         env: { PYTHONUTF8: '1' }
       - name: Montrer les écrans
         if: always()

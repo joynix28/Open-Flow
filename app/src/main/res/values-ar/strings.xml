@@ -600,4 +600,6 @@
     <string name="allow">السماح</string>
     <string name="error_hotkey">%s مستخدم في برنامج آخر. اختر غيره.</string>
     <string name="wayland_hotkey">في Wayland يتحكم سطح المكتب بالاختصارات. أضف في إعدادات لوحة المفاتيح اختصارًا بهذا الأمر:</string>
+    <string name="error_no_mic">لم يُعثر على ميكروفون. صِل واحدًا ثم أعد المحاولة.</string>
+    <string name="error_hotkey_key">اضغط Ctrl أو Alt أو Shift مع مفتاح آخر.</string>
 </resources>

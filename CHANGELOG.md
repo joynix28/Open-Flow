@@ -10,6 +10,17 @@
 - Sur Android : **vos propres icônes sur l'écran d'accueil**, une pour chaque geste, et vos couleurs pour les widgets.
 - Les mêmes animations d'Android 9 à Android 17, sur ordinateur, sur iPhone et sur le web.
 
+**Sur ordinateur**
+- **Maintenez le raccourci pour parler, lâchez pour écrire.** Ou un appui pour commencer, un pour finir. À vous de choisir.
+- **Open Flow attend près de l'horloge**, prêt à écouter. Son icône rougit quand le micro est ouvert, et son menu allume la pastille, le raccourci ou le démarrage automatique.
+- **La pastille vient pendant la dictée**, puis s'en va. Elle peut aussi rester.
+- **Une notification** quand le texte est copié ou que quelque chose manque.
+- **Une page Autorisations** pour le micro et l'écriture dans les autres logiciels. Sur Mac, le micro est maintenant bien demandé.
+- Linux : des paquets **.rpm** pour Fedora et openSUSE, et une commande, `open-flow --dictate`, pour les bureaux Wayland.
+- La fenêtre tient sur les petits écrans, et sa barre suit le thème.
+
+**Le site** : https://joynix28.github.io/Open-Flow/ reconnaît votre appareil et propose la bonne version. La dictée en ligne est à côté.
+
 **Le micro de la version web**
 - Le guide demande l'autorisation dès le début, et la page la redemande si elle manque.
 - Micro refusé, ou page ouverte depuis un fichier du téléphone : elle dit pourquoi, et propose d'enregistrer avec le téléphone. Le texte s'écrit ensuite normalement.

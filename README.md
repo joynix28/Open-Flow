@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Android-9%20%C3%A0%2017-0E9A63" alt="Android 9 à 17">
     <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20iPhone-1E5FB0" alt="Windows, macOS, Linux et iPhone">
   </p>
-  <p><a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="docs/iphone.md">iPhone</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
+  <p><a href="https://joynix28.github.io/Open-Flow/"><b>Le site, avec la bonne version pour votre appareil</b></a> · <a href="https://joynix28.github.io/Open-Flow/app/"><b>Dicter dans le navigateur</b></a> · <a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="docs/iphone.md">iPhone</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
 </div>
 
 <img src="docs/images/fr/android.webp" alt="Open Flow sur Android : la dictée, les moteurs, l'apparence et la liaison système">
@@ -34,12 +34,16 @@ Le texte s'écrit pendant que vous parlez. Et avec une clé gratuite de Groq, il
 - **La pastille** flotte au-dessus de tout. Un toucher, vous parlez, un toucher, et le texte s'écrit au curseur. Aucun panneau à fermer. Ou bien maintenez-la, comme un talkie-walkie.
 - **Elle n'apparaît pas sur vos captures d'écran.** Vous la voyez, l'image non (Android 12 et plus, Windows, macOS).
 - **Le pavé de dictée** est un clavier fait pour parler : un grand bouton, votre ponctuation, espace, effacer, annuler la dictée. Il marche là où les pastilles sont masquées, comme les applications bancaires.
-- **Sur ordinateur**, un raccourci clavier marche dans tous les logiciels.
+- **Sur ordinateur**, maintenez le raccourci pour parler et lâchez pour écrire, dans tous les logiciels. Ou un appui pour commencer, un pour finir. Open Flow attend près de l'horloge, et son icône rougit quand il écoute.
 - **La musique se tait** pendant que vous parlez, et reprend après.
 
 <img src="docs/images/fr/widgets.webp" alt="Les widgets et leur allure, la pastille, les langues, et le pavé de dictée">
 
 **27 widgets** en verre, aux couleurs de l'application ou de votre fond d'écran : un grand bouton, un tableau de bord, votre semaine en barres, vos moteurs par vitesse. Une onde s'anime pendant l'écoute. L'opacité et l'arrondi sont à vous. Et aussi deux tuiles et une notification à trois boutons.
+
+## À votre image
+
+**L'atelier** règle tout ce qui se voit, avec le résultat sous les yeux : huit animations, huit formes, la vitesse, toutes les couleurs avec leur code hexadécimal. Sur Android, choisissez aussi parmi plus de 1 400 symboles, un emoji ou votre image, et posez vos propres icônes sur l'écran d'accueil, une par geste. [Essayez-le sur le site](https://joynix28.github.io/Open-Flow/).
 
 ## Votre façon de parler
 
@@ -86,7 +90,7 @@ La dictée reste toujours coupée dans un mot de passe.
 
 ## Installer
 
-Tout est sur la [page de la dernière version](https://github.com/joynix28/Open-Flow/releases/latest). Ensuite, Open Flow se met à jour depuis l'application, sur Android et sur ordinateur.
+[Le site](https://joynix28.github.io/Open-Flow/) reconnaît votre appareil et propose la bonne version. Tout est aussi sur la [page de la dernière version](https://github.com/joynix28/Open-Flow/releases/latest). Ensuite, Open Flow se met à jour depuis l'application, sur Android et sur ordinateur.
 
 | Appareil | Fichier |
 |---|---|
@@ -95,9 +99,9 @@ Tout est sur la [page de la dernière version](https://github.com/joynix28/Open-
 | Android, dans le doute | `android-universal.apk` |
 | Windows | `windows-universal.exe`, ou x64, x86, arm64 |
 | Mac | `macos-universal.dmg`, ou Apple Silicon, Intel |
-| Linux | `.AppImage` ou `.deb`, x64 et arm64 |
+| Linux | `.AppImage` partout, `.deb` (Debian, Ubuntu) ou `.rpm` (Fedora, openSUSE), x64 et arm64 |
 | iPhone et iPad, iOS 16 et plus | `iphone.ipa`, avec [le guide](docs/iphone.md) |
-| Un navigateur | `web.html`, un seul fichier à ouvrir |
+| Un navigateur | [La version en ligne](https://joynix28.github.io/Open-Flow/app/), à ajouter à l'écran d'accueil. Ou `web.html`, un seul fichier |
 
 **Android** peut griser l'accessibilité d'une application installée à la main. Ouvrez les informations d'Open Flow, puis ⋮, puis *Autoriser les paramètres restreints*.
 
