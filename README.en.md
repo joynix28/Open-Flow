@@ -3,11 +3,11 @@
   <h1>Open Flow</h1>
   <p><b>Speak. It's written.</b><br>Your voice becomes text, in any app.<br>Android, Windows, macOS and Linux. Open, free, no ads and no account.</p>
   <p>
-    <a href="https://github.com/joynix28/joynixscribe/releases"><img src="https://img.shields.io/github/v/release/joynix28/joynixscribe?include_prereleases&label=version&color=C52F14" alt="Latest version"></a>
+    <a href="https://github.com/joynix28/Open-Flow/releases"><img src="https://img.shields.io/github/v/release/joynix28/Open-Flow?include_prereleases&label=version&color=C52F14" alt="Latest version"></a>
     <img src="https://img.shields.io/badge/Android-9%20to%2017-0E9A63" alt="Android 9 to 17">
     <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1E5FB0" alt="Windows, macOS, Linux">
   </p>
-  <p><a href="https://github.com/joynix28/joynixscribe/releases"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
+  <p><a href="https://github.com/joynix28/Open-Flow/releases"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
 </div>
 
 <img src="docs/images/en/android.webp" alt="Open Flow on Android: home, engines, appearance, the dictation pad and languages">
@@ -65,7 +65,7 @@ Two widgets tell whether it is active and bring it back when it is not. Dictatio
 
 ## Install
 
-Everything is on the [releases page](https://github.com/joynix28/joynixscribe/releases).
+Everything is on the [releases page](https://github.com/joynix28/Open-Flow/releases).
 
 | Device | File |
 |---|---|
@@ -91,7 +91,7 @@ Everything is on the [releases page](https://github.com/joynix28/joynixscribe/re
 
 I made Open Flow with [Claude](https://claude.com), Anthropic's AI, and I am not hiding it. It wrote the code; the ideas, the choices, the demands and the rants are mine.
 
-For every version, a robot installs the app on two versions of Android, visits its screens, taps the bubble, types on the pad and compares screenshots. If something is still wrong, [tell me](https://github.com/joynix28/joynixscribe/issues).
+For every version, a robot installs the app on two versions of Android, visits its screens, taps the bubble, types on the pad and compares screenshots. If something is still wrong, [tell me](https://github.com/joynix28/Open-Flow/issues).
 
 And to those who come crying because there is AI in it: get stuffed.
 

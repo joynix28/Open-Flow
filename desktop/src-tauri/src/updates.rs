@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 use std::io::Write;
 use tauri::Emitter;
 
-const RELEASES: &str = "https://api.github.com/repos/joynix28/joynixscribe/releases?per_page=20";
+const RELEASES: &str = "https://api.github.com/repos/joynix28/Open-Flow/releases?per_page=20";
 
 #[derive(Deserialize)]
 struct Asset {
@@ -67,10 +67,17 @@ pub async fn check() -> Result<Option<Found>, String> {
         .max_by_key(|f| rank(&f.version)))
 }
 
+/// Notre dépôt, sous son nom d'aujourd'hui ou celui d'avant : GitHub peut donner l'un ou l'autre.
+fn ours(url: &str) -> bool {
+    url.strip_prefix("https://github.com/joynix28/")
+        .and_then(|r| r.split_once('/'))
+        .is_some_and(|(repo, rest)| (repo.eq_ignore_ascii_case("Open-Flow") || repo.eq_ignore_ascii_case("joynixscribe")) && rest.starts_with("releases/download/"))
+}
+
 pub async fn install(app: &tauri::AppHandle, found: Found) -> Result<(), String> {
     const FAILED: &str = "update_failed|";
     // La page transmet ce que check() a trouvé : on revérifie que cela vient bien de notre dépôt.
-    if !found.url.starts_with("https://github.com/joynix28/joynixscribe/releases/download/") || found.name.contains(['/', '\\']) {
+    if !ours(&found.url) || found.name.contains(['/', '\\']) {
         return Err(FAILED.into());
     }
     let path = std::env::temp_dir().join(&found.name);
@@ -121,7 +128,15 @@ fn launch(path: &std::path::Path) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::rank;
+    use super::{ours, rank};
+
+    #[test]
+    fn le_depot_sous_ses_deux_noms_et_aucun_autre() {
+        assert!(ours("https://github.com/joynix28/Open-Flow/releases/download/v4/a.exe"));
+        assert!(ours("https://github.com/joynix28/joynixscribe/releases/download/v4/a.exe"));
+        assert!(!ours("https://github.com/joynix28/autre/releases/download/v4/a.exe"));
+        assert!(!ours("https://github.com.evil.com/joynix28/Open-Flow/releases/download/a.exe"));
+    }
 
     #[test]
     fn ordre_des_versions() {

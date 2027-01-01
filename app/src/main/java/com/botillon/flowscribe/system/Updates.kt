@@ -26,7 +26,7 @@ import java.security.MessageDigest
 
 /** Cherche les nouvelles versions sur GitHub, vérifie leur empreinte et les confie à l'installateur d'Android. */
 object Updates {
-    const val REPO = "joynix28/joynixscribe"
+    const val REPO = "joynix28/Open-Flow"
 
     @Serializable data class Asset(val name: String, val browser_download_url: String, val size: Long = 0, val digest: String? = null)
     @Serializable data class Release(val tag_name: String, val prerelease: Boolean = false, val draft: Boolean = false, val html_url: String = "", val assets: List<Asset> = emptyList()) {

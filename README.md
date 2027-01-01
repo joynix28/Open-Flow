@@ -3,11 +3,11 @@
   <h1>Open Flow</h1>
   <p><b>Parlez, c'est écrit.</b><br>Votre voix devient du texte, dans n'importe quelle application.<br>Android, Windows, macOS et Linux. Libre, gratuit, sans publicité et sans compte.</p>
   <p>
-    <a href="https://github.com/joynix28/joynixscribe/releases"><img src="https://img.shields.io/github/v/release/joynix28/joynixscribe?include_prereleases&label=version&color=C52F14" alt="Dernière version"></a>
+    <a href="https://github.com/joynix28/Open-Flow/releases"><img src="https://img.shields.io/github/v/release/joynix28/Open-Flow?include_prereleases&label=version&color=C52F14" alt="Dernière version"></a>
     <img src="https://img.shields.io/badge/Android-9%20%C3%A0%2017-0E9A63" alt="Android 9 à 17">
     <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1E5FB0" alt="Windows, macOS, Linux">
   </p>
-  <p><a href="https://github.com/joynix28/joynixscribe/releases"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
+  <p><a href="https://github.com/joynix28/Open-Flow/releases"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
 </div>
 
 <img src="docs/images/fr/android.webp" alt="Open Flow sur Android : l'accueil, les moteurs, l'apparence, le pavé de dictée et les langues">
@@ -65,7 +65,7 @@ Deux widgets disent si elle est active, et la refont sinon. La dictée reste tou
 
 ## Installer
 
-Tout est sur la [page des versions](https://github.com/joynix28/joynixscribe/releases).
+Tout est sur la [page des versions](https://github.com/joynix28/Open-Flow/releases).
 
 | Appareil | Fichier |
 |---|---|
@@ -91,7 +91,7 @@ Tout est sur la [page des versions](https://github.com/joynix28/joynixscribe/rel
 
 J'ai fait Open Flow avec [Claude](https://claude.com), l'IA d'Anthropic, et je ne m'en cache pas. Elle a écrit le code ; les idées, les choix, les exigences et les coups de gueule sont de moi.
 
-À chaque version, un robot installe l'application sur deux Android, en visite les écrans, touche la pastille, tape au pavé et compare les captures. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/joynixscribe/issues).
+À chaque version, un robot installe l'application sur deux Android, en visite les écrans, touche la pastille, tape au pavé et compare les captures. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/Open-Flow/issues).
 
 Et ceux qui viennent pleurer parce qu'il y a de l'IA dedans, je les emmerde.
 
