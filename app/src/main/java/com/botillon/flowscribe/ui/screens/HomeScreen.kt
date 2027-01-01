@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.BubbleChart
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -78,6 +79,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+private const val OLD = "com.botillon.flowscribe"
+
 @Composable
 fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () -> Unit, onStyles: () -> Unit, onPage: (SettingsPage) -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -95,6 +98,10 @@ fun HomeScreen(vm: AppViewModel, request: (PermKind) -> Unit, onProviders: () ->
             if (!perms.microphone) add(Triple(PermKind.MICROPHONE, R.string.perm_mic, R.string.perm_mic_why) to Icons.Rounded.Mic)
             if (!perms.overlay) add(Triple(PermKind.OVERLAY, R.string.perm_overlay, R.string.perm_overlay_why) to Icons.Rounded.Layers)
             if (!perms.accessibility) add(Triple(PermKind.ACCESSIBILITY, R.string.perm_accessibility, R.string.perm_accessibility_why) to Icons.Rounded.Accessibility)
+        }
+        // L'ancienne application porte une autre signature : elle reste à côté, avec une seconde pastille.
+        if (com.botillon.flowscribe.BuildConfig.FAMILY && runCatching { ctx.packageManager.getPackageInfo(OLD, 0) }.isSuccess) item {
+            Group { Line(stringResource(R.string.old_app), stringResource(R.string.old_app_text), Icons.Rounded.Delete, onClick = { runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DELETE, android.net.Uri.parse("package:$OLD"))) } }) }
         }
         if (missing.isNotEmpty()) item { Group(stringResource(R.string.to_finish)) { missing.forEach { (p, icon) -> Line(stringResource(p.second), stringResource(p.third), icon, onClick = { request(p.first) }) } } }
         if (keys.values.all { it.isEmpty() }) item { Group { Line(stringResource(R.string.no_key), stringResource(R.string.no_key_why), Icons.Rounded.Hub, onClick = onProviders) } }

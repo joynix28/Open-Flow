@@ -383,7 +383,7 @@
     <string name="palette_custom">自选色调</string>
     <string name="palette_rose">玫瑰</string>
     <string name="phone_absent">未安装。</string>
-    <string name="phone_ready">已通过签名识别。它自身连接有效时会借出连接。</string>
+    <string name="phone_ready">已识别。它会自动借出连接，无需您确认。</string>
     <string name="phone_stranger">有应用使用了它的名字，但签名不符：已忽略。</string>
     <string name="preview">预览</string>
     <string name="provider_credit">赠送额度</string>
@@ -512,4 +512,7 @@
     <string name="voice_web_about">无需密钥和账号：使用您设备自带的语音识别。Chrome 中是 Google，Edge 中是微软，iPhone 上是 Apple。边说边显示文字。您的声音会发送给它们。</string>
     <string name="on_hello_web">开口，即成文字。文字已复制，可粘贴到任何地方。</string>
     <string name="link_need_shizuku">安装 Shizuku 并启动一次：Open Flow 会自动连接。</string>
+    <string name="phone_asleep">“电话”应用已安装，但它自己的连接已关闭。请在那里重新开启：Open Flow 会自动跟上。</string>
+    <string name="old_app">旧版本仍在手机上</string>
+    <string name="old_app_text">它不会再更新。请先复制您的密钥，再点按此处卸载。</string>
 </resources>

@@ -380,7 +380,7 @@ own_text	Sin otra app: Open Flow se conecta a la depuración inalámbrica de est
 palette_custom	Mi tono
 palette_rose	Rosa
 phone_absent	No instalado.
-phone_ready	Reconocido por su firma. Presta su enlace si el suyo está activo.
+phone_ready	Reconocida. Presta su enlace sola, sin preguntarte nada.
 phone_stranger	Una app lleva su nombre pero no su firma: ignorada.
 preview	Vista previa
 provider_credit	Crédito gratis
@@ -509,3 +509,6 @@ voice_web_no	Este navegador no tiene reconocimiento de voz. Los otros motores si
 voice_web_about	Sin clave ni cuenta: el reconocimiento de voz de tu dispositivo. Google en Chrome, Microsoft en Edge, Apple en iPhone. El texto aparece mientras hablas. Tu voz se les envía.
 on_hello_web	Habla y se escribe. El texto se copia, listo para pegar donde quieras.
 link_need_shizuku	Instala Shizuku e inícialo una vez: Open Flow se conectará solo.
+phone_asleep	La app Teléfono está, pero su propio enlace está apagado. Enciéndelo allí: Open Flow seguirá solo.
+old_app	La versión antigua sigue aquí
+old_app_text	Ya no se actualizará. Copia tus claves y toca aquí para desinstalarla.

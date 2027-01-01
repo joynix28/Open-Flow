@@ -13,6 +13,10 @@ val local = Properties().apply {
 fun secret(env: String, key: String): String? = System.getenv(env)?.takeIf { it.isNotBlank() } ?: local.getProperty(key)
 val store = secret("JOYNIXSCRIBE_STORE_FILE", "storeFile")
 
+// La famille de Yet Another Dialer : sa signature et un nom qui commence comme le sien. C'est à ces deux signes que le
+// Téléphone prête sa liaison sans rien demander, comme à Protector. Sans la clé, l'identité d'avant.
+val family = System.getenv("OPENFLOW_FAMILY") == "1"
+
 android {
     // L'espace de noms et l'identifiant ne changent pas : la mise à jour se fait par-dessus
     // JoynixScribe 3.x, en gardant les réglages, les clés API et les services déjà autorisés.
@@ -20,11 +24,12 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "com.botillon.flowscribe"
+        applicationId = if (family) "io.github.joynix28.phone.openflow" else "com.botillon.flowscribe"
         minSdk = 28
         targetSdk = 36
         versionCode = 40010
         versionName = "4.0.0"
+        buildConfigField("boolean", "FAMILY", "$family")
     }
 
     signingConfigs {
@@ -40,17 +45,17 @@ android {
     productFlavors {
         create("universal") {
             dimension = "android"
-            buildConfigField("String", "ASSET", "\"android-universal\"")
+            buildConfigField("String", "ASSET", "\"android-universal${if (family) "-v2" else ""}\"")
         }
         create("modern") {
             dimension = "android"
             minSdk = 31
             ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
-            buildConfigField("String", "ASSET", "\"android-12-17\"")
+            buildConfigField("String", "ASSET", "\"android-12-17${if (family) "-v2" else ""}\"")
         }
         create("legacy") {
             dimension = "android"
-            buildConfigField("String", "ASSET", "\"android-9-11\"")
+            buildConfigField("String", "ASSET", "\"android-9-11${if (family) "-v2" else ""}\"")
         }
     }
 

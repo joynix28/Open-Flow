@@ -383,7 +383,7 @@
     <string name="palette_custom">Mein Farbton</string>
     <string name="palette_rose">Rosé</string>
     <string name="phone_absent">Nicht installiert.</string>
-    <string name="phone_ready">An der Signatur erkannt. Leiht seine Verbindung, wenn sie aktiv ist.</string>
+    <string name="phone_ready">Erkannt. Sie leiht ihre Verbindung von selbst, ohne Rückfrage.</string>
     <string name="phone_stranger">Eine App trägt seinen Namen, aber nicht seine Signatur: ignoriert.</string>
     <string name="preview">Vorschau</string>
     <string name="provider_credit">Startguthaben</string>
@@ -512,4 +512,7 @@
     <string name="voice_web_about">Ohne Schlüssel, ohne Konto: die Spracherkennung Ihres Geräts. Google in Chrome, Microsoft in Edge, Apple auf dem iPhone. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.</string>
     <string name="on_hello_web">Sprechen, schon geschrieben. Der Text ist kopiert und kann überall eingefügt werden.</string>
     <string name="link_need_shizuku">Shizuku installieren und einmal starten: Open Flow verbindet sich selbst.</string>
+    <string name="phone_asleep">Die Telefon-App ist da, aber ihre eigene Verbindung ist aus. Dort wieder einschalten: Open Flow folgt von selbst.</string>
+    <string name="old_app">Die alte Version ist noch da</string>
+    <string name="old_app_text">Sie wird nicht mehr aktualisiert. Kopieren Sie Ihre Schlüssel und tippen Sie hier zum Deinstallieren.</string>
 </resources>

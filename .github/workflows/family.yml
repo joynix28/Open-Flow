@@ -1,0 +1,57 @@
+# Prouve la liaison avec Yet Another Dialer : les deux applications, signées d'une même clé jetable, dans un émulateur.
+# Le dépôt du Téléphone est seulement lu.
+name: Avec le Téléphone
+on:
+  push:
+    branches: [main]
+    paths: ['app/src/main/java/com/botillon/flowscribe/link/**', 'tools/device/family.py', '.github/workflows/family.yml']
+  workflow_dispatch:
+concurrency: { group: family, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: flow }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Lire le Téléphone et fabriquer une clé jetable
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 https://github.com/joynix28/yet-another-dialer phone
+          git clone -q --depth 1 -b protection https://github.com/joynix28/yet-another-dialer bench
+          keytool -genkeypair -keystore test.jks -storetype PKCS12 -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 30 -dname CN=essai
+          { echo "storeFile=$PWD/test.jks"; echo storePassword=android; echo keyAlias=test; echo keyPassword=android; } > phone/keystore.properties
+          gh release download -R RikkaApps/Shizuku -p '*.apk' -O shizuku.apk
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+      - name: Le Téléphone
+        run: cd phone && chmod +x gradlew && ./gradlew -q :app:assembleRelease && cp app/build/outputs/apk/release/*.apk ../telephone.apk
+      - name: Open Flow, sous son nouveau nom
+        env: { OPENFLOW_FAMILY: '1', JOYNIXSCRIBE_STORE_FILE: '${{ github.workspace }}/test.jks', JOYNIXSCRIBE_STORE_PASSWORD: android, JOYNIXSCRIBE_KEY_ALIAS: test, JOYNIXSCRIBE_KEY_PASSWORD: android }
+        run: |
+          set -euo pipefail
+          cd flow
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+          rustup target add x86_64-linux-android; command -v cargo-ndk > /dev/null || cargo install -q cargo-ndk --locked
+          (cd core && RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" cargo ndk --platform 28 -t x86_64 -o ../app/src/main/jniLibs build --release)
+          ./gradlew -q :app:assembleUniversalRelease && cp app/build/outputs/apk/universal/release/*.apk ../openflow.apk
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          # D'abord l'essai du Téléphone lui-même, qui le relie par Shizuku ; puis le nôtre.
+          script: cd bench && python3 -u tools/device/deep.py ../telephone.apk ../phone-shots ../shizuku.apk shizuku; python3 -u ../flow/tools/device/family.py ../openflow.apk ../shots
+      - name: Montrer les écrans
+        if: always()
+        run: |
+          mkdir -p shots; cp phone-shots/shizuku-*.png phone-shots/health-*.png phone-shots/report.txt phone-shots/logbook.txt shots/ 2> /dev/null || true
+          cd shots && git init -q -b c && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Avec le Téléphone" --allow-empty && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" c:captures-famille

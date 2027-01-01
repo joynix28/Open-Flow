@@ -380,7 +380,7 @@ own_text	No other app: Open Flow connects to this phone’s wireless debugging.
 palette_custom	My hue
 palette_rose	Rose
 phone_absent	Not installed.
-phone_ready	Recognised by its signature. Lends its link when its own is active.
+phone_ready	Recognised. It lends its link by itself, without asking you anything.
 phone_stranger	An app has its name but not its signature: ignored.
 preview	Preview
 provider_credit	Free credit
@@ -509,3 +509,6 @@ voice_web_no	This browser has no speech recognition. The other keyless engines s
 voice_web_about	No key, no account: your device’s own speech recognition. Google in Chrome, Microsoft in Edge, Apple on iPhone. The text appears as you speak. Your voice is sent to them.
 on_hello_web	Speak, it’s written. The text is copied, ready to paste anywhere.
 link_need_shizuku	Install Shizuku and start it once: Open Flow will connect by itself.
+phone_asleep	The Phone app is here, but its own link is off. Turn it back on there: Open Flow will follow by itself.
+old_app	The old version is still here
+old_app_text	It will no longer update. Copy your keys, then tap here to uninstall it.

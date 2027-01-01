@@ -124,13 +124,16 @@ internal fun LazyListScope.link(vm: AppViewModel, s: AppSettings) {
     item {
         val ctx = LocalContext.current
         val state by SystemLink.state.collectAsStateWithLifecycle()
+        val scope = rememberCoroutineScope()
         Group(stringResource(R.string.link_ways)) {
             Choice("", LinkWay.entries, s.linkWay, { stringResource(it.label) }) { vm.set { copy(linkWay = it) } }
             Line(stringResource(R.string.link_phone), stringResource(when (state.phone) {
                 SystemLink.Phone.ABSENT -> R.string.phone_absent; SystemLink.Phone.STRANGER -> R.string.phone_stranger; SystemLink.Phone.KEY -> R.string.phone_key; SystemLink.Phone.READY -> R.string.phone_ready
             }), Icons.Rounded.Phone, onClick = {
                 val app = SystemLink.phoneApp(ctx)
-                runCatching { ctx.startActivity(app?.let { ctx.packageManager.getLaunchIntentForPackage(it) } ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/joynix28/yet-another-dialer/releases"))) }
+                if (state.phone == SystemLink.Phone.KEY) vm.notify(SystemLink.why(ctx))
+                else if (state.phone == SystemLink.Phone.READY) scope.launch { if (SystemLink.open(ctx)) SystemLink.auto(ctx) else vm.notify(SystemLink.why(ctx)) }
+                else runCatching { ctx.startActivity(app?.let { ctx.packageManager.getLaunchIntentForPackage(it) } ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/joynix28/yet-another-dialer/releases"))) }
             })
             Line(stringResource(R.string.link_shizuku), stringResource(when (state.way) {
                 SystemLink.Way.NONE -> R.string.shizuku_missing; SystemLink.Way.SHIZUKU_OFF -> R.string.shizuku_off; SystemLink.Way.SHIZUKU_ASK -> R.string.shizuku_ask; SystemLink.Way.SHIZUKU -> R.string.shizuku_ready

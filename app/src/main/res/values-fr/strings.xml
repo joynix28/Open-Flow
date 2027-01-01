@@ -383,7 +383,7 @@
     <string name="palette_custom">Ma teinte</string>
     <string name="palette_rose">Rose</string>
     <string name="phone_absent">Pas installé.</string>
-    <string name="phone_ready">Reconnu à sa signature. Prête sa liaison si la sienne est active.</string>
+    <string name="phone_ready">Reconnu. Il prête sa liaison tout seul, sans rien vous demander.</string>
     <string name="phone_stranger">Une application porte son nom, mais pas sa signature : ignorée.</string>
     <string name="preview">Aperçu</string>
     <string name="provider_credit">Crédit offert</string>
@@ -512,4 +512,7 @@
     <string name="voice_web_about">Sans clé et sans compte : la reconnaissance vocale de votre appareil. Google dans Chrome, Microsoft dans Edge, Apple sur iPhone. Le texte s’écrit pendant que vous parlez. Votre voix leur est envoyée.</string>
     <string name="on_hello_web">Parlez, c’est écrit. Le texte est copié, prêt à coller où vous voulez.</string>
     <string name="link_need_shizuku">Installez Shizuku et démarrez-le une fois : Open Flow se reliera tout seul.</string>
+    <string name="phone_asleep">Le Téléphone est là, mais sa propre liaison est coupée. Rallumez-la chez lui : Open Flow suivra tout seul.</string>
+    <string name="old_app">L’ancienne version est encore là</string>
+    <string name="old_app_text">Elle ne se mettra plus à jour. Notez vos clés, puis touchez ici pour la désinstaller.</string>
 </resources>

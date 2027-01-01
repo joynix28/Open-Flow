@@ -383,7 +383,7 @@
     <string name="palette_custom">मेरा रंग</string>
     <string name="palette_rose">गुलाबी</string>
     <string name="phone_absent">इंस्टॉल नहीं है।</string>
-    <string name="phone_ready">हस्ताक्षर से पहचाना गया। अपना लिंक चालू होने पर उसे उधार देता है।</string>
+    <string name="phone_ready">पहचाना गया। बिना कुछ पूछे अपना लिंक ख़ुद उधार देता है।</string>
     <string name="phone_stranger">एक ऐप का नाम वही है, पर हस्ताक्षर नहीं: अनदेखा किया।</string>
     <string name="preview">झलक</string>
     <string name="provider_credit">मुफ़्त क्रेडिट</string>
@@ -512,4 +512,7 @@
     <string name="voice_web_about">न कुंजी, न खाता: आपके डिवाइस की अपनी आवाज़ पहचान। Chrome में Google, Edge में Microsoft, iPhone पर Apple। बोलते-बोलते टेक्स्ट दिखता है। आपकी आवाज़ उन्हें भेजी जाती है।</string>
     <string name="on_hello_web">बोलिए, लिख गया। टेक्स्ट कॉपी है, जहाँ चाहें चिपकाएँ।</string>
     <string name="link_need_shizuku">Shizuku इंस्टॉल करें और एक बार चालू करें: Open Flow अपने आप जुड़ेगा।</string>
+    <string name="phone_asleep">फ़ोन ऐप मौजूद है, पर उसका अपना लिंक बंद है। उसे वहाँ चालू करें: Open Flow अपने आप जुड़ जाएगा।</string>
+    <string name="old_app">पुराना संस्करण अभी मौजूद है</string>
+    <string name="old_app_text">यह अब अपडेट नहीं होगा। अपनी कुंजियाँ कॉपी करें, फिर इसे हटाने के लिए यहाँ छुएँ।</string>
 </resources>

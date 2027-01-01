@@ -380,7 +380,7 @@ own_text	Ohne andere App: Open Flow verbindet sich mit dem drahtlosen Debugging 
 palette_custom	Mein Farbton
 palette_rose	Rosé
 phone_absent	Nicht installiert.
-phone_ready	An der Signatur erkannt. Leiht seine Verbindung, wenn sie aktiv ist.
+phone_ready	Erkannt. Sie leiht ihre Verbindung von selbst, ohne Rückfrage.
 phone_stranger	Eine App trägt seinen Namen, aber nicht seine Signatur: ignoriert.
 preview	Vorschau
 provider_credit	Startguthaben
@@ -509,3 +509,6 @@ voice_web_no	Dieser Browser hat keine Spracherkennung. Die anderen Dienste ohne 
 voice_web_about	Ohne Schlüssel, ohne Konto: die Spracherkennung Ihres Geräts. Google in Chrome, Microsoft in Edge, Apple auf dem iPhone. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.
 on_hello_web	Sprechen, schon geschrieben. Der Text ist kopiert und kann überall eingefügt werden.
 link_need_shizuku	Shizuku installieren und einmal starten: Open Flow verbindet sich selbst.
+phone_asleep	Die Telefon-App ist da, aber ihre eigene Verbindung ist aus. Dort wieder einschalten: Open Flow folgt von selbst.
+old_app	Die alte Version ist noch da
+old_app_text	Sie wird nicht mehr aktualisiert. Kopieren Sie Ihre Schlüssel und tippen Sie hier zum Deinstallieren.

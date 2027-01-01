@@ -383,7 +383,7 @@
     <string name="palette_custom">لوني الخاص</string>
     <string name="palette_rose">وردي</string>
     <string name="phone_absent">غير مثبّت.</string>
-    <string name="phone_ready">عُرف بتوقيعه. يعير ربطه عندما يكون نشطًا لديه.</string>
+    <string name="phone_ready">تم التعرّف عليه. يعير ربطه تلقائيًا دون أن يسألك شيئًا.</string>
     <string name="phone_stranger">تطبيق يحمل اسمه لا توقيعه: تم تجاهله.</string>
     <string name="preview">معاينة</string>
     <string name="provider_credit">رصيد مجاني</string>
@@ -512,4 +512,7 @@
     <string name="voice_web_about">دون مفتاح ولا حساب: التعرّف على الكلام في جهازك. Google في Chrome وMicrosoft في Edge وApple على iPhone. يظهر النص أثناء كلامك. يُرسل صوتك إليها.</string>
     <string name="on_hello_web">تكلّم، فيُكتب. النص منسوخ وجاهز للصق حيث تشاء.</string>
     <string name="link_need_shizuku">ثبّت Shizuku وشغّله مرة واحدة: سيرتبط Open Flow تلقائيًا.</string>
+    <string name="phone_asleep">تطبيق الهاتف موجود، لكن ربطه الخاص متوقف. أعد تشغيله هناك: سيتبعه Open Flow تلقائيًا.</string>
+    <string name="old_app">الإصدار القديم ما زال موجودًا</string>
+    <string name="old_app_text">لن يُحدَّث بعد الآن. انسخ مفاتيحك ثم المس هنا لإزالته.</string>
 </resources>
