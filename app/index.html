@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Open Flow</title>
+  <meta name="description" content="Open Flow : parlez, c'est écrit. Dictée vocale libre et gratuite." />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdeeea" /><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#170e0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Open Flow" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="icon-180.png" /><link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav id="nav" aria-label="Open Flow">
+    <div class="brand"><img src="icon.svg" alt="" width="36" height="36" /><b>Open Flow</b></div>
+    <span id="drop" aria-hidden="true"></span>
+    <button data-page="home" aria-current="page"><svg><use href="icons.svg#mic" /></svg><span data-t="tab_home"></span></button>
+    <button data-page="engines"><svg><use href="icons.svg#hub" /></svg><span data-t="tab_providers"></span></button>
+    <button data-page="text"><svg><use href="icons.svg#text" /></svg><span data-t="tab_styles"></span></button>
+    <button data-page="history"><svg><use href="icons.svg#clock" /></svg><span data-t="widget_history"></span></button>
+    <button data-page="settings"><svg><use href="icons.svg#tune" /></svg><span data-t="tab_settings"></span></button>
+  </nav>
+  <main>
+    <section id="home">
+      <button id="orb" type="button"><canvas id="flower" width="520" height="520" aria-hidden="true"></canvas><svg><use id="orb-icon" href="icons.svg#mic" /></svg></button>
+      <p id="status" role="status"></p>
+      <p id="hint" class="soft"></p>
+      <div id="result" class="card" hidden>
+        <textarea id="transcript" rows="5" spellcheck="false"></textarea>
+        <div class="row"><button id="copy" class="btn main" data-t="copy"></button><button id="share" class="btn" data-t="share" hidden></button><button id="redo" class="btn" data-t="share_rewrite"></button><span id="note" class="soft" role="status"></span></div>
+      </div>
+      <button id="file" class="card drop"><svg><use href="icons.svg#open" /></svg><span class="grow"><b data-t="share_audio"></b><small data-t="drop_text"></small></span></button>
+      <input id="picker" type="file" accept="audio/*,video/*" hidden />
+      <h2 data-t="widget_history"></h2>
+      <div id="recent" class="card list"></div>
+    </section>
+    <section id="engines" hidden></section>
+    <section id="text" hidden></section>
+    <section id="history" hidden></section>
+    <section id="settings" hidden></section>
+  </main>
+  <div id="toast" role="alert" hidden></div>
+  <script src="i18n.js"></script>
+  <script src="shade.js"></script>
+  <script src="liquid.js"></script>
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

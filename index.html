@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr" data-ambient>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Open Flow : parlez, c’est écrit</title>
+  <meta name="description" content="Dictée vocale libre et gratuite pour Android, iPhone, Windows, macOS, Linux et le web. Sans compte, sans clé, sans publicité.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdeeea"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#170e0c">
+  <meta property="og:type" content="website"><meta property="og:url" content="https://joynix28.github.io/Open-Flow/"><meta property="og:title" content="Open Flow"><meta property="og:description" content="Parlez, c’est écrit. Speak, it’s written."><meta property="og:image" content="https://joynix28.github.io/Open-Flow/img/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://joynix28.github.io/Open-Flow/"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="app/icon-180.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><b>Open Flow</b></a>
+    <nav><a class="wide" href="#fonctions" data-t="features"></a><a href="#telecharger" data-t="down"></a><a href="app/" class="wide" data-t="try"></a><a class="wide" href="https://github.com/joynix28/Open-Flow">GitHub</a></nav>
+    <select id="lang"></select>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="words">
+        <h1 data-t="hero"></h1>
+        <p class="lead" data-t="hero_text"></p>
+        <div class="acts"><a id="get" class="btn main" href="#telecharger"><svg><use href="icons.svg#down"/></svg><span></span></a><a class="btn" href="app/" data-t="try"></a></div>
+        <p id="seen" class="soft"></p>
+      </div>
+      <div class="talk">
+        <button id="drop" type="button"><canvas width="900" height="900" aria-hidden="true"></canvas><svg><use id="drop-icon" href="icons.svg#mic"/></svg></button>
+        <p class="field" aria-hidden="true"><span id="said"></span><i></i></p>
+        <p class="soft hint" data-t="hold"></p>
+      </div>
+    </section>
+
+    <section class="stage" id="apercu">
+      <div class="says"><h2 data-t="show"></h2><p class="lead" data-t="show_text"></p></div>
+      <div class="frames">
+        <button class="pc" type="button"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img alt="" width="1000" height="720"></button>
+        <button class="phone" type="button"><img alt="" width="540" height="1200"></button>
+      </div>
+      <div class="row" id="views" role="group"></div>
+    </section>
+
+    <section class="ways">
+      <h2 data-t="talk"></h2>
+      <article><div><h3 data-t="talk_bubble"></h3><p data-t="talk_bubble_text"></p></div><div class="demo over"><p lang=""></p><canvas id="pill" width="240" height="240" aria-hidden="true"></canvas></div></article>
+      <article class="flip"><div><h3 data-t="talk_key"></h3><p data-t="talk_key_text"></p></div><div class="demo keys" id="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd class="long" data-t="space"></kbd></div></article>
+      <article><div><h3 data-t="talk_pad"></h3><p data-t="talk_pad_text"></p></div><div class="demo pad" aria-hidden="true"><span>,</span><span>.</span><span>?</span><canvas id="pad" width="300" height="300"></canvas><span>!</span><span>’</span><span>⌫</span></div></article>
+    </section>
+
+    <section class="can" id="fonctions">
+      <div class="says"><h2 data-t="can"></h2><p class="lead" data-t="can_text"></p></div>
+      <img id="widgets" alt="Widgets" width="1855" height="1003" loading="lazy">
+      <dl class="list" id="abilities"></dl>
+    </section>
+
+    <section class="studio">
+      <div class="says"><h2 data-t="make"></h2><p class="lead" data-t="make_text"></p></div>
+      <div class="bench">
+        <canvas id="model" width="640" height="640" aria-hidden="true"></canvas>
+        <div>
+          <h3 data-t="motif"></h3><div class="cells" id="motifs" role="group"></div>
+          <h3 data-t="shape"></h3><div class="cells" id="forms" role="group"></div>
+          <h3 data-t="colors"></h3><div class="cells tight" id="mixes" role="group"></div>
+          <label class="slide"><b data-t="flow_speed"></b><output id="pace-now"></output><input id="pace" type="range" min="0" max="3" step="0.1" value="1"></label>
+          <button id="random" class="btn" type="button" data-t="random"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="engines">
+      <div class="says"><h2 data-t="free"></h2><p class="lead" data-t="free_text"></p></div>
+      <dl>
+        <dt data-t="free_now"></dt><dd>Google, Microsoft, Apple, Cohere, Qwen3, Whisper</dd>
+        <dt data-t="free_offline"></dt><dd>Whisper</dd>
+        <dt data-t="free_key"></dt><dd>Groq, Google Gemini, Cloudflare, Azure Speech, ElevenLabs, Speechmatics, Gladia</dd>
+        <dt data-t="free_all"></dt><dd>Deepgram, AssemblyAI, Mistral, OpenAI, whisper.cpp, LocalAI</dd>
+      </dl>
+    </section>
+
+    <section class="down" id="telecharger">
+      <div class="says"><h2 data-t="down"></h2><p class="lead" id="version"></p></div>
+      <div id="list"></div>
+      <details><summary data-t="warn"></summary><p data-t="warn_text"></p></details>
+    </section>
+
+    <section class="mine"><h2 data-t="mine"></h2><p class="lead" data-t="mine_text"></p><div class="acts"><a class="btn" href="https://github.com/joynix28/Open-Flow" data-t="code"></a><a class="btn" href="https://github.com/joynix28/Open-Flow/blob/main/CHANGELOG.md" data-t="news"></a></div></section>
+  </main>
+  <footer><span>Open Flow, joynix28</span><a href="https://github.com/joynix28/Open-Flow/blob/main/LICENSE">LICENSE</a><a href="https://github.com/joynix28/Open-Flow/issues">GitHub Issues</a></footer>
+  <script src="texts.js"></script><script src="shade.js"></script><script src="liquid.js"></script><script src="site.js"></script>
+</body>
+</html>

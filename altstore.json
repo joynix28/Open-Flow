@@ -1,0 +1,38 @@
+{
+ "name": "Open Flow",
+ "identifier": "com.botillon.openflow.source",
+ "subtitle": "Parlez, c'est écrit.",
+ "website": "https://github.com/joynix28/Open-Flow",
+ "iconURL": "https://raw.githubusercontent.com/joynix28/Open-Flow/gh-pages/icon-512.png",
+ "tintColor": "F2452F",
+ "apps": [
+  {
+   "name": "Open Flow",
+   "bundleIdentifier": "com.botillon.openflow",
+   "developerName": "joynix28",
+   "subtitle": "Parlez, c'est écrit.",
+   "category": "utilities",
+   "tintColor": "F2452F",
+   "iconURL": "https://raw.githubusercontent.com/joynix28/Open-Flow/gh-pages/icon-512.png",
+   "localizedDescription": "Votre voix devient du texte, prêt à coller. Libre, gratuit, sans publicité, sans compte et sans clé.\n\nYour voice becomes text, ready to paste. Free and open source, no ads, no account, no key needed.",
+   "versions": [
+    {
+     "version": "4.1.1",
+     "date": "2027-01-01",
+     "size": 543193,
+     "minOSVersion": "16.0",
+     "downloadURL": "https://github.com/joynix28/Open-Flow/releases/download/v4.1.1/OpenFlow-4.1.1-iphone.ipa",
+     "localizedDescription": "- Android : l'application et l'atelier s'ouvrent sans attendre, même sur un téléphone lent. Seule l'animation choisie est préparée.\n- La liaison avec votre Téléphone (Yet Another Dialer) se demande toute seule, à chaque ouverture, comme Protector. Il faut une version de Téléphone qui connaît Open Flow ; en attendant, Shizuku et le jumelage marchent toujours.\n- Le site prend chaque fichier dans la version la plus récente qui le propose."
+    }
+   ],
+   "appPermissions": {
+    "entitlements": [],
+    "privacy": {
+     "NSMicrophoneUsageDescription": "Écouter votre dictée.",
+     "NSSpeechRecognitionUsageDescription": "Reconnaissance vocale d'Apple, sans clé."
+    }
+   }
+  }
+ ],
+ "news": []
+}
