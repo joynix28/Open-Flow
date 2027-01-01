@@ -132,7 +132,7 @@ set_background	Segundo plano
 set_background_text	Arranque, bateria, encerramentos
 set_link	Ligação ao sistema
 set_widgets	Widgets
-set_widgets_text	23 widgets e 2 mosaicos
+set_widgets_text	27 widgets e 2 mosaicos
 set_updates	Atualizações
 set_updates_text	Procurar e instalar
 set_about	Acerca de
@@ -453,7 +453,7 @@ bubble_capture_why_pc	Você continua a vê-la, mas capturas e compartilhamento d
 hotkey	Atalho de teclado
 on_hotkey	Um atalho, em todo lugar
 on_hotkey_text	Em qualquer programa: este atalho para falar, o mesmo para terminar. O texto é escrito no cursor. Clique para escolher outro.
-guide_text_pc	Cinco lições curtas.
+guide_text_pc	Algumas lições curtas.
 quit	Sair do Open Flow
 drop_text	Solte aqui um arquivo de som ou vídeo, ou clique: vira texto.
 rewrite_text	Cole um texto na página Estilos: ele sai no estilo escolhido.
@@ -507,3 +507,5 @@ web_install_other	No menu do navegador, escolha «Instalar» ou «Adicionar ao e
 voice_web	Pronta. O navegador pedirá o microfone no primeiro ditado.
 voice_web_no	Este navegador não tem reconhecimento de voz. Os outros motores sem chave assumem.
 voice_web_about	Sem chave nem conta: o reconhecimento de voz do seu dispositivo. Google no Chrome, Microsoft no Edge, Apple no iPhone. O texto aparece enquanto fala. A sua voz é enviada a eles.
+on_hello_web	Fale e fica escrito. O texto é copiado, pronto a colar onde quiser.
+link_need_shizuku	Instale o Shizuku e inicie-o uma vez: o Open Flow liga-se sozinho.

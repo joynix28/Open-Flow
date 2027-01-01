@@ -167,6 +167,7 @@ object SystemLink {
             s.way == Way.SHIZUKU_OFF -> R.string.link_start_shizuku
             s.phone == Phone.KEY && s.way == Way.NONE && !memory(ctx).getBoolean("paired", false) -> R.string.phone_key
             ownPossible && !memory(ctx).getBoolean("paired", false) -> R.string.link_pair_once
+            !ownPossible && s.way == Way.NONE -> R.string.link_need_shizuku
             else -> R.string.link_failed
         }
     }

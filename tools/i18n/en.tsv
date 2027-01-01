@@ -132,7 +132,7 @@ set_background	Background
 set_background_text	Startup, battery, app closures
 set_link	System link
 set_widgets	Widgets
-set_widgets_text	23 widgets and 2 tiles
+set_widgets_text	27 widgets and 2 tiles
 set_updates	Updates
 set_updates_text	Find and install
 set_about	About
@@ -453,7 +453,7 @@ bubble_capture_why_pc	You still see it, but screenshots and screen sharing do no
 hotkey	Keyboard shortcut
 on_hotkey	One shortcut, everywhere
 on_hotkey_text	In any program: this shortcut to speak, the same to finish. The text is written at the cursor. Click to choose another.
-guide_text_pc	Five short lessons.
+guide_text_pc	A few short lessons.
 quit	Quit Open Flow
 drop_text	Drop a sound or video file here, or click: it becomes text.
 rewrite_text	Paste a text on the Styles page: it comes out in the chosen style.
@@ -507,3 +507,5 @@ web_install_other	In the browser menu, choose “Install” or “Add to Home sc
 voice_web	Ready. The browser will ask for the microphone on your first dictation.
 voice_web_no	This browser has no speech recognition. The other keyless engines step in.
 voice_web_about	No key, no account: your device’s own speech recognition. Google in Chrome, Microsoft in Edge, Apple on iPhone. The text appears as you speak. Your voice is sent to them.
+on_hello_web	Speak, it’s written. The text is copied, ready to paste anywhere.
+link_need_shizuku	Install Shizuku and start it once: Open Flow will connect by itself.

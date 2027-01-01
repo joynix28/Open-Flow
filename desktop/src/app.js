@@ -182,6 +182,8 @@ function phase(next) {
 }
 
 async function start(origin) {
+  // Une dictée demandée de l'extérieur passe avant le guide.
+  if (web()) document.querySelector("dialog.guide")?.close();
   Object.assign(dictation, { origin, at: Date.now(), segmentAt: Date.now(), speechAt: Date.now(), heard: false, voiceAt: 0, floor: 0.004, busy: false, text: "", provider: "", model: "" });
   try { await invoke("record_start"); } catch (e) {
     say(explain(e), true);
@@ -643,7 +645,7 @@ function guide() {
   const box = el("dialog", { className: "guide" });
   const finish = async () => { box.close(); await set({ guide: GUIDE, onboarding_done: true }, true); };
   const steps = [
-    () => [el("img", { src: "icon.svg", width: 128, height: 128, alt: "" }), el("h1", { textContent: "Open Flow" }), el("p", { className: "soft", textContent: t("on_hello") })],
+    () => [el("img", { src: "icon.svg", width: 128, height: 128, alt: "" }), el("h1", { textContent: "Open Flow" }), el("p", { className: "soft", textContent: t(web() ? "on_hello_web" : "on_hello") })],
     () => [el("h1", { textContent: t("voice_title") }), el("p", { className: "soft", textContent: t(web() ? "voice_web_about" : "about_browser") }), voiceBox(), el("p", { className: "soft", textContent: t("voice_else") })],
     () => [el("h1", { textContent: t("on_key") }), el("p", { className: "soft", textContent: t("on_key_text") }), myKeys(),
       el("p", { className: "soft", textContent: t(Object.values(settings.keys).some(Boolean) ? "key_more" : "key_first") }),

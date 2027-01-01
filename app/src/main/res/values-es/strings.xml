@@ -135,7 +135,7 @@
     <string name="set_background_text">Inicio, batería, cierres</string>
     <string name="set_link">Enlace con el sistema</string>
     <string name="set_widgets">Widgets</string>
-    <string name="set_widgets_text">23 widgets y 2 mosaicos</string>
+    <string name="set_widgets_text">27 widgets y 2 mosaicos</string>
     <string name="set_updates">Actualizaciones</string>
     <string name="set_updates_text">Buscar e instalar</string>
     <string name="set_about">Acerca de</string>
@@ -456,7 +456,7 @@
     <string name="hotkey">Atajo de teclado</string>
     <string name="on_hotkey">Un atajo, en todas partes</string>
     <string name="on_hotkey_text">En cualquier programa: este atajo para hablar, el mismo para terminar. El texto se escribe en el cursor. Haz clic para elegir otro.</string>
-    <string name="guide_text_pc">Cinco lecciones cortas.</string>
+    <string name="guide_text_pc">Unas lecciones cortas.</string>
     <string name="quit">Salir de Open Flow</string>
     <string name="drop_text">Suelta aquí un archivo de sonido o vídeo, o haz clic: se vuelve texto.</string>
     <string name="rewrite_text">Pega un texto en la página Estilos: sale en el estilo elegido.</string>
@@ -510,4 +510,6 @@
     <string name="voice_web">Lista. El navegador pedirá el micrófono en el primer dictado.</string>
     <string name="voice_web_no">Este navegador no tiene reconocimiento de voz. Los otros motores sin clave toman el relevo.</string>
     <string name="voice_web_about">Sin clave ni cuenta: el reconocimiento de voz de tu dispositivo. Google en Chrome, Microsoft en Edge, Apple en iPhone. El texto aparece mientras hablas. Tu voz se les envía.</string>
+    <string name="on_hello_web">Habla y se escribe. El texto se copia, listo para pegar donde quieras.</string>
+    <string name="link_need_shizuku">Instala Shizuku e inícialo una vez: Open Flow se conectará solo.</string>
 </resources>

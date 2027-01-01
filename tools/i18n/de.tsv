@@ -132,7 +132,7 @@ set_background	Hintergrund
 set_background_text	Start, Akku, Beenden durch das System
 set_link	Systemverbindung
 set_widgets	Widgets
-set_widgets_text	23 Widgets und 2 Kacheln
+set_widgets_text	27 Widgets und 2 Kacheln
 set_updates	Updates
 set_updates_text	Suchen und installieren
 set_about	Über
@@ -453,7 +453,7 @@ bubble_capture_why_pc	Du siehst sie weiter, aber Screenshots und Bildschirmfreig
 hotkey	Tastenkürzel
 on_hotkey	Ein Kürzel, überall
 on_hotkey_text	In jedem Programm: dieses Kürzel zum Sprechen, dasselbe zum Beenden. Der Text erscheint am Cursor. Klicke, um ein anderes zu wählen.
-guide_text_pc	Fünf kurze Lektionen.
+guide_text_pc	Ein paar kurze Lektionen.
 quit	Open Flow beenden
 drop_text	Lege hier eine Ton- oder Videodatei ab oder klicke: Sie wird zu Text.
 rewrite_text	Füge einen Text auf der Seite Stile ein: Er kommt im gewählten Stil heraus.
@@ -507,3 +507,5 @@ web_install_other	Wählen Sie im Browsermenü „Installieren“ oder „Zum Sta
 voice_web	Bereit. Der Browser fragt beim ersten Diktat nach dem Mikrofon.
 voice_web_no	Dieser Browser hat keine Spracherkennung. Die anderen Dienste ohne Schlüssel übernehmen.
 voice_web_about	Ohne Schlüssel, ohne Konto: die Spracherkennung Ihres Geräts. Google in Chrome, Microsoft in Edge, Apple auf dem iPhone. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.
+on_hello_web	Sprechen, schon geschrieben. Der Text ist kopiert und kann überall eingefügt werden.
+link_need_shizuku	Shizuku installieren und einmal starten: Open Flow verbindet sich selbst.

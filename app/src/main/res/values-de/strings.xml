@@ -135,7 +135,7 @@
     <string name="set_background_text">Start, Akku, Beenden durch das System</string>
     <string name="set_link">Systemverbindung</string>
     <string name="set_widgets">Widgets</string>
-    <string name="set_widgets_text">23 Widgets und 2 Kacheln</string>
+    <string name="set_widgets_text">27 Widgets und 2 Kacheln</string>
     <string name="set_updates">Updates</string>
     <string name="set_updates_text">Suchen und installieren</string>
     <string name="set_about">Über</string>
@@ -456,7 +456,7 @@
     <string name="hotkey">Tastenkürzel</string>
     <string name="on_hotkey">Ein Kürzel, überall</string>
     <string name="on_hotkey_text">In jedem Programm: dieses Kürzel zum Sprechen, dasselbe zum Beenden. Der Text erscheint am Cursor. Klicke, um ein anderes zu wählen.</string>
-    <string name="guide_text_pc">Fünf kurze Lektionen.</string>
+    <string name="guide_text_pc">Ein paar kurze Lektionen.</string>
     <string name="quit">Open Flow beenden</string>
     <string name="drop_text">Lege hier eine Ton- oder Videodatei ab oder klicke: Sie wird zu Text.</string>
     <string name="rewrite_text">Füge einen Text auf der Seite Stile ein: Er kommt im gewählten Stil heraus.</string>
@@ -510,4 +510,6 @@
     <string name="voice_web">Bereit. Der Browser fragt beim ersten Diktat nach dem Mikrofon.</string>
     <string name="voice_web_no">Dieser Browser hat keine Spracherkennung. Die anderen Dienste ohne Schlüssel übernehmen.</string>
     <string name="voice_web_about">Ohne Schlüssel, ohne Konto: die Spracherkennung Ihres Geräts. Google in Chrome, Microsoft in Edge, Apple auf dem iPhone. Der Text erscheint beim Sprechen. Ihre Stimme wird dorthin gesendet.</string>
+    <string name="on_hello_web">Sprechen, schon geschrieben. Der Text ist kopiert und kann überall eingefügt werden.</string>
+    <string name="link_need_shizuku">Shizuku installieren und einmal starten: Open Flow verbindet sich selbst.</string>
 </resources>

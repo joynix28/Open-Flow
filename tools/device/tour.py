@@ -121,6 +121,9 @@ shot("07-pastille")
 for n in range(3):
     x0, y0, x1, y1 = frame(); touch((x0 + x1) / 2, (y0 + y1) / 2)
     time.sleep(1.5); during = bubble(); shot(f"08-ecoute-{n + 1}")
+    if sdk < 31 and during == before:
+        # Ici la pastille écrit sans panneau : un second toucher termine, et elle garde sa taille.
+        x0, y0, x1, y1 = frame(); touch((x0 + x1) / 2, (y0 + y1) / 2); time.sleep(2); print(f"essai {n + 1} : sans panneau, {before} -> {bubble()}"); alive("dictée"); time.sleep(8); continue
     if not during or during <= before: fail(f"le panneau ne s'ouvre pas : {during}")
     # Annuler : moitié droite de la dernière rangée du panneau.
     x0, y0, x1, y1 = frame(); touch(x0 + (x1 - x0) * 0.75, y1 - 46 * DP)

@@ -135,7 +135,7 @@
     <string name="set_background_text">Startup, battery, app closures</string>
     <string name="set_link">System link</string>
     <string name="set_widgets">Widgets</string>
-    <string name="set_widgets_text">23 widgets and 2 tiles</string>
+    <string name="set_widgets_text">27 widgets and 2 tiles</string>
     <string name="set_updates">Updates</string>
     <string name="set_updates_text">Find and install</string>
     <string name="set_about">About</string>
@@ -456,7 +456,7 @@
     <string name="hotkey">Keyboard shortcut</string>
     <string name="on_hotkey">One shortcut, everywhere</string>
     <string name="on_hotkey_text">In any program: this shortcut to speak, the same to finish. The text is written at the cursor. Click to choose another.</string>
-    <string name="guide_text_pc">Five short lessons.</string>
+    <string name="guide_text_pc">A few short lessons.</string>
     <string name="quit">Quit Open Flow</string>
     <string name="drop_text">Drop a sound or video file here, or click: it becomes text.</string>
     <string name="rewrite_text">Paste a text on the Styles page: it comes out in the chosen style.</string>
@@ -510,4 +510,6 @@
     <string name="voice_web">Ready. The browser will ask for the microphone on your first dictation.</string>
     <string name="voice_web_no">This browser has no speech recognition. The other keyless engines step in.</string>
     <string name="voice_web_about">No key, no account: your device’s own speech recognition. Google in Chrome, Microsoft in Edge, Apple on iPhone. The text appears as you speak. Your voice is sent to them.</string>
+    <string name="on_hello_web">Speak, it’s written. The text is copied, ready to paste anywhere.</string>
+    <string name="link_need_shizuku">Install Shizuku and start it once: Open Flow will connect by itself.</string>
 </resources>
