@@ -7,7 +7,7 @@ JoynixScribe devient **Open Flow**. Tout est refait, sur Android, Windows, macOS
 **Dicter sans clé ni compte**
 - **La voix de Google**, comme dans un navigateur : par le moteur vocal du téléphone sur Android (13 et plus), par Chrome sur ordinateur. Celle de **Microsoft** par Edge, celle d'**Apple** sur iPhone. Le texte s'écrit pendant que vous parlez.
 - **Cohere**, **Qwen3** et **Whisper** en ligne, sans clé non plus, et Whisper dans le téléphone.
-- Dix-sept moteurs en tout. Si l'un tarde ou refuse, le suivant prend le relais.
+- Plus de quinze moteurs en tout. Si l'un tarde ou refuse, le suivant prend le relais.
 
 **Neuf clés par moteur**
 - Collez-en plusieurs d'un coup : chacune est vérifiée, et elles se relaient quand l'une atteint sa limite. Sur toutes les plateformes.

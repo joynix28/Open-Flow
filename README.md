@@ -1,26 +1,45 @@
 <div align="center">
-  <img src="docs/images/icon.svg" width="112" alt="Icône d'Open Flow">
-  <h1>Open Flow</h1>
-  <p><b>Parlez, c'est écrit.</b><br>Votre voix devient du texte, dans n'importe quelle application.<br>Android, Windows, macOS et Linux. Libre, gratuit, sans publicité et sans compte.</p>
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/ouverture-nuit.webp"><img src="docs/images/fr/ouverture.webp" width="760" alt="Open Flow : parlez, c'est écrit."></picture></h1>
+  <p><b>Votre voix devient du texte, dans n'importe quelle application.</b><br>Android, Windows, macOS, Linux, iPhone et web. Libre, gratuit, sans publicité, sans compte et sans clé.</p>
   <p>
-    <a href="https://github.com/joynix28/Open-Flow/releases"><img src="https://img.shields.io/github/v/release/joynix28/Open-Flow?include_prereleases&label=version&color=C52F14" alt="Dernière version"></a>
+    <a href="https://github.com/joynix28/Open-Flow/releases/latest"><img src="https://img.shields.io/github/v/release/joynix28/Open-Flow?label=version&color=F2452F" alt="Dernière version"></a>
+    <a href="https://github.com/joynix28/Open-Flow/releases"><img src="https://img.shields.io/github/downloads/joynix28/Open-Flow/total?label=t%C3%A9l%C3%A9chargements&color=C52F14" alt="Nombre de téléchargements"></a>
+    <a href="https://hits.sh/github.com/joynix28/Open-Flow/"><img src="https://hits.sh/github.com/joynix28/Open-Flow.svg?label=vues&color=8E1246" alt="Nombre de vues"></a>
+    <img src="https://img.shields.io/badge/langues-9-8B2FA8" alt="Neuf langues">
     <img src="https://img.shields.io/badge/Android-9%20%C3%A0%2017-0E9A63" alt="Android 9 à 17">
-    <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1E5FB0" alt="Windows, macOS, Linux">
+    <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20iPhone-1E5FB0" alt="Windows, macOS, Linux et iPhone">
   </p>
-  <p><a href="https://github.com/joynix28/Open-Flow/releases"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
+  <p><a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Télécharger</b></a> · <a href="#installer">Installer</a> · <a href="#les-moteurs">Les moteurs</a> · <a href="docs/iphone.md">iPhone</a> · <a href="#vos-données">Vos données</a> · <a href="README.en.md">English</a></p>
 </div>
 
-<img src="docs/images/fr/android.webp" alt="Open Flow sur Android : l'accueil, les moteurs, l'apparence, le pavé de dictée et les langues">
+<img src="docs/images/fr/android.webp" alt="Open Flow sur Android : la dictée, les moteurs, l'apparence et la liaison système">
 
 Open Flow est la suite de JoynixScribe. Il s'installe par-dessus l'ancienne application Android et garde vos réglages et vos clés.
 
+## Ouvrez, parlez
+
+Rien à créer, rien à payer. À la première ouverture, Open Flow se sert de la reconnaissance vocale que votre appareil a déjà, comme le fait un site web :
+
+| Où | La voix qui écoute |
+|---|---|
+| Android 13 et plus | Celle du téléphone, **Google** en général |
+| Windows, macOS, Linux | **Google** par Chrome, ou **Microsoft** par Edge |
+| iPhone et iPad | **Apple** |
+| Ailleurs, ou si elle ne répond pas | **Cohere**, **Qwen3** et **Whisper**, en ligne et sans clé |
+
+Le texte s'écrit pendant que vous parlez. Et avec une clé gratuite de Groq, il arrive souvent en moins d'une seconde.
+
 ## Dicter sans rien ouvrir
 
-- **La pastille** flotte au-dessus de tout. Un toucher, vous parlez, un toucher, et le texte s'écrit au curseur. Elle reste petite : aucun panneau à fermer. Ou bien maintenez-la, comme un talkie-walkie.
+- **La pastille** flotte au-dessus de tout. Un toucher, vous parlez, un toucher, et le texte s'écrit au curseur. Aucun panneau à fermer. Ou bien maintenez-la, comme un talkie-walkie.
 - **Elle n'apparaît pas sur vos captures d'écran.** Vous la voyez, l'image non (Android 12 et plus, Windows, macOS).
 - **Le pavé de dictée** est un clavier fait pour parler : un grand bouton, votre ponctuation, espace, effacer, annuler la dictée. Il marche là où les pastilles sont masquées, comme les applications bancaires.
-- **23 widgets**, deux tuiles et une notification avec ses trois boutons.
 - **Sur ordinateur**, un raccourci clavier marche dans tous les logiciels.
+- **La musique se tait** pendant que vous parlez, et reprend après.
+
+<img src="docs/images/fr/widgets.webp" alt="Les widgets d'Open Flow : le grand bouton, le tableau de bord, la semaine, et le choix de leur allure">
+
+**27 widgets** en verre, aux couleurs de l'application ou de votre fond d'écran : un grand bouton, un tableau de bord, votre semaine en barres, vos moteurs par vitesse. Une onde s'anime pendant l'écoute. L'opacité et l'arrondi sont à vous. Et aussi deux tuiles et une notification à trois boutons.
 
 ## Votre façon de parler
 
@@ -30,42 +49,44 @@ Open Flow est la suite de JoynixScribe. Il s'installe par-dessus l'ancienne appl
 - **Écrire dans une autre langue** : parlez dans la vôtre, le texte arrive traduit.
 - **Un message vocal** partagé vers Open Flow, ou un fichier déposé dans la fenêtre, devient du texte.
 
-<img src="docs/images/fr/ordinateur.webp" alt="Open Flow sur ordinateur : la dictée, les moteurs et l'historique">
+Corriger, traduire et changer de style demandent une clé, gratuite chez Groq, Gemini ou Cloudflare.
+
+<img src="docs/images/fr/ordinateur.webp" alt="Open Flow sur ordinateur : la dictée en direct, neuf clés par moteur, et la voix du navigateur">
 
 ## Les moteurs
 
-Rangez-les en tirant la poignée. Le premier écrit ; s'il tarde ou refuse, le suivant prend le relais.
+Rangez-les en tirant la poignée, ou par vitesse mesurée. Le premier écrit ; s'il tarde ou refuse, le suivant prend le relais.
 
 | Moteur | Prix | Clé |
 |---|---|---|
-| **Groq** (Whisper) | Gratuit, avec des limites | [Créer](https://console.groq.com/keys) |
+| **Google, Microsoft ou Apple**, par votre appareil | Gratuit | Aucune |
+| **Cohere, Qwen3, Whisper** chez Hugging Face | Gratuit, parfois saturé | Aucune |
+| **Whisper dans le téléphone** (Android) | Gratuit, sans limite, hors ligne | Aucune |
+| **Groq** | Gratuit, avec des limites | [Créer](https://console.groq.com/keys) |
 | **Google Gemini** | Gratuit, avec des limites | [Créer](https://aistudio.google.com/app/apikey) |
 | Cloudflare Workers AI | Gratuit chaque jour, dans son quota | [Créer](https://dash.cloudflare.com/profile/api-tokens) |
 | Microsoft Azure Speech | Heures gratuites chaque mois | [Créer](https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices) |
 | ElevenLabs, Speechmatics, Gladia | Part gratuite | Depuis l'application |
 | Deepgram, AssemblyAI | Crédit offert | Depuis l'application |
 | Mistral, OpenAI | Payant | Depuis l'application |
-| **Hugging Face, Aperture Science** | Gratuit | **Aucune** |
-| **La reconnaissance du téléphone** (Android 13+) | Gratuit | **Aucune** |
-| **Whisper dans le téléphone** (Android) | Gratuit, sans Internet | **Aucune** |
-| Votre serveur, compatible OpenAI | À vous | Facultative |
+| Votre serveur, compatible OpenAI | Le vôtre | Facultative |
 
-Les offres changent : la page de chaque service fait foi. L'application ouvre la bonne page, et **Coller ma clé** range la clé chez son moteur.
+**Jusqu'à neuf clés par moteur.** Collez-en plusieurs d'un coup, une par ligne : chacune est vérifiée, et rejoint le bon moteur d'après son début. Quand l'une atteint sa limite, la suivante continue.
 
-## La liaison système (Android)
+## La liaison système, sur Android
 
-Facultative. Elle prête à Open Flow des droits qu'Android garde pour le débogage, par l'application [Téléphone](https://github.com/joynix28/yet-another-dialer), par [Shizuku](https://shizuku.rikka.app), ou par Open Flow lui-même. On y gagne :
+Facultative, et automatique. Ce sont des droits qu'Android garde pour le débogage. [Shizuku](https://shizuku.rikka.app) les prête à Open Flow, une seule fois ; Open Flow reste ensuite relié même si Shizuku s'arrête. Sans Shizuku, Open Flow se jumelle lui-même au téléphone (Android 11 et plus).
 
-- toutes les autorisations d'un coup, « paramètres restreints » compris ;
-- l'écriture dans les applications qui la refusent ;
-- le micro partagé, pour dicter pendant qu'une autre application l'utilise ;
-- le clavier qui change d'un toucher.
+- Toutes les autorisations se posent d'un coup, démarrage automatique de Xiaomi compris.
+- Le texte s'écrit là où l'accessibilité et le clavier n'ont pas pu, et peut partir tout seul : Open Flow appuie sur Entrée.
+- Le micro se partage, pour dicter pendant qu'une autre application l'utilise.
+- Si Android ferme Open Flow, la pastille revient. Un arrêt forcé reste un arrêt.
 
-Deux widgets disent si elle est active, et la refont sinon. La dictée reste toujours coupée dans un mot de passe.
+La dictée reste toujours coupée dans un mot de passe.
 
 ## Installer
 
-Tout est sur la [page des versions](https://github.com/joynix28/Open-Flow/releases).
+Tout est sur la [page de la dernière version](https://github.com/joynix28/Open-Flow/releases/latest). Ensuite, Open Flow se met à jour depuis l'application, sur Android et sur ordinateur.
 
 | Appareil | Fichier |
 |---|---|
@@ -75,28 +96,42 @@ Tout est sur la [page des versions](https://github.com/joynix28/Open-Flow/releas
 | Windows | `windows-universal.exe`, ou x64, x86, arm64 |
 | Mac | `macos-universal.dmg`, ou Apple Silicon, Intel |
 | Linux | `.AppImage` ou `.deb`, x64 et arm64 |
+| iPhone et iPad, iOS 16 et plus | `iphone.ipa`, avec [le guide](docs/iphone.md) |
+| Un navigateur | `web.html`, un seul fichier à ouvrir |
 
 **Android** peut griser l'accessibilité d'une application installée à la main. Ouvrez les informations d'Open Flow, puis ⋮, puis *Autoriser les paramètres restreints*.
 
 **Windows et macOS** préviennent que l'éditeur est inconnu : les fichiers ne portent pas de signature payante. Sous Windows, *Informations complémentaires*, puis *Exécuter quand même*. Sur Mac, *Réglages*, *Confidentialité et sécurité*, puis *Ouvrir quand même*.
 
+**iPhone** : Apple interdit à une application d'écrire dans les autres. Le texte est copié, prêt à coller.
+
 ## Vos données
 
-- Votre voix va au moteur que vous avez choisi, et à lui seul, ou aux suivants s'il échoue. Avec Whisper dans le téléphone, elle ne sort pas.
-- Hugging Face et Aperture Science reçoivent votre voix sans compte. Coupez-les si vous ne le voulez pas.
-- Les clés sont chiffrées sur Android. Sur ordinateur, elles sont dans le dossier de réglages de votre compte.
+- Votre voix va au moteur que vous avez choisi, ou aux suivants s'il échoue. Avec Whisper dans le téléphone, elle ne sort pas.
+- La reconnaissance de Google, de Microsoft ou d'Apple envoie en général votre voix chez eux, comme sur n'importe quel site. Hugging Face et Aperture Science la reçoivent aussi, sans compte. Coupez ceux que vous ne voulez pas.
+- Les clés sont chiffrées sur Android. Sur ordinateur, elles sont dans le dossier de réglages de votre compte ; sur le web, dans votre navigateur.
 - L'historique reste sur l'appareil. Ni compte, ni mesure d'audience, ni serveur à nous.
 
 ## Fait avec une IA, et assumé
 
 J'ai fait Open Flow avec [Claude](https://claude.com), l'IA d'Anthropic, et je ne m'en cache pas. Elle a écrit le code ; les idées, les choix, les exigences et les coups de gueule sont de moi.
 
-À chaque version, un robot installe l'application sur deux Android, en visite les écrans, touche la pastille, tape au pavé et compare les captures. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/Open-Flow/issues).
+À chaque version, un robot installe l'application sur deux Android, en visite les écrans, touche la pastille, tape au pavé, et compare les captures. Un autre ouvre celle de l'iPhone. Si quelque chose cloche quand même, [dites-le-moi](https://github.com/joynix28/Open-Flow/issues).
 
 Et ceux qui viennent pleurer parce qu'il y a de l'IA dedans, je les emmerde.
 
 ## Compiler
 
-Android : JDK 21 et le SDK Android, puis `./gradlew :app:assembleUniversalRelease`. Ordinateur : Rust et [Tauri](https://tauri.app), puis `cargo tauri build` dans `desktop/`. Les textes de toutes les langues sont dans `tools/i18n` ; `python3 tools/generate.py` les range partout.
+<details>
+<summary><b>Android, ordinateurs, iPhone et web</b></summary>
+
+- **Android** : JDK 21 et le SDK Android, puis `./gradlew :app:assembleUniversalRelease`.
+- **Ordinateurs** : Rust et [Tauri](https://tauri.app), puis `cargo tauri build` dans `desktop/`.
+- **Web** : `python3 tools/web.py <dossier>` assemble le site et le fichier unique.
+- **iPhone** : un Mac, Xcode et [XcodeGen](https://github.com/yonaskolb/XcodeGen) ; les étapes sont dans `.github/workflows/web.yml`.
+
+Les textes des neuf langues sont dans `tools/i18n` ; `python3 tools/generate.py` les range partout.
+
+</details>
 
 [NOTICE](NOTICE) cite le code d'autrui.
