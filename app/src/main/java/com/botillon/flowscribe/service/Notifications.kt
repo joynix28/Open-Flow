@@ -98,7 +98,7 @@ object Notifications {
             )
             .build()
         runCatching {
-            NotificationManagerCompat.from(context).notify(RESULT_ID + (System.currentTimeMillis() % 100).toInt(), notification)
+            NotificationManagerCompat.from(context).notify(1131, notification)
         }
     }
 }

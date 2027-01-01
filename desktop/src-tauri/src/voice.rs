@@ -125,6 +125,12 @@ pub fn partial() -> String {
     voice().text.clone()
 }
 
+/// Le navigateur a entendu quelque chose, même si notre micro est resté muet.
+pub fn said() -> bool {
+    let v = voice();
+    v.live && !v.text.trim().is_empty()
+}
+
 fn send(v: &mut Voice, message: &str) -> bool {
     let ok = v.line.as_mut().is_some_and(|l| l.write_all(format!("data: {message}\n\n").as_bytes()).and_then(|_| l.flush()).is_ok());
     if !ok {

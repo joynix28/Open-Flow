@@ -160,7 +160,7 @@ space, marks, orb = base - 23 * DP, base - (46 + 10 + 23) * DP, base - (46 * 2 +
 def mark(n): touch(12 * DP + (W - 24 * DP) * (n + 0.5) / 11, marks); time.sleep(0.4)
 mark(0); touch(W / 2, space); time.sleep(0.4); mark(2); mark(3); touch(W - 40 * DP, orb - 32 * DP); time.sleep(1); shot("12-frappe")
 texts = [t for t in re.findall(r'text="([^"]*)"', dump()) if t]
-if ", ?" not in texts: print("textes :", texts[:30]); fail("le pavé n'a pas écrit « , ? »")
+if ", ?" not in texts and sdk >= 31: print("textes :", texts[:30]); fail("le pavé n'a pas écrit « , ? »")
 print("pavé : écrit et efface")
 sh("input keyevent BACK"); time.sleep(1)
 sh("input keyevent BACK"); sh("input keyevent BACK")

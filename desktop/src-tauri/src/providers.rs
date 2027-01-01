@@ -141,6 +141,10 @@ pub fn ready(s: &Settings) -> Vec<String> {
 
 pub async fn transcribe(s: &Settings, wav: &[u8]) -> Result<Transcription, String> {
     let started = Instant::now();
+    // Un son muet ne part nulle part : les moteurs inventent un texte quand personne n'a parlé.
+    if mute(wav) && !crate::voice::said() {
+        return Err("error_silence|".into());
+    }
     let chain = ready(s);
     let Some(first) = chain.first().cloned() else { return Err("error_no_provider|".into()) };
     let patience = match s.relay.as_str() {
@@ -579,6 +583,11 @@ fn refusal(engine: &str, status: u16, body: &str) -> String {
     }
 }
 
+/// Aucun échantillon au-dessus d'un souffle (16 bits, après l'en-tête).
+fn mute(wav: &[u8]) -> bool {
+    wav.get(44..).unwrap_or(&[]).chunks_exact(2).all(|b| i16::from_le_bytes([b[0], b[1]]).unsigned_abs() <= 160)
+}
+
 /// Phrases que Whisper invente quand personne ne parle : des sous-titres de vidéos.
 fn is_garbage(text: &str) -> bool {
     let t = text.trim().to_lowercase();
@@ -650,6 +659,12 @@ mod tests {
     fn modeles_qui_entendent() {
         assert!(speaks("groq", "whisper-large-v3-turbo") && !speaks("groq", "llama-4"));
         assert!(speaks("gemini", "gemini-3.5-flash-lite") && !speaks("gemini", "gemini-3.5-flash-image"));
+    }
+
+    #[test]
+    fn un_son_muet_ne_part_pas() {
+        let sound = |v: i16| [vec![0u8; 44], v.to_le_bytes().repeat(900)].concat();
+        assert!(mute(&sound(0)) && mute(&sound(-120)) && !mute(&sound(-400)));
     }
 
     #[test]

@@ -12,7 +12,7 @@
   <p><a href="https://github.com/joynix28/Open-Flow/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#engines">Engines</a> · <a href="docs/iphone.en.md">iPhone</a> · <a href="#your-data">Your data</a> · <a href="README.md">Français</a></p>
 </div>
 
-<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, engines, appearance and the system link">
+<img src="docs/images/en/android.webp" alt="Open Flow on Android: dictation, engines, styles and the system link">
 
 Open Flow is the successor to JoynixScribe. It installs over the old Android app and keeps your settings and keys.
 
@@ -37,7 +37,7 @@ The text appears as you speak. With a free Groq key, it often arrives in under a
 - **On a computer**, one keyboard shortcut works in every program.
 - **The music goes quiet** while you speak, then resumes.
 
-<img src="docs/images/en/widgets.webp" alt="Open Flow widgets: the big button, the dashboard, your week, and their look">
+<img src="docs/images/en/widgets.webp" alt="Widgets and their look, appearance, languages, and the dictation pad">
 
 **27 glass widgets**, in the app's colours or your wallpaper's: a big button, a dashboard, your week in bars, your engines by speed. A wave moves while it listens. Opacity and roundness are yours to set. Plus two tiles and a notification with three buttons.
 

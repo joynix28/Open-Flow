@@ -37,7 +37,7 @@ Le texte s'écrit pendant que vous parlez. Et avec une clé gratuite de Groq, il
 - **Sur ordinateur**, un raccourci clavier marche dans tous les logiciels.
 - **La musique se tait** pendant que vous parlez, et reprend après.
 
-<img src="docs/images/fr/widgets.webp" alt="Les widgets d'Open Flow : le grand bouton, le tableau de bord, la semaine, et le choix de leur allure">
+<img src="docs/images/fr/widgets.webp" alt="Les widgets et leur allure, la pastille, les langues, et le pavé de dictée">
 
 **27 widgets** en verre, aux couleurs de l'application ou de votre fond d'écran : un grand bouton, un tableau de bord, votre semaine en barres, vos moteurs par vitesse. Une onde s'anime pendant l'écoute. L'opacité et l'arrondi sont à vous. Et aussi deux tuiles et une notification à trois boutons.
 

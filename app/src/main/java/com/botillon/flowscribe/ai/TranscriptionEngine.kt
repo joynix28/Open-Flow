@@ -124,6 +124,8 @@ class TranscriptionEngine(
             wav = input.wav, model = "", secret = "", language = settings.language, vocabulary = vocabulary(input.dictionary),
             instruction = instruction, timeoutMs = if (input.preview) 9_000L else 25_000L, baseUrl = settings.customUrl,
         )
+        // Un son muet ne part nulle part : les moteurs inventent un texte quand personne n'a parlé.
+        if (Phantom.mute(input.wav)) return EngineResult.Failure(ctx.getString(R.string.error_silence))
         val chain = ready(settings).let { if (input.preview) it.take(1) else it }
         if (chain.isEmpty()) return EngineResult.Failure(ctx.getString(R.string.error_no_provider))
 
@@ -297,6 +299,12 @@ class TranscriptionEngine(
 /** Phrases que Whisper invente quand personne ne parle : elles viennent de sous-titres de vidéos. */
 object Phantom {
     private val LINES = listOf("amara.org", "sous-titrage st'", "sous-titres réalisés par", "merci d'avoir regardé cette vidéo", "thanks for watching", "thank you for watching", "subtitles by the", "продолжение следует", "untertitel der amara", "subtítulos realizados por")
+    /** Aucun échantillon au-dessus d'un souffle (16 bits, petit-boutiste, après l'en-tête). Pur, voir PhantomTest. */
+    fun mute(wav: ByteArray): Boolean {
+        for (i in 44 until wav.size - 1 step 2) if (kotlin.math.abs((wav[i + 1].toInt() shl 8) or (wav[i].toInt() and 0xff)) > 160) return false
+        return true
+    }
+
     fun said(text: String): Boolean = text.length < 90 && text.lowercase().let { t -> LINES.any { it in t } }
 }
 

@@ -219,7 +219,10 @@
     record_cancel: () => { want = false; ear.used = false; if (NATIVE) native("stop"); else micStop(); },
     record_snapshot: () => ({ wav_b64: "" }), record_commit: () => {},
     transcribe: async ({ wavB64 }) => {
-      const at = Date.now(), chain = ready();
+      const at = Date.now(), chain = ready(), pcm = new DataView(bytes(wavB64).buffer);
+      // Un son muet ne part nulle part : les moteurs inventent un texte quand personne n'a parlé.
+      let mute = pcm.byteLength > 44; for (let i = 44; mute && i + 1 < pcm.byteLength; i += 2) if (Math.abs(pcm.getInt16(i, true)) > 160) mute = false;
+      if (mute && !(ear.used && ear.text)) throw "error_silence|";
       const use = alone() && ear.used ? ["browser"] : chain;
       if (!use.length) throw "error_no_provider|";
       let [id, text] = await relay(use, wavB64);
