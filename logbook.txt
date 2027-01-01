@@ -1,0 +1,51 @@
+01-01 13:17:22.257 app: ——— started, 1.13.6, Google sdk_gphone64_x86_64 sdk_gphone64_x86_64, Android, Android 16 (API 36), fr-FR
+01-01 13:17:22.294 shizuku: started, 1.13.6
+01-01 13:17:22.547 screen: MainActivity opened
+01-01 13:17:22.672 screen: MainActivity in front
+01-01 13:17:25.619 shizuku: state NotRunning -> NotInstalled
+01-01 13:17:29.351 touch: touched: Suivant
+01-01 13:17:33.952 touch: touched: Suivant
+01-01 13:17:41.288 touch: touched: Suivant
+01-01 13:17:46.676 touch: touched: Suivant
+01-01 13:17:50.956 touch: touched: Suivant
+01-01 13:17:55.246 touch: touched: Suivant
+01-01 13:17:59.688 touch: touched: Suivant
+01-01 13:18:12.196 touch: touched: Continuer sans Shizuku
+01-01 13:18:16.376 touch: touched: Démarrer
+01-01 13:18:16.377 setting: onboarding_done = true
+01-01 13:18:20.554 shizuku: server there: version 13, uid 2000, not allowed
+01-01 13:18:20.555 shizuku: state NotInstalled -> NoPermission
+01-01 13:18:22.572 app: ——— started, 1.13.6, Google sdk_gphone64_x86_64 sdk_gphone64_x86_64, Android, Android 16 (API 36), fr-FR
+01-01 13:18:22.577 shizuku: started, 1.13.6
+01-01 13:18:22.582 shizuku: server there: version 13, uid 2000, not allowed
+01-01 13:18:22.583 shizuku: state NotRunning -> NoPermission
+01-01 13:18:22.587 app: ended at 01-01 13:18:21: closed by the user, [FORCE STOP] stop io.github.joynix28.phone due to from pid 6578, status 0, importance 100, 0 MB
+01-01 13:18:22.611 app: the phone has started
+01-01 13:18:22.642 screen: MainActivity opened
+01-01 13:18:22.683 screen: MainActivity in front
+01-01 13:18:28.548 setting: arcep_prefixes = (22)
+01-01 13:18:28.559 setting: arcep_updated_at = (13 letters)
+01-01 13:18:28.703 http: GET api.github.com …releases 200, 666 ms, sent 0 KB
+01-01 13:18:28.750 setting: update_looked = (13 letters)
+01-01 13:18:28.758 update: nothing newer than 1.13.6
+01-01 13:18:38.817 touch: touched: Réglages
+01-01 13:18:49.614 touch: touched: Réglages
+01-01 13:19:18.716 touch: touched: Autorisations et réglages
+01-01 13:19:18.717 screen: HEALTH, 1 deep
+01-01 13:19:29.820 touch: touched: Tester
+01-01 13:19:36.375 shizuku: state NoPermission -> Idle
+01-01 13:19:36.384 shizuku: opening the link, SERVICE then DIRECT
+01-01 13:19:36.406 setting: shizuku_used = true
+01-01 13:19:36.960 screen: MainActivity in front
+01-01 13:19:37.347 shizuku: service connected, version 32 (we want 32)
+01-01 13:19:37.347 shizuku: linked, SERVICE
+01-01 13:19:37.426 shizuku: there after 1042 ms
+01-01 13:19:42.642 screen: MainActivity in front
+01-01 13:19:46.680 screen: back to the tabs
+01-01 13:19:56.165 touch: touched: Réglages
+01-01 13:20:06.392 touch: touched: Réglages
+01-01 13:20:35.787 touch: touched: Autorisations et réglages
+01-01 13:20:35.787 screen: HEALTH, 1 deep
+01-01 13:20:41.276 touch: touched: Autoriser en un geste
+01-01 13:20:41.389 setup: RESTRICTED: granted
+01-01 13:20:41.529 setup: BATTERY: granted
