@@ -79,7 +79,7 @@ Sort them by dragging the handle, or by measured speed. The first one writes; if
 
 ## The system link, on Android
 
-Optional, and automatic. These are rights Android keeps for debugging. [Shizuku](https://shizuku.rikka.app) lends them to Open Flow just once; Open Flow then stays connected even if Shizuku stops. Without Shizuku, Open Flow pairs with the phone by itself (Android 11 and later).
+Optional, and automatic. These are rights Android keeps for debugging. With [Yet Another Dialer](https://github.com/joynix28/yet-another-dialer) 1.13.6 or later, Open Flow connects to it by itself, without a tap. Otherwise, [Shizuku](https://shizuku.rikka.app) lends them to Open Flow just once; Open Flow then stays connected even if Shizuku stops. Without Shizuku, Open Flow pairs with the phone by itself (Android 11 and later).
 
 - All permissions are granted at once, Xiaomi's autostart included.
 - Text is written where accessibility and the keyboard could not, and can be sent on its own: Open Flow presses Enter.

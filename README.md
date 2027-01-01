@@ -79,7 +79,7 @@ Rangez-les en tirant la poignée, ou par vitesse mesurée. Le premier écrit ; s
 
 ## La liaison système, sur Android
 
-Facultative, et automatique. Ce sont des droits qu'Android garde pour le débogage. [Shizuku](https://shizuku.rikka.app) les prête à Open Flow, une seule fois ; Open Flow reste ensuite relié même si Shizuku s'arrête. Sans Shizuku, Open Flow se jumelle lui-même au téléphone (Android 11 et plus).
+Facultative, et automatique. Ce sont des droits qu'Android garde pour le débogage. Avec [Yet Another Dialer](https://github.com/joynix28/yet-another-dialer) 1.13.6 ou plus récent, Open Flow se relie à lui tout seul, sans un toucher. Sinon, [Shizuku](https://shizuku.rikka.app) les prête à Open Flow, une seule fois ; Open Flow reste ensuite relié même si Shizuku s'arrête. Sans Shizuku, Open Flow se jumelle lui-même au téléphone (Android 11 et plus).
 
 - Toutes les autorisations se posent d'un coup, démarrage automatique de Xiaomi compris.
 - Le texte s'écrit là où l'accessibilité et le clavier n'ont pas pu, et peut partir tout seul : Open Flow appuie sur Entrée.

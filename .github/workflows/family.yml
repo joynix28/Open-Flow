@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths: ['app/src/main/java/com/botillon/flowscribe/link/**', 'tools/device/family.py', 'tools/device/telephone.patch', '.github/workflows/family.yml']
   workflow_dispatch:
+    inputs:
+      real: { description: 'Les deux applications telles que publiées, avec leurs vraies signatures', type: boolean, default: true }
 concurrency: { group: family, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
@@ -18,7 +20,19 @@ jobs:
         with: { path: flow }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
+      - name: Prendre les deux applications publiées
+        if: ${{ inputs.real }}
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 -b protection https://github.com/joynix28/yet-another-dialer bench
+          gh release download -R joynix28/yet-another-dialer -p '*.apk' -D got && ls -la got
+          signer="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"; aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          for f in got/*.apk; do "$aapt" dump badging "$f" | grep -q "^package: name='io.github.joynix28.phone' " && cp "$f" telephone.apk; done
+          gh release download -R joynix28/Open-Flow -p '*android-universal.apk' -O openflow.apk
+          for f in telephone.apk openflow.apk; do "$aapt" dump badging "$f" | head -1 | cut -c1-110; "$signer" verify --print-certs "$f" | grep 'SHA-256 digest' | head -1; done
+          gh release download -R RikkaApps/Shizuku -p '*.apk' -O shizuku.apk
       - name: Lire le Téléphone et fabriquer deux clés jetables
+        if: ${{ !inputs.real }}
         run: |
           set -euo pipefail
           git clone -q --depth 1 https://github.com/joynix28/yet-another-dialer phone
@@ -27,15 +41,18 @@ jobs:
           { echo "storeFile=$PWD/test.jks"; echo storePassword=android; echo keyAlias=test; echo keyPassword=android; } > phone/keystore.properties
           keytool -genkeypair -keystore flow.jks -storetype PKCS12 -storepass android -keypass android -alias flow -keyalg RSA -keysize 2048 -validity 30 -dname CN=openflow
           print() { keytool -list -v -keystore "$1" -storepass android | sed -n 's/.*SHA256: //p' | head -1 | tr -d ': ' | tr 'A-F' 'a-f'; }
-          (cd phone && git apply ../flow/tools/device/telephone.patch)
+          # Depuis la 1.13.6, le Téléphone connaît Open Flow de lui-même.
+          [ -f phone/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt ] || (cd phone && git apply ../flow/tools/device/telephone.patch)
           sed -i "s/5cef64a5ca267dbbf497407a0202146c839ca8b05eaf38327fd42799911077dd/$(print flow.jks)/" phone/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt
           sed -i "s/a68d18f48e146c429d11b9db55684d5a3a1e1a3c8f3f8160d1eb4030e5e9daff/$(print test.jks)/" flow/app/src/main/java/com/botillon/flowscribe/link/SystemLink.kt
           [ "$(print flow.jks)" != "$(print test.jks)" ] && grep -q "$(print flow.jks)" phone/userservice/src/main/kotlin/dev/lyo/callrec/userservice/Friends.kt && grep -q "$(print test.jks)" flow/app/src/main/java/com/botillon/flowscribe/link/SystemLink.kt
           gh release download -R RikkaApps/Shizuku -p '*.apk' -O shizuku.apk
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
       - name: Le Téléphone
+        if: ${{ !inputs.real }}
         run: cd phone && chmod +x gradlew && ./gradlew -q :app:assembleRelease && cp app/build/outputs/apk/release/*.apk ../telephone.apk
       - name: Open Flow, avec sa propre clé
+        if: ${{ !inputs.real }}
         env: { JOYNIXSCRIBE_STORE_FILE: '${{ github.workspace }}/flow.jks', JOYNIXSCRIBE_STORE_PASSWORD: android, JOYNIXSCRIBE_KEY_ALIAS: flow, JOYNIXSCRIBE_KEY_PASSWORD: android }
         run: |
           set -euo pipefail
