@@ -1,0 +1,24 @@
+name: Moteurs depuis le web
+on: { push: { branches: [essai-web] } }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          t() { printf '%s ' "$1"; curl -s -m 12 -o /dev/null -D - -X OPTIONS -H 'Origin: https://joynix28.github.io' -H "Access-Control-Request-Method: ${3:-POST}" -H "Access-Control-Request-Headers: $2" "$1" | tr -d '\r' | grep -iE '^HTTP|allow-origin|allow-headers' | tr '\n' ' ' | cut -c1-260; echo; }
+          t https://api.groq.com/openai/v1/audio/transcriptions authorization
+          t https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent x-goog-api-key,content-type
+          t https://api.mistral.ai/v1/audio/transcriptions authorization
+          t https://api.openai.com/v1/audio/transcriptions authorization
+          t https://api.cloudflare.com/client/v4/accounts/x/ai/run/@cf/openai/whisper authorization,content-type
+          t https://api.deepgram.com/v1/listen authorization,content-type
+          t https://api.elevenlabs.io/v1/speech-to-text xi-api-key
+          t https://francecentral.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1 ocp-apim-subscription-key,content-type
+          t https://asr.api.speechmatics.com/v2/jobs authorization
+          t https://api.gladia.io/v2/upload x-gladia-key
+          t https://api.assemblyai.com/v2/upload authorization,content-type
+          t https://aperture-sciences.com/api/audio/transcribe content-type
+          t https://coherelabs-cohere-transcribe-03-2026.hf.space/gradio_api/upload content-type
+          t https://qwen-qwen3-asr-demo.hf.space/gradio_api/call/asr_inference content-type
+          t https://openai-whisper.hf.space/gradio_api/upload content-type
