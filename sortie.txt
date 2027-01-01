@@ -1,0 +1,23 @@
+
+(open-flow:4708): dbind-WARNING **: 13:05:40.118: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+(open-flow:4708): Gdk-CRITICAL **: 13:05:41.168: gdk_window_thaw_toplevel_updates: assertion 'window->update_and_descendants_freeze_count > 0' failed
+[page] goutte : animée, page visible, WebGL, 240 px
+
+(open-flow:4874): dbind-WARNING **: 13:05:56.821: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(open-flow:5013): dbind-WARNING **: 13:06:42.188: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+(open-flow:5013): Gdk-CRITICAL **: 13:06:42.426: gdk_window_thaw_toplevel_updates: assertion 'window->update_and_descendants_freeze_count > 0' failed
+[page] goutte : animée, page visible, WebGL, 240 px
+
+(open-flow:5142): dbind-WARNING **: 13:06:57.297: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+
+(open-flow:5142): Gdk-CRITICAL **: 13:06:57.535: gdk_window_thaw_toplevel_updates: assertion 'window->update_and_descendants_freeze_count > 0' failed
+[page] goutte : animée, page visible, WebGL, 240 px
