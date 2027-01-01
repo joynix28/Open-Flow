@@ -97,6 +97,15 @@ tap("Let’s go", "Let's go"); time.sleep(1); alive("premier lancement"); shot("
 tab("Engines"); shot("04-moteurs"); tab("Styles"); shot("05-styles"); tab("Settings"); shot("06-reglages")
 sh("settings put global sysui_demo_allowed 1"); [sh(f"am broadcast -a com.android.systemui.demo -e command {c}") for c in ("enter", "clock -e hhmm 0930", "notifications -e visible false", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4")]
 for p in ("look", "bubble", "languages", "voice", "text", "keyboard", "notification", "guarded", "background", "link", "widgets", "updates", "history", "stats", "about"): page(p)
+# L'atelier : chaque établi, une allure au hasard, une icône dessinée puis posée sur l'écran d'accueil.
+page("studio"); time.sleep(3); shot("st-1-pastille")
+if "FATAL liquide" in adb("logcat", "-d", "-s", "OpenFlowLiquid"): print(adb("logcat", "-d", "-s", "OpenFlowLiquid")); fail("le liquide ne se compile pas")
+for n in range(2): tap("Surprise me"); time.sleep(1.5); shot(f"st-2-hasard-{n + 1}"); alive("hasard")
+for _ in range(3): sh(f"input swipe {W // 2} {H * 4 // 5} {W // 2} {H * 2 // 5} 300"); time.sleep(0.8)
+shot("st-3-bas"); tap("Button"); time.sleep(1.5); shot("st-4-bouton"); alive("bouton")
+tap("Shortcuts"); tap("New icon"); tap("Surprise me"); time.sleep(1.5); shot("st-5-icone"); tap("Put on the home screen"); time.sleep(2.5); shot("st-6-pose"); alive("icône")
+tap("Add to home screen", "Add automatically", "Add to Home screen", "ADD AUTOMATICALLY", "Add", must=False); time.sleep(1.5)
+page("studio"); tap("Widgets"); time.sleep(2); shot("st-7-widgets"); alive("atelier"); tap("Back to the original look"); tap("Floating bubble"); tap("Back to the original look")
 # Le doigt posé sur la barre et tiré : la goutte doit suivre.
 drag = subprocess.Popen(["adb", "shell", f"input swipe {W // 8} {H - int(70 * DP)} {W * 7 // 8} {H - int(70 * DP)} 3200"])
 time.sleep(1.9); shot("06-goutte"); drag.wait(); time.sleep(1); alive("goutte")
