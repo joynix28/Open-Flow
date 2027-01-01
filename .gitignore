@@ -30,4 +30,4 @@ app/src/main/jniLibs/
 /ios/site
 /ios/*.xcodeproj
 /ios/Info.plist
-/site
+/out

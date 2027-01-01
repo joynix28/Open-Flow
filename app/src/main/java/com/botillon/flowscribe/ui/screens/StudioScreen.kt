@@ -84,7 +84,7 @@ import com.botillon.flowscribe.data.WidgetLook
 import com.botillon.flowscribe.service.BubbleFace
 import com.botillon.flowscribe.service.BubblePhase
 import com.botillon.flowscribe.service.HomeIcons
-import com.botillon.flowscribe.service.HubWidget
+import com.botillon.flowscribe.service.BarWidget
 import com.botillon.flowscribe.service.OverlayState
 import com.botillon.flowscribe.service.Quick
 import com.botillon.flowscribe.service.Symbols
@@ -262,7 +262,7 @@ private fun Stage(vm: AppViewModel, s: AppSettings, bench: Bench, draft: HomeIco
             }
             bench == Bench.WIDGETS -> {
                 val data by produceState<WidgetData?>(null, s) { value = Widgets.data() }
-                data?.let { d -> Remote(Modifier.size(300.dp, 110.dp), d.s, d.running, d.history.firstOrNull()?.id) { Widgets.view(ctx, HubWidget().face, d) } }
+                data?.let { d -> Remote(Modifier.size(300.dp, 78.dp), d.s, d.running, d.history.firstOrNull()?.id) { Widgets.view(ctx, BarWidget().face, d) } }
             }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(36.dp), verticalAlignment = Alignment.CenterVertically) { BubbleFace(s, false, 0f); BubbleFace(s, true, level) }
         }
